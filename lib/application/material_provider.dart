@@ -141,6 +141,9 @@ class MaterialNotifier extends StateNotifier<MaterialState> {
   Future<List<Map<String, dynamic>>> getMaterialsWithPriceForProduct(
     int productId,
   ) async {
+    if (_guard.check(AppModule.materiales, ModuleAction.read) != null) {
+      return const [];
+    }
     return await repository.getMaterialsWithPriceForProduct(productId);
   }
 

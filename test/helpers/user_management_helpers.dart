@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offline_first_bi/application/database_provider.dart';
 import 'package:offline_first_bi/data/db/app_database.dart';
+import 'package:offline_first_bi/data/repositories/module_permission_repository.dart';
 import 'package:offline_first_bi/data/repositories/user_repository.dart';
 import 'package:offline_first_bi/main.dart';
+import 'package:offline_first_bi/models/access_control.dart';
 import 'package:offline_first_bi/models/app_role.dart';
+import 'package:offline_first_bi/presentation/dialogs/permissions_dialog.dart';
 
 const String adminName = 'james.miller';
 const String adminPassword = 'admin123';
@@ -33,7 +36,15 @@ Future<int> addTestUser(
 Future<void> addStandardUsers(AppDatabase db) async {
   await addTestUser(db, adminName, adminPassword, AppRole.administrador);
   await addTestUser(db, ownerName, ownerPassword, AppRole.propietario);
-  await addTestUser(db, employeeName, employeePassword, AppRole.empleado);
+  final employee = await addTestUser(
+    db,
+    employeeName,
+    employeePassword,
+    AppRole.empleado,
+  );
+  await ModulePermissionRepository(db).savePermissions(employee, {
+    for (final module in AppModule.configurable) module: PermissionSet.full,
+  });
 }
 
 Future<void> pumpUserApp(
@@ -112,8 +123,14 @@ Future<void> tapUserRow(WidgetTester tester, String username) async {
   await tester.pumpAndSettle();
 }
 
+Finder sheetAction(String label) {
+  final button = find.widgetWithText(ElevatedButton, label);
+  if (button.evaluate().isNotEmpty) return button.last;
+  return find.byKey(ValueKey('user_action_$label'));
+}
+
 Future<void> tapSheetButton(WidgetTester tester, String label) async {
-  final button = find.widgetWithText(ElevatedButton, label).last;
+  final button = sheetAction(label);
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
@@ -134,7 +151,7 @@ Future<void> pickRole(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(
-      of: find.byType(CheckedPopupMenuItem<int>),
+      of: find.byType(PopupMenuItem<int>),
       matching: find.text(label),
     ),
   );
@@ -147,5 +164,30 @@ Finder fieldError(String message) => find.byWidgetPredicate(
 
 Future<void> tapBack(WidgetTester tester) async {
   await tester.tap(find.text('Atrás').last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> openPermissionModule(WidgetTester tester, AppModule module) async {
+  if (find.byKey(permissionSwitchKey(module, ModuleAction.read)).evaluate().isNotEmpty) {
+    return;
+  }
+  final label = find.descendant(
+    of: find.byKey(permissionModuleKey(module)),
+    matching: find.text(module.label),
+  );
+  await tester.ensureVisible(label);
+  await tester.tap(label);
+  await tester.pumpAndSettle();
+}
+
+Future<void> togglePermission(
+  WidgetTester tester,
+  AppModule module,
+  ModuleAction action,
+) async {
+  await openPermissionModule(tester, module);
+  final row = find.byKey(permissionSwitchKey(module, action));
+  await tester.ensureVisible(row);
+  await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
   await tester.pumpAndSettle();
 }

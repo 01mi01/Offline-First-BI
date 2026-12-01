@@ -252,7 +252,9 @@ class _EventDialogState extends ConsumerState<EventDialog>
             onlyActive: false,
           ),
           onChanged: (val) => setState(() => _selectedLocationId = val),
-          labelAction: access.canQuickAdd(AppModule.ubicaciones, AppModule.eventos)
+          labelAction:
+              !locked &&
+                  access.canQuickAdd(AppModule.ubicaciones, AppModule.eventos)
               ? FormAddButton(
                   label: 'Nueva ubicación',
                   onPressed: _showAddLocationSheet,

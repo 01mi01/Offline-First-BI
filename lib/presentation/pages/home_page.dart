@@ -38,6 +38,10 @@ import '../widgets/empty_state.dart';
 const String homeNothingToShowMessage =
     'No hay información disponible para mostrar en Inicio.';
 
+const String homeNoModulesMessage =
+    'Todavía no hay módulos habilitados para esta cuenta. '
+    'Los permisos los asigna el administrador.';
+
 List<AppKpi> homeOverviewKpis(HomeOverview overview) => [
   if (overview.activeProducts != null)
     AppKpi(
@@ -80,9 +84,9 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
-    final access = HomeAccess.from(
-      ref.watch(readableModulesProvider).valueOrNull ?? const [],
-    );
+    final readable = ref.watch(readableModulesProvider).valueOrNull;
+    final access = HomeAccess.from(readable ?? const []);
+    final noModules = readable != null && readable.isEmpty;
     final period = ref.watch(homePeriodProvider);
 
     final saleState = ref.watch(saleProvider);
@@ -468,9 +472,13 @@ class HomePage extends ConsumerWidget {
                 if (!access.showsAnything)
                   SliverToBoxAdapter(
                     child: padded(
-                      const AppEmptyState.hint(
-                        icon: Icons.home_rounded,
-                        text: homeNothingToShowMessage,
+                      AppEmptyState.hint(
+                        icon: noModules
+                            ? Icons.lock_outline_rounded
+                            : Icons.home_rounded,
+                        text: noModules
+                            ? homeNoModulesMessage
+                            : homeNothingToShowMessage,
                       ),
                     ),
                   ),

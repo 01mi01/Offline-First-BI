@@ -9,6 +9,7 @@ import 'application/client_provider.dart';
 import 'application/event_provider.dart';
 import 'application/location_provider.dart';
 import 'application/material_provider.dart';
+import 'application/module_permission_provider.dart';
 import 'application/product_provider.dart';
 import 'application/purchase_provider.dart';
 import 'application/sale_provider.dart';
@@ -18,6 +19,7 @@ import 'application/user_provider.dart';
 import 'config/rounding.dart';
 import 'main.dart' show MyApp;
 import 'config/app_clock.dart';
+import 'models/access_control.dart';
 import 'models/app_role.dart';
 
 const seedClients = <(String, String)>[
@@ -52,6 +54,33 @@ const seedEmployees = [
     username: 'emily.johnson',
     email: 'emily.johnson@example.com',
     password: 'emily123',
+  ),
+];
+
+const seedTestUsers = [
+  (
+    username: 'admin',
+    email: 'admin@example.com',
+    password: '123456',
+    role: AppRole.administrador,
+  ),
+  (
+    username: 'owner',
+    email: 'owner@example.com',
+    password: '123456',
+    role: AppRole.propietario,
+  ),
+  (
+    username: 'employee1',
+    email: 'employee1@example.com',
+    password: '123456',
+    role: AppRole.empleado,
+  ),
+  (
+    username: 'employee2',
+    email: 'employee2@example.com',
+    password: '123456',
+    role: AppRole.empleado,
   ),
 ];
 
@@ -104,6 +133,7 @@ const seedCategories = <SeedCategory>[
   SeedCategory('Papelería', 'Stickers y artículos de papel.'),
   SeedCategory('Miniaturas', 'Figuras pequeñas de resina.'),
   SeedCategory('Libros', 'Libros ilustrados.'),
+  SeedCategory('Llaveros', 'Llaveros de acrílico.'),
 ];
 
 class SeedMaterial {
@@ -173,7 +203,7 @@ const seedInactiveClient = 'Robert Clark';
 const seedInactiveSupplier = 'Northgate Trading';
 const seedInactiveLocation = ('Santa Cruz', 'Sirari');
 const seedInactiveMaterial = 'Base metálica pequeña para pines';
-const seedInactiveCategory = 'Libros';
+const seedInactiveCategory = 'Llaveros';
 const seedInactiveProduct = 'Stickers holográficos';
 
 class SeedEvent {
@@ -672,15 +702,35 @@ Future<bool> seedSampleData(ProviderContainer c, {DateTime? now}) async {
         password: seedOwner.password,
         role: AppRole.propietario,
       );
+  final fullAccessIds = <int>[];
   for (final employee in seedEmployees) {
-    await c
+    fullAccessIds.add(
+      await c
+          .read(userRepositoryProvider)
+          .create(
+            username: employee.username,
+            email: employee.email,
+            password: employee.password,
+            role: AppRole.empleado,
+          ),
+    );
+  }
+  for (final user in seedTestUsers) {
+    final id = await c
         .read(userRepositoryProvider)
         .create(
-          username: employee.username,
-          email: employee.email,
-          password: employee.password,
-          role: AppRole.empleado,
+          username: user.username,
+          email: user.email,
+          password: user.password,
+          role: user.role,
         );
+    if (user.role == AppRole.empleado) fullAccessIds.add(id);
+  }
+  for (final id in fullAccessIds) {
+    await c.read(modulePermissionRepositoryProvider).savePermissions(id, {
+      for (final module in AppModule.configurable)
+        module: PermissionSet.full,
+    });
   }
 
   for (final cat in seedCategories) {

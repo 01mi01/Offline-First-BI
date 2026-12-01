@@ -184,10 +184,6 @@ class UserRepository {
               ModulePermissionsCompanion.insert(
                 userId: id,
                 moduleId: module.id,
-                canCreate: const Value(true),
-                canRead: const Value(true),
-                canUpdate: const Value(true),
-                canDelete: const Value(true),
               ),
             );
       }
@@ -227,9 +223,48 @@ class UserRepository {
         ),
       );
       final current = await getById(id);
-      if (current?.appRole != role) await _setRole(id, role);
+      final roleChanged = current?.appRole != role;
+      if (roleChanged) await _setRole(id, role);
       await _recordUser(id, before, AuditAction.update);
+      if (roleChanged && role == AppRole.empleado) {
+        await _clearPermissions(id, username);
+      }
     });
+  }
+
+  Future<void> _clearPermissions(int id, String username) async {
+    final granted =
+        await (database.select(database.modulePermissions)..where(
+              (p) =>
+                  p.userId.equals(id) &
+                  (p.canRead.equals(true) |
+                      p.canCreate.equals(true) |
+                      p.canUpdate.equals(true) |
+                      p.canDelete.equals(true)),
+            ))
+            .get();
+    if (granted.isEmpty) return;
+    final before = await database.auditPermissions(id);
+    await (database.update(
+      database.modulePermissions,
+    )..where((p) => p.userId.equals(id))).write(
+      ModulePermissionsCompanion(
+        canRead: const Value(false),
+        canCreate: const Value(false),
+        canUpdate: const Value(false),
+        canDelete: const Value(false),
+        updatedAt: Value(appNow()),
+      ),
+    );
+    await database.recordChange(
+      module: AuditModule.usuarios,
+      entity: 'module_permissions',
+      id: id,
+      before: before,
+      action: AuditAction.permissionsUpdate,
+      label: username,
+      after: () => database.auditPermissions(id),
+    );
   }
 
   Future<void> setBlocked(int id, bool blocked) async {

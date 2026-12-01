@@ -412,7 +412,8 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                   _error = null;
                 }),
                 labelAction:
-                    access.canQuickAdd(AppModule.clientes, AppModule.ventas)
+                    !locked &&
+                        access.canQuickAdd(AppModule.clientes, AppModule.ventas)
                     ? FormAddButton(
                         label: 'Nuevo cliente',
                         onPressed: _showAddClientSheet,
@@ -431,7 +432,11 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                 ),
                 onChanged: (val) => setState(() => _selectedLocationId = val),
                 labelAction:
-                    access.canQuickAdd(AppModule.ubicaciones, AppModule.ventas)
+                    !locked &&
+                        access.canQuickAdd(
+                          AppModule.ubicaciones,
+                          AppModule.ventas,
+                        )
                     ? FormAddButton(
                         label: 'Nueva ubicación',
                         onPressed: _showAddLocationSheet,

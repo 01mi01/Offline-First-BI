@@ -171,15 +171,23 @@ class EditLock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!locked) return child;
-    return ExcludeFocus(child: AbsorbPointer(child: child));
+    return ExcludeFocus(
+      child: AbsorbPointer(
+        child: Opacity(opacity: AppOpacity.a50, child: child),
+      ),
+    );
   }
 }
 
+bool _staysUnlocked(Widget child) =>
+    child is AppToggleRow ||
+    child is FormErrorText ||
+    child is FormActions ||
+    child is LockedFormNotice;
+
 List<Widget> lockChildren(bool locked, List<Widget> children) => [
   for (final child in children)
-    child is AppToggleRow || child is FormErrorText || child is FormActions
-        ? child
-        : EditLock(locked: locked, child: child),
+    _staysUnlocked(child) ? child : EditLock(locked: locked, child: child),
 ];
 
 class LockedFormNotice extends StatelessWidget {
@@ -228,7 +236,7 @@ class FormSheet extends StatelessWidget {
           children: [
             if (locked && lockedNotice != null) LockedFormNotice(lockedNotice!),
             for (final child in children)
-              child is AppToggleRow || child is FormErrorText
+              _staysUnlocked(child)
                   ? child
                   : EditLock(locked: locked, child: child),
             if (actions != null) ...[

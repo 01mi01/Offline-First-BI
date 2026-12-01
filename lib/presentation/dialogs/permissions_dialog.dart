@@ -6,6 +6,7 @@ import '../../models/user_model.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/app_style.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_style.dart';
 import '../widgets/form_widgets.dart';
@@ -16,6 +17,27 @@ const String permissionsNextLoginNotice =
 
 Key permissionSwitchKey(AppModule module, ModuleAction action) =>
     ValueKey('permission_${module.dbName}_${action.name}');
+
+Key permissionModuleKey(AppModule module) =>
+    ValueKey('permission_module_${module.dbName}');
+
+const String permissionNoAccessLabel = 'Sin acceso';
+const String permissionReadOnlyLabel = 'Solo lectura';
+const String permissionFullAccessLabel = 'Acceso completo';
+
+String permissionSummary(AppModule module, PermissionSet permission) {
+  final granted = [
+    for (final action in module.actions)
+      if (permission.allows(action)) action,
+  ];
+  if (granted.isEmpty) return permissionNoAccessLabel;
+  if (module.readOnly) return ModuleAction.read.label;
+  if (granted.length == module.actions.length) return permissionFullAccessLabel;
+  if (granted.length == 1 && granted.single == ModuleAction.read) {
+    return permissionReadOnlyLabel;
+  }
+  return granted.map((action) => action.label).join(', ');
+}
 
 class PermissionsDialog extends ConsumerStatefulWidget {
   final UserModel user;
@@ -30,6 +52,7 @@ class _PermissionsDialogState extends ConsumerState<PermissionsDialog>
     with SingleFlight<PermissionsDialog> {
   Map<AppModule, PermissionSet>? _initial;
   Map<AppModule, PermissionSet>? _current;
+  AppModule? _expanded;
   String? _error;
 
   @override
@@ -103,30 +126,132 @@ class _PermissionsDialogState extends ConsumerState<PermissionsDialog>
           busy: inFlight,
         ),
         children: [
-          const LockedFormNotice(permissionsNextLoginNotice),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              0,
+              AppSpacing.s16,
+              AppSpacing.s16,
+            ),
+            child: Text(
+              permissionsNextLoginNotice,
+              style: AppText.footnote(context),
+            ),
+          ),
           if (current == null)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.s24),
               child: Center(child: CircularProgressIndicator()),
             )
           else
-            for (final module in AppModule.configurable)
-              AppSection(
-                header: module.label,
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                children: [
-                  for (final action in module.actions)
-                    _PermissionSwitchRow(
-                      key: permissionSwitchKey(module, action),
-                      label: action.label,
-                      value: current[module]!.allows(action),
-                      onChanged: (value) => _toggle(module, action, value),
+            AppSection(
+              header: 'Módulos',
+              padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+              children: [
+                for (final module in AppModule.configurable)
+                  _ModulePermissionTile(
+                    key: permissionModuleKey(module),
+                    module: module,
+                    permission: current[module]!,
+                    expanded: _expanded == module,
+                    onTap: () => setState(
+                      () => _expanded = _expanded == module ? null : module,
                     ),
-                ],
-              ),
+                    onChanged: (action, value) =>
+                        _toggle(module, action, value),
+                  ),
+              ],
+            ),
           if (_error != null) FormErrorText(_error!),
         ],
       ),
+    );
+  }
+}
+
+class _ModulePermissionTile extends StatelessWidget {
+  final AppModule module;
+  final PermissionSet permission;
+  final bool expanded;
+  final VoidCallback onTap;
+  final void Function(ModuleAction action, bool value) onChanged;
+
+  const _ModulePermissionTile({
+    super.key,
+    required this.module,
+    required this.permission,
+    required this.expanded,
+    required this.onTap,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppMetrics.rowMinHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s16,
+                vertical: AppSpacing.s10,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(module.label, style: AppText.rowTitle(context)),
+                        const SizedBox(height: AppSpacing.s2),
+                        Text(
+                          permissionSummary(module, permission),
+                          style: AppText.rowSubtitle(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  AnimatedRotation(
+                    turns: expanded ? AppMotion.quarterTurn : 0,
+                    duration: AppMotion.expand,
+                    child: const AppChevron(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppMotion.expand,
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: expanded
+              ? Column(
+                  children: [
+                    for (final action in module.actions) ...[
+                      Divider(
+                        height: AppStroke.hairline,
+                        thickness: AppStroke.hairline,
+                        indent: AppSpacing.s32,
+                        color: AppColors.separator,
+                      ),
+                      _PermissionSwitchRow(
+                        key: permissionSwitchKey(module, action),
+                        label: action.label,
+                        value: permission.allows(action),
+                        onChanged: (value) => onChanged(action, value),
+                      ),
+                    ],
+                  ],
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }
@@ -145,16 +270,30 @@ class _PermissionSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppRow(
-      title: label,
+    return InkWell(
       onTap: () => onChanged(!value),
-      trailing: Switch(
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: AppColors.cyanDark,
-        inactiveTrackColor: AppColors.border,
-        inactiveThumbColor: AppColors.switchThumbOff,
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s32,
+          AppSpacing.s4,
+          AppSpacing.s12,
+          AppSpacing.s4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(label, style: AppText.rowTitle(context)),
+            ),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: AppColors.cyanDark,
+              inactiveTrackColor: AppColors.border,
+              inactiveThumbColor: AppColors.switchThumbOff,
+              trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+            ),
+          ],
+        ),
       ),
     );
   }

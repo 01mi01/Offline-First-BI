@@ -201,6 +201,39 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
     if (user == null) return const SizedBox.shrink();
     final self = ref.watch(authProvider).user?.id == user.id;
 
+    final busy = _busy;
+    final actions = <Widget>[
+      if (user.appRole == AppRole.empleado)
+        _UserActionRow(
+          icon: Icons.tune_rounded,
+          title: 'Permisos',
+          onTap: () => _openThen(
+            (navigator) => showFormSheet<void>(
+              navigator.context,
+              heightFactor: 0.94,
+              builder: (_) => PermissionsDialog(user: user),
+            ),
+          ),
+        ),
+      _UserActionRow(
+        icon: Icons.key_rounded,
+        title: 'Restablecer contraseña',
+        onTap: () => _openThen(
+          (navigator) => showFormSheet<void>(
+            navigator.context,
+            builder: (_) => ResetPasswordDialog(user: user),
+          ),
+        ),
+      ),
+      _UserActionRow(
+        key: userActionKey(twoFactorActionTitle),
+        icon: Icons.verified_user_rounded,
+        title: twoFactorActionTitle,
+        value: user.mfaEnabled ? 'Activada' : 'Desactivada',
+        onTap: busy ? null : () => _toggleTwoFactor(user),
+      ),
+    ];
+
     return AppSheetScaffold(
       title: 'Detalle del usuario',
       expand: false,
@@ -214,49 +247,6 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
             ),
             child: const Text('Editar'),
           ),
-          const SizedBox(height: AppButtons.stackGap),
-          AppActionButton(
-            label: 'Restablecer contraseña',
-            kind: AppButtonKind.neutral,
-            onPressed: () => _openThen(
-              (navigator) => showFormSheet<void>(
-                navigator.context,
-                builder: (_) => ResetPasswordDialog(user: user),
-              ),
-            ),
-          ),
-          if (user.appRole == AppRole.empleado) ...[
-            const SizedBox(height: AppButtons.stackGap),
-            AppActionButton(
-              label: 'Permisos',
-              kind: AppButtonKind.neutral,
-              onPressed: () => _openThen(
-                (navigator) => showFormSheet<void>(
-                  navigator.context,
-                  heightFactor: 0.94,
-                  builder: (_) => PermissionsDialog(user: user),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: AppButtons.stackGap),
-          AppActionButton(
-            label: user.mfaEnabled
-                ? 'Desactivar verificación en dos pasos'
-                : 'Activar verificación en dos pasos',
-            kind: AppButtonKind.neutral,
-            onPressed: _busy ? null : () => _toggleTwoFactor(user),
-          ),
-          if (!self) ...[
-            const SizedBox(height: AppButtons.stackGap),
-            AppActionButton(
-              label: user.isActive ? 'Bloquear' : 'Desbloquear',
-              kind: user.isActive
-                  ? AppButtonKind.destructive
-                  : AppButtonKind.primary,
-              onPressed: _busy ? null : () => _toggleBlocked(user),
-            ),
-          ],
           const SizedBox(height: AppButtons.stackGap),
           AppActionButton(
             label: 'Cerrar',
@@ -282,15 +272,65 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
             children: [
               AppValueRow(label: 'Correo', value: user.email),
               AppValueRow(label: 'Rol', value: user.appRole.label),
-              AppValueRow(
-                label: 'Dos pasos',
-                value: user.mfaEnabled ? 'Activada' : 'Desactivada',
-              ),
             ],
           ),
+          AppSection(
+            header: 'Acciones',
+            dividerIndent: AppMetrics.dividerIndentWithTile,
+            children: actions,
+          ),
+          if (!self)
+            AppSection(
+              children: [
+                AppRow(
+                  key: userActionKey(user.isActive ? 'Bloquear' : 'Desbloquear'),
+                  title: user.isActive ? 'Bloquear' : 'Desbloquear',
+                  titleColor: user.isActive
+                      ? AppColors.error
+                      : AppColors.cyanDark,
+                  onTap: busy ? null : () => _toggleBlocked(user),
+                ),
+              ],
+            ),
           if (_error != null) FormErrorText(_error!),
         ],
       ),
+    );
+  }
+}
+
+Key userActionKey(String title) => ValueKey('user_action_$title');
+
+const String twoFactorActionTitle = 'Verificación en dos pasos';
+
+class _UserActionRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? value;
+  final VoidCallback? onTap;
+
+  _UserActionRow({
+    Key? key,
+    required this.icon,
+    required this.title,
+    this.value,
+    required this.onTap,
+  }) : super(key: key ?? userActionKey(title));
+
+  @override
+  Widget build(BuildContext context) {
+    return AppRow(
+      leading: AppTile(
+        icon: icon,
+        color: AppColors.cyanDark,
+        iconColor: AppColors.onDark,
+      ),
+      title: title,
+      subtitle: value == null
+          ? null
+          : Text(value!, style: AppText.rowSubtitle(context)),
+      trailing: const AppChevron(),
+      onTap: onTap,
     );
   }
 }

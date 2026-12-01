@@ -213,10 +213,24 @@ class AppDropdownField<T> extends FormField<T> {
                  },
                  itemBuilder: (context) => [
                    for (var i = 0; i < options.length; i++)
-                     CheckedPopupMenuItem<int>(
+                     PopupMenuItem<int>(
                        value: i,
-                       checked: options[i].value == state.value,
-                       child: Text(options[i].label),
+                       padding: const EdgeInsets.symmetric(
+                         horizontal: AppSpacing.s20,
+                       ),
+                       child: Row(
+                         children: [
+                           Expanded(child: Text(options[i].label)),
+                           if (options[i].value == state.value) ...[
+                             const SizedBox(width: AppSpacing.s8),
+                             Icon(
+                               Icons.check_rounded,
+                               size: AppIconSize.s20,
+                               color: AppColors.cyanDark,
+                             ),
+                           ],
+                         ],
+                       ),
                      ),
                  ],
                  child: InputDecorator(

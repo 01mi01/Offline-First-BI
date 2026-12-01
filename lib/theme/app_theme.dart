@@ -389,6 +389,11 @@ class AppSplash {
   static const double imageWidth = 160;
 }
 
+class AppMotion {
+  static const Duration expand = Duration(milliseconds: 200);
+  static const double quarterTurn = 0.25;
+}
+
 const String appFontFamily = 'Roboto';
 
 String formatNumber(double value) {

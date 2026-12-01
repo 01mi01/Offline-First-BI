@@ -433,10 +433,11 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                         _error = null;
                       }),
                       labelAction:
-                          access.canQuickAdd(
-                            AppModule.proveedores,
-                            AppModule.compras,
-                          )
+                          !locked &&
+                              access.canQuickAdd(
+                                AppModule.proveedores,
+                                AppModule.compras,
+                              )
                           ? FormAddButton(
                               label: 'Nuevo proveedor',
                               onPressed: _showAddSupplierSheet,
@@ -456,10 +457,11 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                       onChanged: (val) =>
                           setState(() => _selectedLocationId = val),
                       labelAction:
-                          access.canQuickAdd(
-                            AppModule.ubicaciones,
-                            AppModule.compras,
-                          )
+                          !locked &&
+                              access.canQuickAdd(
+                                AppModule.ubicaciones,
+                                AppModule.compras,
+                              )
                           ? FormAddButton(
                               label: 'Nueva ubicación',
                               onPressed: _showAddLocationSheet,
@@ -489,7 +491,9 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                     if (_isMaterial) ...[
                       FormSectionLabel(
                         'Materiales',
-                        action: FormAddButton(onPressed: _showAddMaterialItem),
+                        action: locked
+                            ? null
+                            : FormAddButton(onPressed: _showAddMaterialItem),
                       ),
                       Container(
                         decoration: BoxDecoration(

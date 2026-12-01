@@ -317,7 +317,11 @@ class _ProductDetailSheetState extends ConsumerState<_ProductDetailSheet> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (ref.read(accessControlProvider).canRead(AppModule.materiales)) {
+      _load();
+    } else {
+      _loading = false;
+    }
   }
 
   Future<void> _load() async {
