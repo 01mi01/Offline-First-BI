@@ -37,12 +37,11 @@ class AuditPage extends ConsumerWidget {
   }
 }
 
-String auditEntryTitle(AuditEntry entry) {
-  final label = entry.recordLabel;
-  final record = label == null || label.isEmpty ? '' : ': $label';
-  return '${auditActionLabel(entry.action)} · '
-      '${auditEntityLabel(entry.entity)}$record';
-}
+String auditEntryTitle(AuditEntry entry) => auditTitleText(
+  action: entry.action,
+  entity: entry.entity,
+  recordLabel: entry.recordLabel,
+);
 
 class _AuditListBody extends ConsumerWidget {
   const _AuditListBody();
@@ -131,6 +130,7 @@ class _AuditListBody extends ConsumerWidget {
                   return RecordRow(
                     key: ValueKey('audit_row_${entry.id}'),
                     title: auditEntryTitle(entry),
+                    titleMaxLines: 2,
                     details: [
                       RecordLine(
                         '${entry.username ?? auditUnknownUser} · '
@@ -208,6 +208,13 @@ List<Widget> _valueSections(String header, Map<String, Object?> values) {
 String _plain(Object? value) =>
     value is Map || value is List ? jsonEncode(value) : '$value';
 
+String _changeText(String key, Object? before, Object? after) {
+  if (before is List || after is List) return 'Modificado';
+  final from = auditValueText(key, before);
+  final to = auditValueText(key, after);
+  return from == to ? 'Modificado' : '$from → $to';
+}
+
 class AuditDetailSheet extends StatelessWidget {
   final AuditEntry entry;
 
@@ -257,7 +264,9 @@ class AuditDetailSheet extends StatelessWidget {
                 label: 'Entidad',
                 value: auditEntityLabel(entry.entity),
               ),
-              AppValueRow(label: 'Registro', value: entry.recordLabel ?? '—'),
+              if (auditRecordText(entry.entity, entry.recordLabel)
+                  case final record?)
+                AppValueRow(label: 'Registro', value: record),
               AppValueRow(
                 label: 'Fecha y hora',
                 value: formatDateTime(entry.createdAt),
@@ -271,10 +280,7 @@ class AuditDetailSheet extends StatelessWidget {
                 for (final key in changed)
                   AppValueRow(
                     label: auditFieldLabel(key),
-                    value: before![key] is List || after![key] is List
-                        ? 'Modificado'
-                        : '${auditValueText(key, before[key])} → '
-                              '${auditValueText(key, after[key])}',
+                    value: _changeText(key, before![key], after![key]),
                   ),
               ],
             ),

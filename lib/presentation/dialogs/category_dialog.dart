@@ -174,7 +174,7 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar la categoría' : 'Desactivar la categoría',
+      title: value ? '¿Activar la categoría?' : '¿Desactivar la categoría?',
       message: value
           ? 'La categoría volverá a estar disponible para nuevos productos.'
           : 'La categoría no estará disponible para nuevos productos.',

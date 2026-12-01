@@ -964,7 +964,7 @@ class BiCostReturnSection extends StatelessWidget {
       body = BiEmptyState(
         message: report.withoutCost > 0
             ? 'Los productos vendidos no tienen costo de producción '
-                  'registrado: agrégalo en Productos para ver su retorno.'
+                  'registrado; se puede agregar en Productos para ver su retorno.'
             : null,
       );
     } else if (chartType == BiChartType.list) {
@@ -1069,7 +1069,7 @@ class BiCostReturnSection extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.s8),
           Text(
-            'Usa el costo de producción actual de cada producto, que se carga '
+            'Se usa el costo de producción actual de cada producto, que se carga '
             'a mano.',
             style: _small(context),
           ),

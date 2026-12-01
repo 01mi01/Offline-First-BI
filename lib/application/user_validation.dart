@@ -22,7 +22,7 @@ String? validateEmail(String? value) {
   if (error != null) return error;
   final text = value!.trim();
   if (text.length > maxEmailLength) return 'Máximo $maxEmailLength caracteres';
-  if (!_emailPattern.hasMatch(text)) return 'Ingresa un correo válido';
+  if (!_emailPattern.hasMatch(text)) return 'Se requiere un correo válido';
   return null;
 }
 

@@ -27,7 +27,7 @@ class VentasComprasTabPage extends ConsumerWidget {
               : ventasComprasTitle(modules),
           actions: const [ProfileButton()],
           body: cards.isEmpty
-              ? const AppEmptyState.hint(icon: Icons.point_of_sale_rounded, text: 'No tienes acceso a ventas ni compras.')
+              ? const AppEmptyState.hint(icon: Icons.point_of_sale_rounded, text: 'Esta cuenta no tiene acceso a ventas ni compras.')
               : ListView(
                   padding: const EdgeInsets.fromLTRB(AppHeader.sidePadding, 0, AppHeader.sidePadding, AppSpacing.s16),
                   children: [

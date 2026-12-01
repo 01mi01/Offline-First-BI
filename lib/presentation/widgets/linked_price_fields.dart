@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 import 'form_widgets.dart';
 
 const String priceInfoMessage =
-    'Puedes ingresar el precio por unidad o el total pagado, el otro se '
+    'Se puede ingresar el precio por unidad o el total pagado, el otro se '
     'calculará automáticamente.';
 const String measureUnitInfoMessage =
     'Este precio corresponde a una unidad completa de medida, por ejemplo un '
@@ -142,7 +142,7 @@ class LinkedPriceFields extends StatelessWidget {
               final error = validateAmountField(v);
               if (error != null) return error;
               if (controller.quantity <= 0) {
-                return 'Indica la cantidad para calcular el precio';
+                return 'Se requiere la cantidad para calcular el precio';
               }
               return null;
             },

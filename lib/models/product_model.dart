@@ -35,7 +35,7 @@ class ProductModel {
   final a = priceA ?? priceB;
   final b = priceB ?? priceA;
   if (a == null || b == null) {
-    throw ArgumentError('Indica al menos un precio de venta');
+    throw ArgumentError('Se requiere al menos un precio de venta');
   }
   return (priceA: a, priceB: b);
 }

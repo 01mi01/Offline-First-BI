@@ -118,7 +118,7 @@ BiPeriodComparison _periodComparison(
   final end = filters.endDate;
   if (start == null) {
     return const BiPeriodComparison.unavailable(
-      'Elige un período con fecha de inicio (por ejemplo "Este mes") para '
+      'Se requiere un período con fecha de inicio (por ejemplo "Este mes") para '
       'compararlo con el anterior.',
     );
   }

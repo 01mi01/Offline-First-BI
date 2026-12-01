@@ -8,8 +8,8 @@ import 'user_validation.dart';
 
 const String adminOnlyMessage =
     'Solo el administrador puede gestionar usuarios';
-const String selfBlockMessage = 'No puedes bloquear tu propio usuario';
-const String selfRoleMessage = 'No puedes cambiar tu propio rol';
+const String selfBlockMessage = 'No se puede bloquear el propio usuario';
+const String selfRoleMessage = 'No se puede cambiar el propio rol';
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   final db = ref.watch(databaseProvider);

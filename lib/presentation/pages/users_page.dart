@@ -75,7 +75,7 @@ class UsersListBody extends ConsumerWidget {
                 return RecordRow(
                   key: ValueKey('user_row_${user.id}'),
                   title: user.username,
-                  titleSuffix: self ? '(tú)' : null,
+                  titleSuffix: self ? '(sesión actual)' : null,
                   details: [
                     RecordLine(user.email, maxLines: 1),
                     RecordLine(user.appRole.label, maxLines: 1),
@@ -116,7 +116,8 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
       context,
       title: block ? '¿Bloquear el usuario?' : '¿Desbloquear el usuario?',
       message: block
-          ? '${user.username} no podrá iniciar sesión hasta que lo desbloquees.'
+          ? '${user.username} no podrá iniciar sesión hasta que un administrador '
+                'desbloquee la cuenta.'
           : '${user.username} podrá volver a iniciar sesión.',
       confirmLabel: block ? 'Bloquear' : 'Desbloquear',
       confirmKind: block ? AppButtonKind.destructive : AppButtonKind.primary,
@@ -265,7 +266,7 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
           RecordHeadline(
             title: user.username,
             pill: userStatusBadge(user),
-            note: self ? 'Este es tu usuario' : null,
+            note: self ? 'Usuario con la sesión actual' : null,
           ),
           AppSection(
             header: 'Información',

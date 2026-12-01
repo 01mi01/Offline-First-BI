@@ -99,7 +99,7 @@ class PermissionSet {
 }
 
 const String accessDeniedMessage =
-    'No tienes permiso para realizar esta acción.';
+    'Esta cuenta no tiene permiso para realizar esta acción.';
 
 class AccessDeniedException implements Exception {
   const AccessDeniedException();

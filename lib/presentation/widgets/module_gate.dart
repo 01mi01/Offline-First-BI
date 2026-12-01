@@ -11,11 +11,11 @@ AccessControl readAccess(BuildContext context) => ProviderScope.containerOf(
 ).read(accessControlProvider);
 
 const String deactivateOnlyNotice =
-    'Solo puedes activar o desactivar este registro.';
+    'Este registro solo se puede activar o desactivar.';
 
-const String cancelOnlyNotice = 'Solo puedes cancelar este registro.';
+const String cancelOnlyNotice = 'Este registro solo se puede cancelar.';
 
-const String moduleDeniedMessage = 'No tienes acceso a este módulo.';
+const String moduleDeniedMessage = 'Esta cuenta no tiene acceso a este módulo.';
 
 class ModuleDeniedScreen extends StatelessWidget {
   final String title;

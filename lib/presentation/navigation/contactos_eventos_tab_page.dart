@@ -30,7 +30,7 @@ class ContactosEventosTabPage extends ConsumerWidget {
           body: cards.isEmpty
               ? const AppEmptyState.hint(
                   icon: Icons.people_rounded,
-                  text: 'No tienes acceso a clientes, proveedores ni eventos.',
+                  text: 'Esta cuenta no tiene acceso a clientes, proveedores ni eventos.',
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(AppHeader.sidePadding, 0, AppHeader.sidePadding, AppSpacing.s16),

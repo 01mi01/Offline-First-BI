@@ -243,7 +243,7 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
         : const AppEmptyState.hint(
             key: ValueKey('picker-type-to-search'),
             icon: Icons.search_rounded,
-            text: 'Escribe para buscar.',
+            text: 'Escribir para buscar.',
             compact: true,
           );
     if (visible.isEmpty) return empty;

@@ -5,9 +5,9 @@ import '../models/user_model.dart';
 import 'database_provider.dart';
 
 const String blockedUserMessage =
-    'Tu usuario está bloqueado. Comunícate con el administrador.';
+    'Este usuario está bloqueado. Debe comunicarse con el administrador.';
 
-const String inactivityLogoutMessage = 'Tu sesión se cerró por inactividad.';
+const String inactivityLogoutMessage = 'La sesión se cerró por inactividad.';
 
 const String dataUnavailableMessage =
     'No se pudo abrir la información guardada en este dispositivo.';

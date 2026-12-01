@@ -83,7 +83,7 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
           SnackBar(
             content: Text(
               permanentlyDenied
-                  ? 'No se guardó el archivo. El permiso de almacenamiento está bloqueado. Actívalo en Ajustes > Aplicaciones > Permisos.'
+                  ? 'No se guardó el archivo. El permiso de almacenamiento está bloqueado. Se puede activar en Ajustes > Aplicaciones > Permisos.'
                   : 'No se guardó el archivo. Se necesita el permiso de almacenamiento para guardar en Descargas.',
             ),
             backgroundColor: AppColors.error,

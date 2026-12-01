@@ -205,8 +205,8 @@ class _UserDialogState extends ConsumerState<UserDialog>
         AppDropdownField<AppRole>(
           label: 'Rol',
           value: _role,
-          hint: 'Elige un rol',
-          helperText: roleLocked ? 'No puedes cambiar tu propio rol' : null,
+          hint: 'Seleccionar un rol',
+          helperText: roleLocked ? 'No se puede cambiar el propio rol' : null,
           options: [
             for (final role in AppRole.values)
               DropdownOption(role, role.label),

@@ -537,7 +537,7 @@ class BiService {
     if (used < 3) {
       return const BiProjection.unavailable(
         'Se necesitan al menos 3 intervalos completos para estimar una '
-        'tendencia. Amplía el período.',
+        'tendencia. Se requiere un período más amplio.',
       );
     }
     final firstIndex = completeCount - used;

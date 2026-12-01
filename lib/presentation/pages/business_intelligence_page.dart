@@ -97,7 +97,7 @@ class _BusinessIntelligencePageState
                 onPressed: config.indicators.isEmpty ? null : _confirm,
                 child: Text(
                   config.indicators.isEmpty
-                      ? 'Elige al menos un indicador'
+                      ? 'Seleccionar al menos un indicador'
                       : 'Ver indicadores (${config.indicators.length})',
                 ),
               ),

@@ -118,7 +118,7 @@ class _EventDialogState extends ConsumerState<EventDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar el evento' : 'Desactivar el evento',
+      title: value ? '¿Activar el evento?' : '¿Desactivar el evento?',
       message: value
           ? 'El evento volverá a estar disponible para nuevos registros.'
           : 'El evento no estará disponible para nuevos registros.',
@@ -152,7 +152,7 @@ class _EventDialogState extends ConsumerState<EventDialog>
   }
 
   String? get _startDateError =>
-      submitAttempted && _startDate == null ? 'Selecciona la fecha de inicio' : null;
+      submitAttempted && _startDate == null ? 'Se requiere la fecha de inicio' : null;
 
   Future<void> _save() async {
     if (widget.event != null &&

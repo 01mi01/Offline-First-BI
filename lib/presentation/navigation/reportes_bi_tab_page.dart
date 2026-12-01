@@ -29,7 +29,7 @@ class ReportesBiTabPage extends ConsumerWidget {
           body: cards.isEmpty
               ? const AppEmptyState.hint(
                   icon: Icons.bar_chart_rounded,
-                  text: 'No tienes acceso a reportes ni business intelligence.',
+                  text: 'Esta cuenta no tiene acceso a reportes ni business intelligence.',
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(AppHeader.sidePadding, 0, AppHeader.sidePadding, AppSpacing.s16),

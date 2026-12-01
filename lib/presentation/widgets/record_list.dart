@@ -7,6 +7,7 @@ import 'app_style.dart';
 class RecordRow extends StatelessWidget {
   final String title;
   final String? titleSuffix;
+  final int? titleMaxLines;
   final Color? titleColor;
   final List<Widget> details;
   final Widget? pill;
@@ -19,6 +20,7 @@ class RecordRow extends StatelessWidget {
     super.key,
     required this.title,
     this.titleSuffix,
+    this.titleMaxLines,
     this.titleColor,
     this.details = const [],
     this.pill,
@@ -31,7 +33,14 @@ class RecordRow extends StatelessWidget {
   Widget _title(BuildContext context) {
     final style = AppText.rowTitle(context, color: titleColor);
     final suffix = titleSuffix;
-    if (suffix == null) return Text(title, style: style);
+    if (suffix == null) {
+      return Text(
+        title,
+        style: style,
+        maxLines: titleMaxLines,
+        overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+      );
+    }
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: AppSpacing.s6,

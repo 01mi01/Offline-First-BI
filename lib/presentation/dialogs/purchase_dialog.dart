@@ -83,7 +83,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
 
   String? get _itemsError =>
       submitAttempted && _isMaterial && _materialItems.isEmpty
-          ? 'Agrega al menos un material'
+          ? 'Se requiere al menos un material'
           : null;
 
   String _signature() => [
@@ -305,9 +305,9 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   Future<void> _cancelPurchase() async {
     final confirmed = await confirmCancellation(
       context,
-      title: 'Cancelar la compra',
+      title: '¿Cancelar la compra?',
       message: 'Se cancelará la compra pero se mantendrá el registro.',
-      confirmLabel: 'Cancelar la compra',
+      confirmLabel: 'Cancelar compra',
     );
     if (!confirmed || !mounted) return;
     final error = await ref
@@ -533,7 +533,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                             hintText: '0.00',
                             helperText: _totalOverridden
                                 ? 'Total escrito a mano'
-                                : 'Calculado de los materiales; puedes editarlo',
+                                : 'Calculado de los materiales; se puede editar',
                             suffixIcon: _totalOverridden
                                 ? IconButton(
                                     tooltip: 'Usar el total calculado',
@@ -733,12 +733,12 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
   String? get _materialError =>
       _duplicateError(_selectedMaterialId) ??
       (submitAttempted && _selectedMaterialId == null
-          ? 'Selecciona un material'
+          ? 'Se requiere un material'
           : null);
 
   String? get _quantityError =>
       submitAttempted && _isContainer(_selectedMaterialId) && _fractionQuantity <= 0
-          ? 'Selecciona una cantidad'
+          ? 'Se requiere una cantidad'
           : null;
 
   String _signature() => [
@@ -801,7 +801,7 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
 
   String? _duplicateError(int? materialId) =>
       materialId != null && widget.existingMaterialIds.contains(materialId)
-      ? 'Ese material ya está en la compra. Quítalo de la lista o cambia su cantidad con + y −.'
+      ? 'Ese material ya está en la compra. Se puede quitar de la lista o cambiar su cantidad con + y −.'
       : null;
 
   void _showCreateMaterialSheet() {

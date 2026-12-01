@@ -148,7 +148,7 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar la ubicación' : 'Desactivar la ubicación',
+      title: value ? '¿Activar la ubicación?' : '¿Desactivar la ubicación?',
       message: value
           ? 'La ubicación volverá a estar disponible para nuevos registros.'
           : 'La ubicación no estará disponible para nuevos registros.',

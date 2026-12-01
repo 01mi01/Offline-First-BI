@@ -206,7 +206,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
   String? _validatePrice(String? v, TextEditingController other) {
     final text = (v ?? '').trim();
     if (text.isEmpty) {
-      return other.text.trim().isEmpty ? 'Indica al menos un precio' : null;
+      return other.text.trim().isEmpty ? 'Se requiere al menos un precio' : null;
     }
     return validateAmountField(text);
   }
@@ -235,7 +235,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar el producto' : 'Desactivar el producto',
+      title: value ? '¿Activar el producto?' : '¿Desactivar el producto?',
       message: value
           ? 'El producto volverá a estar disponible para nuevas ventas.'
           : 'El producto no estará disponible para nuevas ventas.',

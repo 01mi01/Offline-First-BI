@@ -130,7 +130,7 @@ class _SupplierDialogState extends ConsumerState<SupplierDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar el proveedor' : 'Desactivar el proveedor',
+      title: value ? '¿Activar el proveedor?' : '¿Desactivar el proveedor?',
       message: value
           ? 'El proveedor volverá a estar disponible para nuevas compras.'
           : 'El proveedor no estará disponible para nuevas compras.',

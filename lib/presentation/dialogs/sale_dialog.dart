@@ -84,7 +84,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
   String? get _cartMessage =>
       _cartError ??
       (submitAttempted && _cartItems.isEmpty
-          ? 'Agrega al menos un producto'
+          ? 'Se requiere al menos un producto'
           : null);
 
   String _signature() => [
@@ -328,9 +328,9 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
   Future<void> _cancelSale() async {
     final confirmed = await confirmCancellation(
       context,
-      title: 'Cancelar la venta',
+      title: '¿Cancelar la venta?',
       message: 'Se cancelará la venta pero se mantendrá el registro.',
-      confirmLabel: 'Cancelar la venta',
+      confirmLabel: 'Cancelar venta',
     );
     if (!confirmed || !mounted) return;
     final error = await ref
@@ -490,7 +490,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                                   ? const AppEmptyState.noMatch(compact: true)
                                   : const AppEmptyState.hint(
                                       icon: Icons.search_rounded,
-                                      text: 'Escribe para buscar un producto.',
+                                      text: 'Escribir para buscar un producto.',
                                       compact: true,
                                     )
                             : ListView.separated(

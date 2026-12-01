@@ -125,7 +125,7 @@ class _ClientDialogState extends ConsumerState<ClientDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar el cliente' : 'Desactivar el cliente',
+      title: value ? '¿Activar el cliente?' : '¿Desactivar el cliente?',
       message: value
           ? 'El cliente volverá a estar disponible para nuevas ventas.'
           : 'El cliente no estará disponible para nuevas ventas.',

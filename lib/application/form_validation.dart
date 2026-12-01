@@ -65,7 +65,7 @@ String? validateDecimal(
   if (text.isEmpty) return required ? requiredMessage : null;
   if (text.startsWith('-')) return 'No puede ser negativo';
   final number = parseNumber(text);
-  if (number == null) return 'Ingresa un número válido';
+  if (number == null) return 'Se requiere un número válido';
   if (_decimalsOf(text) > maxDecimals) {
     return maxDecimals == 0
         ? 'Solo se admiten números enteros'

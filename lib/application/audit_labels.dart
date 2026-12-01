@@ -170,8 +170,45 @@ const Set<String> _codeFields = {
   'purchase_kind',
 };
 
+const Set<String> _technicalFields = {
+  'sincronizado',
+  'created_at',
+  'updated_at',
+};
+
 bool isHiddenAuditField(String field) =>
-    field == 'id' || field.endsWith('_id');
+    field == 'id' ||
+    field.endsWith('_id') ||
+    _technicalFields.contains(field);
+
+const Set<String> _unlabeledRecordEntities = {'bi_settings'};
+
+String? auditRecordText(String? entity, String? label) {
+  if (label == null || label.isEmpty) return null;
+  if (_unlabeledRecordEntities.contains(entity)) return null;
+  return label;
+}
+
+bool _mentions(String text, String word) =>
+    text.toLowerCase().contains(word.toLowerCase());
+
+String auditTitleText({
+  required String action,
+  required String? entity,
+  required String? recordLabel,
+}) {
+  final actionText = auditActionLabel(action);
+  final entityText = entity == null ? null : auditEntityLabel(entity);
+  final record = auditRecordText(entity, recordLabel);
+  final showEntity =
+      entityText != null &&
+      !_mentions(actionText, entityText) &&
+      (record == null || !_mentions(record, entityText));
+  final subject = showEntity
+      ? (record == null ? entityText : '$entityText: $record')
+      : record;
+  return subject == null ? actionText : '$actionText · $subject';
+}
 
 const Map<String, String> _codeLabels = {
   'light': 'Claro',
@@ -218,6 +255,9 @@ String auditFieldLabel(String field) =>
     auditFieldLabels[field] ?? auditModuleNameLabels[field] ?? field;
 
 String auditValueText(String field, Object? value) {
+  if (field == 'image') {
+    return value is String && value.isNotEmpty ? 'Con imagen' : 'Sin imagen';
+  }
   if (value == null) return '—';
   if (_flagFields.contains(field) && value is num) {
     return value == 0 ? 'No' : 'Sí';

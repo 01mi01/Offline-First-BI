@@ -471,7 +471,7 @@ class BiMarginSection extends StatelessWidget {
       body = BiEmptyState(
         message: report.withoutCost > 0
             ? 'Los productos vendidos no tienen costo de producción '
-                  'registrado: agrégalo en Productos para ver su margen.'
+                  'registrado; se puede agregar en Productos para ver su margen.'
             : null,
       );
     } else if (chartType == BiChartType.list) {
@@ -1629,7 +1629,7 @@ class _RadarPickerState extends State<_RadarPicker> {
     final full = _selected.length >= radarMaxProducts;
 
     return AppSheetScaffold(
-      title: 'Elige de $radarMinProducts a $radarMaxProducts productos',
+      title: 'Seleccionar de $radarMinProducts a $radarMaxProducts productos',
       expand: false,
       child: ListView(
         shrinkWrap: true,

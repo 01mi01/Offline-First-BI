@@ -310,7 +310,7 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
                 child: AppEmptyState.hint(
                   icon: Icons.palette_rounded,
                   text:
-                      'Selecciona un producto para ver el registro de uso de materiales.',
+                      'Seleccionar un producto para ver el registro de uso de materiales.',
                 ),
               ),
             )
@@ -408,7 +408,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
 
   String? get _materialError =>
       submitAttempted && _selectedMaterialId == null
-          ? 'Selecciona un material'
+          ? 'Se requiere un material'
           : null;
 
   String? get _quantityError {
@@ -420,7 +420,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
         !isFractionFriendlyUnitType(unit.type)) {
       return null;
     }
-    if (_fractionQuantity <= 0) return 'Selecciona una cantidad';
+    if (_fractionQuantity <= 0) return 'Se requiere una cantidad';
     if (_fractionQuantity > roundQuantity(material.stock, unitType: unit.type)) {
       return 'Cantidad máxima disponible: ${quantityWithUnit(material.stock, unit.name)}';
     }
@@ -638,7 +638,7 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
 
   String? get _quantityError {
     if (!submitAttempted || !_usesFractions) return null;
-    if (_fractionQuantity <= 0) return 'Selecciona una cantidad';
+    if (_fractionQuantity <= 0) return 'Se requiere una cantidad';
     final available = _availableQuantity;
     if (_fractionQuantity > available) {
       return 'Máximo disponible: ${quantityWithUnit(available, widget.entry.materialUnitName)}';
@@ -691,12 +691,12 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
     final entry = widget.entry;
     final confirmed = await confirmCancellation(
       context,
-      title: 'Cancelar el registro de uso',
+      title: '¿Cancelar el registro de uso?',
       message:
           '${round2(entry.quantityUsed) == 1 ? 'Se devolverá' : 'Se devolverán'} '
           '${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)} de '
           '"${entry.materialName}" al stock.',
-      confirmLabel: 'Cancelar el registro de uso',
+      confirmLabel: 'Cancelar registro',
     );
     if (!confirmed || !mounted) return;
     final error = await ref.read(materialProvider.notifier).cancelUsage(entry.id);

@@ -28,7 +28,7 @@ class InventarioTabPage extends ConsumerWidget {
             title: 'Inventario',
             actions: const [ProfileButton()],
             body: cards.isEmpty
-                ? const AppEmptyState.hint(icon: Icons.inventory_2_rounded, text: 'No tienes acceso a ningún módulo de inventario.')
+                ? const AppEmptyState.hint(icon: Icons.inventory_2_rounded, text: 'Esta cuenta no tiene acceso a ningún módulo de inventario.')
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(AppHeader.sidePadding, 0, AppHeader.sidePadding, AppSpacing.s16),
                     children: [

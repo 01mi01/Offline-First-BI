@@ -137,7 +137,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
     if (unit != null && unit.type == unitTypeContenedor) {
       final quarters = (parseNumber(value) ?? 0) * 4;
       if ((quarters - quarters.roundToDouble()).abs() > 1e-9) {
-        return 'Usa fracciones de un cuarto (0.25, 0.5, 0.75)';
+        return 'Solo se permiten cuartos (0.25, 0.5, 0.75)';
       }
     }
     return null;
@@ -191,7 +191,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
   Future<void> _onToggleActive(bool value) async {
     final confirm = await confirmCancellation(
       context,
-      title: value ? 'Activar el material' : 'Desactivar el material',
+      title: value ? '¿Activar el material?' : '¿Desactivar el material?',
       message: value
           ? 'El material volverá a estar disponible para nuevas compras y productos.'
           : 'El material no estará disponible para nuevas compras y productos.',
@@ -273,7 +273,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
           helperText: currentUnit != null ? 'Solo unidades del mismo tipo' : null,
           options: [for (final u in units) DropdownOption<int>(u.id, u.name)],
           onChanged: (val) => setState(() => _selectedUnitId = val),
-          validator: (v) => v == null ? 'Selecciona una unidad' : null,
+          validator: (v) => v == null ? 'Se requiere una unidad' : null,
         ),
         const SizedBox(height: AppSpacing.s16),
 

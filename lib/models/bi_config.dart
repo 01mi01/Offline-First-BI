@@ -125,7 +125,7 @@ enum BiIndicator {
     defaultSelected: true,
     info:
         'Qué muestra: cuánto se vendió con Precio A y cuánto con Precio B.\n\n'
-        'Para qué sirve: entender qué parte de tus ventas sale con cada lista '
+        'Para qué sirve: entender qué parte de las ventas sale con cada lista '
         'de precios.',
   ),
   salesByEvent(
@@ -163,7 +163,7 @@ enum BiIndicator {
         'las ventas con 2 o más productos distintos, y solo se muestran los '
         'pares que coinciden en al menos $coPurchaseMinSales ventas, para no '
         'confundir una casualidad con un patrón. Respeta el período, el '
-        'evento y la ubicación elegidos; si filtras por producto, categoría o '
+        'evento y la ubicación elegidos; con un filtro de producto, categoría o '
         'tipo de precio, se consideran las ventas que incluyen ese producto, '
         'con todos sus productos.\n\n'
         'Para qué sirve: descubrir qué productos se llevan juntos para armar '
@@ -177,7 +177,7 @@ enum BiIndicator {
     info:
         'Qué muestra: los ingresos (ya descontados los descuentos) y el número '
         'de ventas de cada día de la semana, de lunes a domingo, sumando todo '
-        'el período. Cada venta cuenta en el día de su propia fecha. Puedes '
+        'el período. Cada venta cuenta en el día de su propia fecha. Se puede '
         'alternar entre ingresos y número de ventas.\n\n'
         'Para qué sirve: saber qué días se vende más y cuáles menos, para '
         'planificar cuándo producir, abrir o asistir a una feria.',
@@ -207,7 +207,7 @@ enum BiIndicator {
         'los gastos generales (hotel, pasajes, participación en la feria...) '
         'como las compras de materiales. Cada venta y cada compra cuenta por '
         'su propia fecha dentro del período elegido, no por la fecha del '
-        'evento. Se incluyen todas las compras vinculadas aunque filtres por '
+        'evento. Se incluyen todas las compras vinculadas aunque haya un filtro de '
         'tipo de operación o proveedor. Las pérdidas aparecen en rojo.\n\n'
         'No descuenta el costo de producción de lo vendido ni las compras que '
         'no se vincularon al evento.\n\n'
@@ -233,7 +233,7 @@ enum BiIndicator {
     description: 'Ganancia por cada Bs. 1 de costo de producción',
     chartTypes: [BiChartType.bar, BiChartType.list],
     info:
-        'Qué muestra: para cada producto vendido, cuánto ganaste por cada '
+        'Qué muestra: para cada producto vendido, cuánto se ganó por cada '
         'Bs. 1 que costó producirlo: (ingresos después de descuentos − costo '
         'de producción × unidades vendidas) ÷ (costo de producción × '
         'unidades vendidas). Se ordena del mejor al peor retorno y las '
@@ -271,13 +271,13 @@ enum BiIndicator {
         'de producción de cada producto se carga a mano y los materiales no '
         'se registran venta por venta; además compras y ventas de un mismo '
         'período no siempre corresponden entre sí.\n\n'
-        'Para qué sirve: una señal rápida de cuánto de lo que vendes se va en '
+        'Para qué sirve: una señal rápida de cuánto de lo vendido se va en '
         'materiales.',
   ),
   productRadar(
     group: BiGroup.ventas,
     title: 'Perfil comparativo de productos',
-    description: 'Compara 2 a 4 productos en un radar',
+    description: 'Comparación de 2 a 4 productos en un radar',
     chartTypes: [BiChartType.radar],
     info:
         'Cómo leerlo: cada producto es un polígono; cuanto más lejos del '
@@ -300,7 +300,7 @@ enum BiIndicator {
     info:
         'Qué muestra: los productos activos con 3 unidades o menos en '
         'inventario ahora mismo. No depende del período ni de los filtros.\n\n'
-        'Para qué sirve: saber qué producir o reponer antes de quedarte sin '
+        'Para qué sirve: saber qué producir o reponer antes de quedarse sin '
         'stock.',
   ),
   noMovement(
@@ -310,7 +310,7 @@ enum BiIndicator {
     chartTypes: [BiChartType.list],
     info:
         'Qué muestra: los productos activos sin ninguna venta en los últimos '
-        'días que elijas (7, 15, 30, 60 o 90), con la fecha de su última '
+        'días elegidos (7, 15, 30, 60 o 90), con la fecha de su última '
         'venta. No depende del período ni de los filtros: mide la '
         'recencia.\n\n'
         'Para qué sirve: detectar inventario que no se está vendiendo.',
