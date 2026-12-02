@@ -221,13 +221,75 @@ class PurchaseRepository {
     });
   }
 
-  static const cancelBlockedMessage =
-      'No se puede cancelar la compra porque el stock actual de uno de los '
-      'materiales es menor a la cantidad comprada.';
+  static String _joinNames(List<String> names) => names.length == 1
+      ? names.first
+      : '${names.sublist(0, names.length - 1).join(', ')} y ${names.last}';
 
-  static const editBlockedMessage =
-      'No se puede guardar la edición porque el stock actual de uno de los '
-      'materiales es menor a la cantidad que se quitaría de la compra.';
+  static String _blockedMessage(
+    String action,
+    String reason,
+    List<String> names,
+  ) => names.length == 1
+      ? '$action porque el stock actual de ${names.first} es menor a $reason.'
+      : '$action porque el stock actual de estos materiales es menor a '
+            '$reason: ${_joinNames(names)}.';
+
+  static String cancelBlockedMessage(List<String> names) => _blockedMessage(
+    'No se puede cancelar la compra',
+    'la cantidad comprada',
+    names,
+  );
+
+  static String editBlockedMessage(List<String> names) => _blockedMessage(
+    'No se puede guardar la edición',
+    'la cantidad que se quitaría de la compra',
+    names,
+  );
+
+  Future<({Map<int, double> stocks, List<String> blocked})> _stocksAfterCancel(
+    Purchase purchase,
+  ) async {
+    final items = purchase.isMaterial
+        ? await (database.select(
+            database.purchaseItems,
+          )..where((pi) => pi.purchaseId.equals(purchase.id))).get()
+        : const <PurchaseItem>[];
+
+    final byMaterial = <int, double>{};
+    for (final item in items) {
+      byMaterial[item.materialId] =
+          (byMaterial[item.materialId] ?? 0) + item.quantity;
+    }
+
+    final stocks = <int, double>{};
+    final blocked = <String>[];
+    for (final entry in byMaterial.entries) {
+      final material = await (database.select(
+        database.materials,
+      )..where((m) => m.id.equals(entry.key))).getSingleOrNull();
+      if (material == null) continue;
+      final remaining = await roundForUnit(
+        database,
+        material.unitId,
+        material.stock - entry.value,
+      );
+      if (remaining < 0) {
+        blocked.add(material.name);
+      } else {
+        stocks[entry.key] = remaining;
+      }
+    }
+    return (stocks: stocks, blocked: blocked);
+  }
+
+  Future<String?> cancelBlockedReason(int purchaseId) async {
+    final purchase = await (database.select(
+      database.purchases,
+    )..where((p) => p.id.equals(purchaseId))).getSingleOrNull();
+    if (purchase == null || purchase.isCanceled) return null;
+    final check = await _stocksAfterCancel(purchase);
+    return check.blocked.isEmpty ? null : cancelBlockedMessage(check.blocked);
+  }
 
   Future<String?> cancelPurchase(int purchaseId) async {
     return database.transaction(() async {
@@ -238,32 +300,9 @@ class PurchaseRepository {
       if (purchase.isCanceled) return 'La compra ya está cancelada';
       final before = await database.auditRowWithItems('purchases', purchaseId, 'purchase_items', 'purchase_id');
 
-      final items = purchase.isMaterial
-          ? await (database.select(
-              database.purchaseItems,
-            )..where((pi) => pi.purchaseId.equals(purchaseId))).get()
-          : const <PurchaseItem>[];
-
-      final byMaterial = <int, double>{};
-      for (final item in items) {
-        byMaterial[item.materialId] =
-            (byMaterial[item.materialId] ?? 0) + item.quantity;
-      }
-
-      final stocks = <int, double>{};
-      for (final entry in byMaterial.entries) {
-        final material = await (database.select(
-          database.materials,
-        )..where((m) => m.id.equals(entry.key))).getSingleOrNull();
-        if (material == null) continue;
-        final remaining = await roundForUnit(
-          database,
-          material.unitId,
-          material.stock - entry.value,
-        );
-        if (remaining < 0) return cancelBlockedMessage;
-        stocks[entry.key] = remaining;
-      }
+      final check = await _stocksAfterCancel(purchase);
+      if (check.blocked.isNotEmpty) return cancelBlockedMessage(check.blocked);
+      final stocks = check.stocks;
 
       final now = appNow();
       for (final entry in stocks.entries) {
@@ -344,6 +383,7 @@ class PurchaseRepository {
           stockChange[materialId] = (stockChange[materialId] ?? 0) + quantity;
         }
       }
+      final blocked = <String>[];
       for (final entry in stockChange.entries) {
         if (entry.value >= 0) continue;
         final material = await (database.select(
@@ -355,8 +395,9 @@ class PurchaseRepository {
           material.unitId,
           material.stock + entry.value,
         );
-        if (remaining < 0) return editBlockedMessage;
+        if (remaining < 0) blocked.add(material.name);
       }
+      if (blocked.isNotEmpty) return editBlockedMessage(blocked);
 
       for (final oldItem in oldItems) {
         final material = await (database.select(

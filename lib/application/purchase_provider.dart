@@ -131,6 +131,14 @@ class PurchaseNotifier extends StateNotifier<PurchaseState> {
     }
   }
 
+  Future<String?> cancelBlockedReason(int purchaseId) async {
+    try {
+      return await repository.cancelBlockedReason(purchaseId);
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
   Future<String?> cancelPurchase(int purchaseId) async {
     final denied = ref
         .read(accessGuardProvider)

@@ -212,7 +212,7 @@ void main() {
 
       final error = await edit(id, [line(tela, 1, 2)], total: 2);
 
-      expect(error, PurchaseRepository.editBlockedMessage);
+      expect(error, PurchaseRepository.editBlockedMessage(['Tela']));
       expect(await stockOf(tela), 1);
       final lines = await linesOf(id);
       expect(lines.single.quantity, 5);

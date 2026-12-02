@@ -214,6 +214,7 @@ class FormSheet extends StatelessWidget {
   final Widget? actions;
   final bool locked;
   final String? lockedNotice;
+  final bool pinActions;
 
   const FormSheet({
     super.key,
@@ -223,6 +224,7 @@ class FormSheet extends StatelessWidget {
     this.actions,
     this.locked = false,
     this.lockedNotice,
+    this.pinActions = false,
   });
 
   @override
@@ -230,6 +232,7 @@ class FormSheet extends StatelessWidget {
     return AppSheetScaffold(
       title: title,
       expand: false,
+      actions: pinActions ? actions : null,
       child: Form(
         key: formKey,
         child: FormScroll(
@@ -239,7 +242,7 @@ class FormSheet extends StatelessWidget {
               _staysUnlocked(child)
                   ? child
                   : EditLock(locked: locked, child: child),
-            if (actions != null) ...[
+            if (actions != null && !pinActions) ...[
               const SizedBox(height: AppSpacing.s24),
               actions!,
             ],

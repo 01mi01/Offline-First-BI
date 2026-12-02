@@ -73,10 +73,8 @@ class FractionQuantityPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.s6),
-          child: Text('$label ($unit)', style: filterLabelStyle(context)),
-        ),
+        FormSectionLabel('$label ($unit)'),
+        const SizedBox(height: AppSpacing.s6),
         Wrap(
           spacing: AppSpacing.s6,
           children: _presets.map((preset) {

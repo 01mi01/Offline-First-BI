@@ -97,7 +97,7 @@ class LinkedPriceFields extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onChanged,
-    this.priceLabel = 'Precio por unidad',
+    this.priceLabel = 'Precio por unidad (Bs.)',
     this.extraInfo,
   });
 

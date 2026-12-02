@@ -303,6 +303,14 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   }
 
   Future<void> _cancelPurchase() async {
+    final blocked = await ref
+        .read(purchaseProvider.notifier)
+        .cancelBlockedReason(widget.purchase!.id);
+    if (!mounted) return;
+    if (blocked != null) {
+      setState(() => _error = blocked);
+      return;
+    }
     final confirmed = await confirmCancellation(
       context,
       title: '¿Cancelar la compra?',
@@ -876,6 +884,12 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
 
     return AppSheetScaffold(
       title: 'Agregar material',
+      actions: FormActions(
+        onSecondary: () => Navigator.maybePop(context),
+        primaryLabel: 'Agregar',
+        onPrimary: () => runOnce(() async => _add()),
+        busy: inFlight,
+      ),
       child: Form(
         key: _formKey,
         child: FormScroll(
@@ -974,13 +988,6 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                       : priceInfoMessage,
                   style: AppText.footnote(context),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              FormActions(
-                onSecondary: () => Navigator.maybePop(context),
-                primaryLabel: 'Agregar',
-                onPrimary: () => runOnce(() async => _add()),
-                busy: inFlight,
               ),
             ],
         ),

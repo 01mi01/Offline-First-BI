@@ -70,8 +70,8 @@ void main() {
 
         expect(
           error,
-          'No se puede cancelar la compra porque el stock actual de uno de '
-          'los materiales es menor a la cantidad comprada.',
+          'No se puede cancelar la compra porque el stock actual de '
+          'Material 2 es menor a la cantidad comprada.',
         );
         expect(await stockOf(1), 15);
         expect(await stockOf(2), 1);

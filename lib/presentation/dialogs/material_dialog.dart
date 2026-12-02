@@ -23,6 +23,12 @@ import '../widgets/form_widgets.dart';
 import '../widgets/linked_price_fields.dart';
 import '../widgets/unit_quantity_input.dart';
 
+const String autoPurchaseHint =
+    'Al guardar se registrará una compra por el stock agregado';
+const String priceQuantityLabel = 'Cantidad del total pagado';
+const String priceQuantityHelper =
+    'Solo para calcular el precio; no cambia el stock';
+
 class MaterialDialog extends ConsumerStatefulWidget {
   final MaterialModel? material;
   final Function(
@@ -113,6 +119,16 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
   }
 
   String _stockText(MaterialModel material) => formatQuantity(material.stock);
+
+  bool _createsPurchase(UnitModel? unit) {
+    final stock = double.tryParse(_stockController.text.trim()) ?? 0;
+    final current = widget.material?.stock ?? 0;
+    final added = roundQuantity(
+      stock - current,
+      unitType: unit?.type ?? unitTypeMedida,
+    );
+    return added > 0;
+  }
 
   UnitModel? _unitById(List<UnitModel> units) =>
       units.where((u) => u.id == _selectedUnitId).firstOrNull;
@@ -236,6 +252,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
       lockedNotice: deactivateOnlyNotice,
       title: isEditing ? 'Editar material' : 'Nuevo material',
       formKey: _formKey,
+      pinActions: true,
       actions: FormActions(
         onSecondary: () => Navigator.maybePop(context),
         primaryLabel: isEditing ? 'Guardar' : 'Crear',
@@ -271,7 +288,10 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
           hint: 'Seleccionar unidad',
           value: _selectedUnitId,
           helperText: currentUnit != null ? 'Solo unidades del mismo tipo' : null,
-          options: [for (final u in units) DropdownOption<int>(u.id, u.name)],
+          options: [
+            for (final u in units)
+              DropdownOption<int>(u.id, unitDisplayName(u.name)),
+          ],
           onChanged: (val) => setState(() => _selectedUnitId = val),
           validator: (v) => v == null ? 'Se requiere una unidad' : null,
         ),
@@ -286,7 +306,12 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
             ],
-            decoration: const InputDecoration(hintText: '0'),
+            decoration: InputDecoration(
+              hintText: '0',
+              helperText: _createsPurchase(selectedUnit)
+                  ? autoPurchaseHint
+                  : null,
+            ),
             onChanged: (v) => setState(() {
               if (!isEditing) {
                 _container.setQuantity(double.tryParse(v.trim()) ?? 0);
@@ -304,7 +329,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
         if (isEditing) ...[
           const SizedBox(height: AppSpacing.s16),
           LabeledField(
-            label: 'Cantidad ($unitName)',
+            label: '$priceQuantityLabel ($unitName)',
             builder: (_) => TextFormField(
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: _quantityController,
@@ -312,7 +337,10 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
               ],
-              decoration: const InputDecoration(hintText: '0'),
+              decoration: const InputDecoration(
+                hintText: '0',
+                helperText: priceQuantityHelper,
+              ),
               onChanged: (v) => setState(
                 () => _container.setQuantity(double.tryParse(v.trim()) ?? 0),
               ),
