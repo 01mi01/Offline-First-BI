@@ -18,6 +18,7 @@ import 'application/unit_provider.dart';
 import 'application/user_provider.dart';
 import 'config/rounding.dart';
 import 'main.dart' show MyApp;
+import 'presentation/pages/splash_page.dart' show launchClock;
 import 'config/app_clock.dart';
 import 'models/access_control.dart';
 import 'models/app_role.dart';
@@ -1002,6 +1003,7 @@ Future<bool> seedSampleData(ProviderContainer c, {DateTime? now}) async {
 }
 
 void main() async {
+  launchClock.start();
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es', null);
   final container = ProviderContainer();

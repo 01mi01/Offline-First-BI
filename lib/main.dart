@@ -16,6 +16,7 @@ import 'presentation/navigation/main_navigation_page.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
+  launchClock.start();
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es', null);
 

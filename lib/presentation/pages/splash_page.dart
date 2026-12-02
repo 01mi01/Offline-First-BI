@@ -5,6 +5,8 @@ import '../widgets/brand_assets.dart';
 
 const Duration splashMinimumDuration = Duration(seconds: 2);
 
+final Stopwatch launchClock = Stopwatch();
+
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
@@ -45,29 +47,31 @@ class _SplashGateState extends State<SplashGate>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.deferFirstFrame();
+    _firstFrameDeferred = true;
+    _minimum.forward(
+      from:
+          launchClock.elapsedMicroseconds /
+          splashMinimumDuration.inMicroseconds,
+    );
     _minimum.addStatusListener((status) {
-      if (status == AnimationStatus.completed && !widget.loading && !_done) {
-        setState(() => _done = true);
+      if (status == AnimationStatus.completed && mounted) {
+        setState(_finishIfReady);
       }
     });
-    if (widget.loading) {
-      WidgetsBinding.instance.deferFirstFrame();
-      _firstFrameDeferred = true;
-    } else {
-      _minimum.forward();
-    }
+    _finishIfReady();
   }
 
   @override
   void didUpdateWidget(SplashGate oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_done || widget.loading) return;
-    if (_firstFrameDeferred) {
-      _allowFirstFrame();
-      _minimum.forward();
-    } else if (_minimum.isCompleted) {
-      _done = true;
-    }
+    _finishIfReady();
+  }
+
+  void _finishIfReady() {
+    if (_done || widget.loading || !_minimum.isCompleted) return;
+    _done = true;
+    _allowFirstFrame();
   }
 
   void _allowFirstFrame() {
