@@ -116,10 +116,10 @@ class ScreenScaffold extends StatelessWidget {
     required List<Widget> this.slivers,
     this.actions = const [],
     this.floatingActionButton,
+    this.bottomBar,
   }) : body = null,
        bottom = null,
        showBack = null,
-       bottomBar = null,
        onBack = null;
 
   @override

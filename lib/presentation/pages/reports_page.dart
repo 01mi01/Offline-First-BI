@@ -66,7 +66,12 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
         bottom: const AppTabSwitcher(labels: ['Ventas', 'Compras']),
         bottomBar: loading
             ? null
-            : _ExportBar(saleRows: saleRows, purchases: purchases),
+            : _ExportBar(
+                saleRows: saleRows,
+                purchases: purchases,
+                salesFilters: _salesFilters,
+                purchaseFilters: _purchaseFilters,
+              ),
         body: loading
             ? const Center(child: CircularProgressIndicator())
             : TabBarView(
@@ -93,8 +98,15 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
 class _ExportBar extends StatelessWidget {
   final List<SaleReportRow> saleRows;
   final List<PurchaseModel> purchases;
+  final ReportFilters salesFilters;
+  final ReportFilters purchaseFilters;
 
-  const _ExportBar({required this.saleRows, required this.purchases});
+  const _ExportBar({
+    required this.saleRows,
+    required this.purchases,
+    required this.salesFilters,
+    required this.purchaseFilters,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +127,7 @@ class _ExportBar extends StatelessWidget {
                       type: sales ? ReportType.sales : ReportType.purchases,
                       saleRows: sales ? saleRows : const [],
                       purchases: sales ? const [] : purchases,
+                      filters: sales ? salesFilters : purchaseFilters,
                     ),
                   ),
                 )

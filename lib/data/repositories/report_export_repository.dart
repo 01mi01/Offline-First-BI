@@ -13,6 +13,8 @@ import '../../config/rounding.dart';
 import '../services/export_storage.dart';
 import '../services/export_storage_channel.dart';
 
+typedef ExportInfoLine = ({String label, String value});
+
 class ReportExportRepository {
   final ExportStorage? _storage;
 
@@ -63,6 +65,7 @@ class ReportExportRepository {
     required String title,
     required List<SaleReportRow> rows,
     required SalesSummary summary,
+    List<ExportInfoLine> filters = const [],
   }) async {
     final pdf = pw.Document(theme: await _pdfTheme());
 
@@ -80,6 +83,10 @@ class ReportExportRepository {
             'Generado el ${_fmt(appNow())}',
             style: const pw.TextStyle(fontSize: 10),
           ),
+          if (filters.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            _pdfFilters(filters),
+          ],
           pw.SizedBox(height: 16),
           _pdfSummary([
             'Total ventas: ${summary.count}',
@@ -174,6 +181,7 @@ class ReportExportRepository {
     required String title,
     required List<PurchaseReportRow> rows,
     required PurchasesSummary summary,
+    List<ExportInfoLine> filters = const [],
   }) async {
     final pdf = pw.Document(theme: await _pdfTheme());
 
@@ -191,6 +199,10 @@ class ReportExportRepository {
             'Generado el ${_fmt(appNow())}',
             style: const pw.TextStyle(fontSize: 10),
           ),
+          if (filters.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            _pdfFilters(filters),
+          ],
           pw.SizedBox(height: 16),
           _pdfSummary([
             'Total compras: ${summary.count}',
@@ -274,11 +286,23 @@ class ReportExportRepository {
   Future<ExportOutcome?> exportSalesExcel({
     required String title,
     required List<SaleReportRow> rows,
+    SalesSummary? summary,
+    List<ExportInfoLine> filters = const [],
   }) async {
     final excel = xl.Excel.createExcel();
     final sheet = excel['Reporte'];
     excel.setDefaultSheet('Reporte');
     excel.delete('Sheet1');
+
+    if (filters.isNotEmpty) {
+      _appendInfoBlock(sheet, title, filters, [
+        if (summary != null) ...[
+          ('Total ventas', xl.IntCellValue(summary.count)),
+          ('Descuentos', xl.DoubleCellValue(round2(summary.totalDiscount))),
+          ('Ingresos', xl.DoubleCellValue(round2(summary.totalAmount))),
+        ],
+      ]);
+    }
 
     sheet.appendRow([
       xl.TextCellValue('Fecha'),
@@ -339,11 +363,22 @@ class ReportExportRepository {
   Future<ExportOutcome?> exportPurchasesExcel({
     required String title,
     required List<PurchaseReportRow> rows,
+    PurchasesSummary? summary,
+    List<ExportInfoLine> filters = const [],
   }) async {
     final excel = xl.Excel.createExcel();
     final sheet = excel['Reporte'];
     excel.setDefaultSheet('Reporte');
     excel.delete('Sheet1');
+
+    if (filters.isNotEmpty) {
+      _appendInfoBlock(sheet, title, filters, [
+        if (summary != null) ...[
+          ('Total compras', xl.IntCellValue(summary.count)),
+          ('Gasto', xl.DoubleCellValue(round2(summary.totalAmount))),
+        ],
+      ]);
+    }
 
     sheet.appendRow([
       xl.TextCellValue('Fecha'),
@@ -436,6 +471,56 @@ class ReportExportRepository {
     final file = File('${dir.path}/$fileName');
     await file.writeAsBytes(bytes);
     return file;
+  }
+
+  void _appendInfoBlock(
+    xl.Sheet sheet,
+    String title,
+    List<ExportInfoLine> filters,
+    List<(String, xl.CellValue)> totals,
+  ) {
+    sheet.appendRow([xl.TextCellValue(title)]);
+    sheet.appendRow([
+      xl.TextCellValue('Generado el'),
+      xl.TextCellValue(_fmt(appNow())),
+    ]);
+    for (final line in filters) {
+      sheet.appendRow([
+        xl.TextCellValue(line.label),
+        xl.TextCellValue(line.value),
+      ]);
+    }
+    if (totals.isNotEmpty) {
+      sheet.appendRow([xl.TextCellValue('')]);
+      for (final (label, value) in totals) {
+        _appendRow(sheet, [xl.TextCellValue(label), value]);
+      }
+    }
+    sheet.appendRow([xl.TextCellValue('')]);
+  }
+
+  pw.Widget _pdfFilters(List<ExportInfoLine> filters) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        for (final line in filters)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 2),
+            child: pw.RichText(
+              text: pw.TextSpan(
+                style: const pw.TextStyle(fontSize: 10),
+                children: [
+                  pw.TextSpan(
+                    text: '${line.label}: ',
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
+                  pw.TextSpan(text: line.value),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   pw.Widget _pdfSummary(List<String> items) {

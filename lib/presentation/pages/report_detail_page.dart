@@ -1,28 +1,60 @@
 import 'package:flutter/material.dart';
-import '../widgets/module_gate.dart';
-import '../../application/module_permission_provider.dart';
-import '../../models/access_control.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/audit_provider.dart';
+import '../../application/category_provider.dart';
+import '../../application/client_provider.dart';
+import '../../application/event_provider.dart';
+import '../../application/location_provider.dart';
+import '../../application/module_permission_provider.dart';
+import '../../application/product_provider.dart';
+import '../../application/report_filter_summary.dart';
 import '../../application/report_provider.dart';
+import '../../application/supplier_provider.dart';
 import '../../config/rounding.dart';
 import '../../data/services/export_storage.dart';
+import '../../models/access_control.dart';
 import '../../models/purchase_model.dart';
+import '../../models/report_filters.dart';
 import '../../models/report_models.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_group.dart';
-import '../widgets/filter_panel.dart';
+import '../widgets/app_sheet.dart';
+import '../widgets/app_style.dart';
+import '../widgets/module_gate.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/report_records.dart';
 import '../widgets/screen_header.dart';
 
 enum ReportType { sales, purchases }
 
+const String reportFiltersHeader = 'Filtros aplicados';
+const String exportPdfLabel = 'PDF';
+const String exportExcelLabel = 'Excel';
+const String exportSavedTitle = 'Archivo guardado';
+const Key exportPdfKey = ValueKey('report-export-pdf');
+const Key exportExcelKey = ValueKey('report-export-excel');
+
+final reportFilterSummaryProvider = Provider.family<ReportFilterSummary,
+    ({ReportFilters filters, bool sales})>(
+  (ref, args) => describeReportFilters(
+    args.filters,
+    sales: args.sales,
+    categories: ref.watch(categoryProvider).categories,
+    products: ref.watch(productProvider).products,
+    clients: ref.watch(clientProvider).clients,
+    suppliers: ref.watch(supplierProvider).suppliers,
+    events: ref.watch(eventProvider).events,
+    locations: ref.watch(locationProvider).locations,
+  ),
+);
+
 class ReportDetailPage extends ConsumerStatefulWidget {
   final String title;
   final ReportType type;
   final List<SaleReportRow> saleRows;
   final List<PurchaseModel> purchases;
+  final ReportFilters filters;
 
   const ReportDetailPage({
     super.key,
@@ -30,6 +62,7 @@ class ReportDetailPage extends ConsumerStatefulWidget {
     required this.type,
     required this.saleRows,
     required this.purchases,
+    this.filters = const ReportFilters(),
   });
 
   @override
@@ -38,6 +71,17 @@ class ReportDetailPage extends ConsumerStatefulWidget {
 
 class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
   bool _isExporting = false;
+
+  bool get _isSales => widget.type == ReportType.sales;
+
+  int get _rowCount =>
+      _isSales ? widget.saleRows.length : widget.purchases.length;
+
+  List<ReportFilterLine> get _filterLines => ref
+      .read(
+        reportFilterSummaryProvider((filters: widget.filters, sales: _isSales)),
+      )
+      .lines;
 
   Future<void> _export(
     String format,
@@ -50,13 +94,11 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
         await ref
             .read(auditRepositoryProvider)
             .recordExport(
-              report: widget.type == ReportType.sales ? 'ventas' : 'compras',
+              report: _isSales ? 'ventas' : 'compras',
               format: format,
               title: widget.title,
               fileName: outcome.fileName,
-              rows: widget.type == ReportType.sales
-                  ? widget.saleRows.length
-                  : widget.purchases.length,
+              rows: _rowCount,
             );
       }
       if (outcome != null && mounted) _showOutcome(outcome);
@@ -90,69 +132,17 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
           ),
         );
       case ExportSaved():
-        final exports = ref.read(reportExportRepositoryProvider);
-        final buttonStyle = TextButton.styleFrom(
-          foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-        );
-        messenger.showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 15),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Archivo guardado: ${outcome.fileName}'),
-                Text('Carpeta: ${outcome.folder}'),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    children: [
-                      TextButton(
-                        style: buttonStyle,
-                        onPressed: () async {
-                          final opened = await exports.openFolder();
-                          if (opened != null) return;
-                          messenger.hideCurrentSnackBar();
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'No hay una aplicación para abrir la carpeta. Ruta: ${outcome.folder}',
-                              ),
-                            ),
-                          );
-                        },
-                        child: const Text('Abrir carpeta'),
-                      ),
-                      TextButton(
-                        style: buttonStyle,
-                        onPressed: () async {
-                          try {
-                            await exports.shareSaved(outcome);
-                          } catch (e) {
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text('Error al exportar: $e'),
-                                backgroundColor: AppColors.error,
-                              ),
-                            );
-                          }
-                        },
-                        child: const Text('Compartir'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        showAppSheet<void>(
+          context,
+          builder: (_) => ExportSavedSheet(outcome: outcome),
         );
     }
   }
 
   Future<void> _exportPdf() => _export('pdf', () async {
     final exports = ref.read(reportExportRepositoryProvider);
-    if (widget.type == ReportType.sales) {
+    final filters = _filterLines;
+    if (_isSales) {
       final summary = ref
           .read(reportServiceProvider)
           .summarizeSaleRows(widget.saleRows);
@@ -160,29 +150,39 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
         title: widget.title,
         rows: widget.saleRows,
         summary: summary,
-      );
-    } else {
-      final rows = ref.read(purchaseReportRowsProvider(widget.purchases));
-      final summary = ref.read(purchasesSummaryProvider(widget.purchases));
-      return exports.exportPurchasesPdf(
-        title: widget.title,
-        rows: rows,
-        summary: summary,
+        filters: filters,
       );
     }
+    final rows = ref.read(purchaseReportRowsProvider(widget.purchases));
+    final summary = ref.read(purchasesSummaryProvider(widget.purchases));
+    return exports.exportPurchasesPdf(
+      title: widget.title,
+      rows: rows,
+      summary: summary,
+      filters: filters,
+    );
   });
 
   Future<void> _exportExcel() => _export('excel', () async {
     final exports = ref.read(reportExportRepositoryProvider);
-    if (widget.type == ReportType.sales) {
+    final filters = _filterLines;
+    if (_isSales) {
       return exports.exportSalesExcel(
         title: widget.title,
         rows: widget.saleRows,
+        summary: ref
+            .read(reportServiceProvider)
+            .summarizeSaleRows(widget.saleRows),
+        filters: filters,
       );
-    } else {
-      final rows = ref.read(purchaseReportRowsProvider(widget.purchases));
-      return exports.exportPurchasesExcel(title: widget.title, rows: rows);
     }
+    final rows = ref.read(purchaseReportRowsProvider(widget.purchases));
+    return exports.exportPurchasesExcel(
+      title: widget.title,
+      rows: rows,
+      summary: ref.read(purchasesSummaryProvider(widget.purchases)),
+      filters: filters,
+    );
   });
 
   @override
@@ -190,7 +190,7 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
     if (!ref.watch(accessControlProvider).canRead(AppModule.reportes)) {
       return const ModuleDeniedScreen(title: 'Reportes');
     }
-    final isSales = widget.type == ReportType.sales;
+    final isSales = _isSales;
     final saleSummary = isSales
         ? ref.watch(reportServiceProvider).summarizeSaleRows(widget.saleRows)
         : null;
@@ -200,57 +200,61 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
     final purchaseRows = isSales
         ? const <PurchaseReportRow>[]
         : ref.watch(purchaseReportRowsProvider(widget.purchases));
+    final filterSummary = ref.watch(
+      reportFilterSummaryProvider((filters: widget.filters, sales: isSales)),
+    );
+    final canExport = _rowCount > 0 && !_isExporting;
 
     return ScreenScaffold.slivers(
       title: widget.title,
       actions: const [ProfileButton()],
+      bottomBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_isExporting) ...[
+            LinearProgressIndicator(color: AppColors.cyanDark),
+            const SizedBox(height: AppSpacing.s12),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: AppActionButton(
+                  key: exportPdfKey,
+                  label: exportPdfLabel,
+                  icon: Icons.picture_as_pdf_rounded,
+                  kind: AppButtonKind.primary,
+                  onPressed: canExport ? _exportPdf : null,
+                ),
+              ),
+              const SizedBox(width: AppButtons.stackGap),
+              Expanded(
+                child: AppActionButton(
+                  key: exportExcelKey,
+                  label: exportExcelLabel,
+                  icon: Icons.table_chart_rounded,
+                  kind: AppButtonKind.primary,
+                  onPressed: canExport ? _exportExcel : null,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
       slivers: [
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.s16,
-              0,
-              AppSpacing.s16,
-              AppSpacing.s16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilterDropdown<String?>(
-                  label: 'Exportar',
-                  placeholder: 'Elegir formato',
-                  options: [
-                    FilterOption<String?>(
-                      'excel',
-                      'Exportar Excel',
-                      icon: Icons.table_chart_rounded,
-                      iconColor: AppColors.success,
-                    ),
-                    FilterOption<String?>(
-                      'pdf',
-                      'Exportar PDF',
-                      icon: Icons.picture_as_pdf_rounded,
-                      iconColor: AppColors.error,
-                    ),
-                  ],
-                  current: null,
-                  defaultValue: null,
-                  onApply: (value) {
-                    if (_isExporting) return;
-                    if (value == 'pdf') _exportPdf();
-                    if (value == 'excel') _exportExcel();
-                  },
-                ).build(context),
-                if (_isExporting) ...[
-                  const SizedBox(height: AppSpacing.s8),
-                  LinearProgressIndicator(color: AppColors.cyanDark),
-                ],
-              ],
-            ),
+          child: AppSection(
+            key: const ValueKey('report-filter-summary'),
+            header: reportFiltersHeader,
+            children: [
+              for (final line in filterSummary.lines)
+                AppValueRow(label: line.label, value: line.value),
+            ],
           ),
         ),
         SliverToBoxAdapter(
           child: AppSection(
+            header: 'Totales',
             children: isSales
                 ? [
                     AppValueRow(
@@ -259,11 +263,11 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                     ),
                     AppValueRow(
                       label: 'Ingresos totales',
-                      value: 'Bs. ${fixed2(saleSummary.totalAmount)}',
+                      value: 'Bs. ${fixed2(saleSummary.totalAmount)}',
                     ),
                     AppValueRow(
                       label: 'Descuentos',
-                      value: 'Bs. ${fixed2(saleSummary.totalDiscount)}',
+                      value: 'Bs. ${fixed2(saleSummary.totalDiscount)}',
                     ),
                   ]
                 : [
@@ -273,7 +277,7 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                     ),
                     AppValueRow(
                       label: 'Gasto total',
-                      value: 'Bs. ${fixed2(purchaseSummary.totalAmount)}',
+                      value: 'Bs. ${fixed2(purchaseSummary.totalAmount)}',
                     ),
                   ],
           ),
@@ -284,12 +288,121 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
               ? ReportSaleRowTile(row: widget.saleRows[index])
               : ReportPurchaseRowTile(row: purchaseRows[index]),
         ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
-          ),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
       ],
+    );
+  }
+}
+
+class ExportSavedSheet extends ConsumerStatefulWidget {
+  final ExportSaved outcome;
+
+  const ExportSavedSheet({super.key, required this.outcome});
+
+  @override
+  ConsumerState<ExportSavedSheet> createState() => _ExportSavedSheetState();
+}
+
+class _ExportSavedSheetState extends ConsumerState<ExportSavedSheet> {
+  String? _message;
+  bool _isError = false;
+
+  Future<void> _openFolder() async {
+    final opened = await ref.read(reportExportRepositoryProvider).openFolder();
+    if (opened != null || !mounted) return;
+    setState(() {
+      _isError = false;
+      _message =
+          'No hay una aplicación para abrir la carpeta. '
+          'Ruta: ${widget.outcome.folder}';
+    });
+  }
+
+  Future<void> _share() async {
+    try {
+      await ref.read(reportExportRepositoryProvider).shareSaved(widget.outcome);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isError = true;
+        _message = 'Error al compartir: $e';
+      });
+    }
+  }
+
+  Widget _actionRow(String title, IconData icon, VoidCallback onTap) {
+    return AppRow(
+      leading: AppTile(
+        icon: icon,
+        color: AppColors.cyanDark,
+        iconColor: AppColors.onDark,
+      ),
+      title: title,
+      trailing: const AppChevron(),
+      onTap: onTap,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final outcome = widget.outcome;
+    final message = _message;
+    return AppSheetScaffold(
+      key: const ValueKey('export-saved-sheet'),
+      title: exportSavedTitle,
+      expand: false,
+      actions: AppActionButton(
+        label: 'Cerrar',
+        kind: AppButtonKind.neutral,
+        onPressed: () => Navigator.pop(context),
+      ),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(
+          top: AppSpacing.s8,
+          bottom: AppSpacing.s16,
+        ),
+        children: [
+          AppSection(
+            children: [
+              AppRow(
+                leading: AppTile(
+                  icon: Icons.insert_drive_file_rounded,
+                  color: AppColors.cyanDark,
+                  iconColor: AppColors.onDark,
+                ),
+                title: outcome.fileName,
+                subtitle: Text(
+                  outcome.folder,
+                  style: AppText.rowSubtitle(context),
+                ),
+              ),
+            ],
+          ),
+          AppSection(
+            dividerIndent: AppMetrics.dividerIndentWithTile,
+            children: [
+              _actionRow('Abrir carpeta', Icons.folder_open_rounded, _openFolder),
+              _actionRow('Compartir', Icons.ios_share_rounded, _share),
+            ],
+          ),
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s32,
+                0,
+                AppSpacing.s32,
+                AppSpacing.s8,
+              ),
+              child: Text(
+                message,
+                style: AppText.footnote(context).copyWith(
+                  color: _isError ? AppColors.error : null,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
