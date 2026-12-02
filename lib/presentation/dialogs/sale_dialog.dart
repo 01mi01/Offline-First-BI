@@ -48,11 +48,17 @@ class SaleDialog extends ConsumerStatefulWidget {
   ConsumerState<SaleDialog> createState() => _SaleDialogState();
 }
 
+const Key saleProductSearchKey = ValueKey('sale-product-search');
+const Key saleProductResultsKey = ValueKey('sale-product-results');
+
 class _SaleDialogState extends ConsumerState<SaleDialog>
     with SingleFlight<SaleDialog>, LiveValidation<SaleDialog> {
   final _formKey = GlobalKey<FormState>();
   final _discountController = TextEditingController();
   final _notesController = TextEditingController();
+  final _productSearchController = TextEditingController();
+  final _productSearchFocus = FocusNode();
+  final _productAreaKey = GlobalKey();
   String _productQuery = '';
 
   int? _selectedClientId;
@@ -152,7 +158,25 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
   void dispose() {
     _discountController.dispose();
     _notesController.dispose();
+    _productSearchController.dispose();
+    _productSearchFocus.dispose();
     super.dispose();
+  }
+
+  void _onProductQuery(String value) {
+    final opening = _productQuery.trim().isEmpty && value.trim().isNotEmpty;
+    setState(() => _productQuery = value);
+    if (!opening) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final area = _productAreaKey.currentContext;
+      if (area != null && area.mounted) revealFieldAtTop(area);
+    });
+  }
+
+  void _clearProductSearch() {
+    _productQuery = '';
+    _productSearchController.clear();
+    _productSearchFocus.unfocus();
   }
 
   Map<int, double> get _savedUnitPrices => {
@@ -467,76 +491,100 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                 label: 'Productos',
                 builder: (_) => RevealOnFocus(
                   child: Column(
+                    key: _productAreaKey,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppSearchBar(
-                        initialText: _productQuery,
-                        hintText: 'Buscar producto',
-                        onChanged: (value) =>
-                            setState(() => _productQuery = value),
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      Container(
-                        height: AppExtent.e200,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(
-                            AppMetrics.groupRadius,
+                      TextField(
+                        key: saleProductSearchKey,
+                        controller: _productSearchController,
+                        focusNode: _productSearchFocus,
+                        textInputAction: TextInputAction.search,
+                        onChanged: _onProductQuery,
+                        decoration: InputDecoration(
+                          hintText: 'Buscar producto',
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: AppColors.textSecondary,
+                            size: AppIconSize.s20,
                           ),
+                          suffixIcon: searchingProducts
+                              ? IconButton(
+                                  tooltip: 'Borrar búsqueda',
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: AppColors.textSecondary,
+                                    size: AppIconSize.s18,
+                                  ),
+                                  onPressed: () => setState(_clearProductSearch),
+                                )
+                              : null,
                         ),
-                        child: visibleProducts.isEmpty
-                            ? searchingProducts
-                                  ? const AppEmptyState.noMatch(compact: true)
-                                  : const AppEmptyState.hint(
-                                      icon: Icons.search_rounded,
-                                      text: 'Escribir para buscar un producto.',
-                                      compact: true,
-                                    )
-                            : ListView.separated(
-                                padding: EdgeInsets.zero,
-                                itemCount: visibleProducts.length,
-                                separatorBuilder: (_, _) => Divider(
-                                  height: AppStroke.hairline,
-                                  thickness: AppStroke.hairline,
-                                  indent: AppMetrics.dividerIndent,
-                                  color: AppColors.separator,
-                                ),
-                                itemBuilder: (context, index) {
-                                  final p = visibleProducts[index];
-                                  final inCart = _cartItems.containsKey(p.id);
-                                  return AppRow(
-                                    title: p.name,
-                                    subtitle: Text(
-                                      'A: Bs. ${fixed2(p.priceA)}  •  B: Bs. ${fixed2(p.priceB)}  •  Stock: ${_availableStock(p)}',
-                                      style: AppText.rowSubtitle(context),
-                                    ),
-                                    trailing: Icon(
-                                      inCart
-                                          ? Icons.check_circle_rounded
-                                          : Icons.add_circle_rounded,
-                                      color: inCart
-                                          ? AppColors.cyanDark
-                                          : AppColors.chevron,
-                                    ),
-                                    onTap: () => setState(() {
-                                      _cartChanged();
-                                      if (inCart) {
-                                        _cartItems.remove(p.id);
-                                        _cartPriceTypes.remove(p.id);
-                                        _savedLines.remove(p.id);
-                                      } else if (_availableStock(p) < 1) {
-                                        _cartError =
-                                            'No hay stock disponible de ${p.name}';
-                                      } else {
-                                        _cartItems[p.id] = 1;
-                                        _cartPriceTypes[p.id] = 'A';
-                                      }
-                                    }),
-                                  );
-                                },
-                              ),
                       ),
+                      if (searchingProducts) ...[
+                        const SizedBox(height: AppSpacing.s8),
+                        Container(
+                          key: saleProductResultsKey,
+                          constraints: const BoxConstraints(
+                            maxHeight: AppExtent.e240,
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppMetrics.groupRadius,
+                            ),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: visibleProducts.isEmpty
+                              ? const AppEmptyState.noMatch(compact: true)
+                              : ListView.separated(
+                                  shrinkWrap: true,
+                                  padding: EdgeInsets.zero,
+                                  itemCount: visibleProducts.length,
+                                  separatorBuilder: (_, _) => Divider(
+                                    height: AppStroke.hairline,
+                                    thickness: AppStroke.hairline,
+                                    indent: AppMetrics.dividerIndent,
+                                    color: AppColors.separator,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final p = visibleProducts[index];
+                                    final inCart = _cartItems.containsKey(p.id);
+                                    return AppRow(
+                                      title: p.name,
+                                      subtitle: Text(
+                                        'A: Bs. ${fixed2(p.priceA)}  •  B: Bs. ${fixed2(p.priceB)}  •  Stock: ${_availableStock(p)}',
+                                        style: AppText.rowSubtitle(context),
+                                      ),
+                                      trailing: Icon(
+                                        inCart
+                                            ? Icons.check_circle_rounded
+                                            : Icons.add_circle_rounded,
+                                        color: inCart
+                                            ? AppColors.cyanDark
+                                            : AppColors.chevron,
+                                      ),
+                                      onTap: () => setState(() {
+                                        _cartChanged();
+                                        if (inCart) {
+                                          _cartItems.remove(p.id);
+                                          _cartPriceTypes.remove(p.id);
+                                          _savedLines.remove(p.id);
+                                          _clearProductSearch();
+                                        } else if (_availableStock(p) < 1) {
+                                          _cartError =
+                                              'No hay stock disponible de ${p.name}';
+                                        } else {
+                                          _cartItems[p.id] = 1;
+                                          _cartPriceTypes[p.id] = 'A';
+                                          _clearProductSearch();
+                                        }
+                                      }),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
