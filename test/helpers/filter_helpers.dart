@@ -21,6 +21,8 @@ Future<void> pickFilter(WidgetTester tester, String label, String option) async 
 
 Future<void> pickPreset(WidgetTester tester, String preset) async {
   await openFilterPanel(tester);
+  await tester.ensureVisible(find.text(preset));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(preset));
   await tester.pumpAndSettle();
 }

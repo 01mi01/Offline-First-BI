@@ -127,7 +127,7 @@ class ReportFiltersWidget extends ConsumerWidget {
       ),
       if (_showPurchases)
         FilterDropdown<PurchaseKind>(
-          label: combined ? 'Tipo de operación' : 'Tipo',
+          label: 'Tipo de operación',
           options: [
             for (final k in PurchaseKind.values)
               FilterOption(k, k == PurchaseKind.all ? 'Ambos tipos' : k.label),

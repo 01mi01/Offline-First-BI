@@ -238,7 +238,7 @@ class _CategoryRow extends StatelessWidget {
         if (description != null && description.isNotEmpty)
           RecordLine(description, maxLines: 2),
       ],
-      pill: _pill(category),
+      pill: category.isActive ? null : _pill(category),
       trailing: category.isDefault
           ? const ProtectedRecordIcon(
               message: DefaultRecords.protectedCategoryMessage,

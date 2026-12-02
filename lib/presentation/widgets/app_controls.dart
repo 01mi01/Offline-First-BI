@@ -77,6 +77,12 @@ TextStyle filterValueStyle(BuildContext context, {bool active = false}) =>
       fontWeight: FontWeight.bold,
     );
 
+TextStyle filterFieldStyle(BuildContext context, {bool active = false}) =>
+    appControlTextStyle(
+      context,
+      active ? AppColors.cyanDark : AppColors.textPrimary,
+    );
+
 TextStyle appControlTextStyle(BuildContext context, Color color) =>
     AppText.rowSubtitle(context, color: color).copyWith(
       fontSize: AppMetrics.controlTextSize,
@@ -110,6 +116,43 @@ InputDecoration appSearchDecoration(
       color: AppColors.textSecondary,
     ),
     suffixIcon: suffixIcon,
+  );
+}
+
+InputDecoration appFilterFieldDecoration(
+  BuildContext context, {
+  required String hintText,
+  bool active = false,
+  Widget? suffixIcon,
+}) {
+  OutlineInputBorder border() => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
+    borderSide: BorderSide.none,
+    gapPadding: 0,
+  );
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: appControlTextStyle(context, AppColors.textSecondary),
+    filled: true,
+    fillColor: AppColors.track,
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+    border: border(),
+    enabledBorder: border(),
+    focusedBorder: border(),
+    suffixIconConstraints: const BoxConstraints(
+      minHeight: AppMetrics.controlHeight,
+    ),
+    suffixIcon:
+        suffixIcon ??
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.s12),
+          child: Icon(
+            Icons.search_rounded,
+            size: AppIconSize.s18,
+            color: active ? AppColors.cyanDark : AppColors.textSecondary,
+          ),
+        ),
   );
 }
 

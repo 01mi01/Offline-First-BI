@@ -31,7 +31,7 @@ class ContactRow extends StatelessWidget {
     return RecordRow(
       title: name,
       details: [if (info != null && info.isNotEmpty) RecordLine(info, maxLines: 1)],
-      pill: StatusBadge.forState(isActive: isActive),
+      pill: isActive ? null : StatusBadge.forState(isActive: false),
       trailing: protectedMessage == null
           ? null
           : ProtectedRecordIcon(message: protectedMessage!),

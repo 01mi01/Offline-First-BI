@@ -912,7 +912,7 @@ class _MaterialRow extends StatelessWidget {
         RecordLine(_priceText),
         RecordLine('Stock: $_stockText'),
       ],
-      pill: StatusBadge.forState(isActive: material.isActive),
+      pill: material.isActive ? null : StatusBadge.forState(isActive: false),
     );
   }
 }

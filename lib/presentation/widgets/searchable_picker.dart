@@ -36,6 +36,8 @@ class SearchablePickerField<T> extends StatefulWidget {
 
   final bool searchStyle;
 
+  final bool filterStyle;
+
   final bool showLabel;
 
   final ValueChanged<bool>? onFocusChanged;
@@ -49,6 +51,7 @@ class SearchablePickerField<T> extends StatefulWidget {
     this.searchHint = 'Buscar',
     this.labelAction,
     this.searchStyle = false,
+    this.filterStyle = false,
     this.showLabel = true,
     this.onFocusChanged,
   });
@@ -155,6 +158,14 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
             },
           )
         : null;
+    if (widget.filterStyle) {
+      return appFilterFieldDecoration(
+        context,
+        hintText: widget.searchHint,
+        active: widget.value != null,
+        suffixIcon: clear,
+      );
+    }
     if (widget.searchStyle) {
       return appSearchDecoration(
         context,
@@ -175,7 +186,7 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     );
   }
 
-  Widget _sized(Widget field) => widget.searchStyle
+  Widget _sized(Widget field) => widget.searchStyle || widget.filterStyle
       ? SizedBox(height: AppMetrics.controlHeight, child: field)
       : field;
 
@@ -204,7 +215,7 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
         children: [
           LabeledField(
             label: widget.label,
-            inset: widget.searchStyle ? 0 : AppSpacing.s4,
+            inset: widget.searchStyle || widget.filterStyle ? 0 : AppSpacing.s4,
             hidden: !widget.showLabel,
             action: widget.labelAction,
             builder: (labelText) => _sized(TextField(
@@ -213,6 +224,14 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
             onTapOutside: (_) => _focus.unfocus(),
             textInputAction: TextInputAction.search,
             scrollPadding: EdgeInsets.zero,
+            style: widget.filterStyle
+                ? filterFieldStyle(
+                    context,
+                    active: widget.value != null && !focused,
+                  )
+                : null,
+            textAlignVertical:
+                widget.filterStyle ? TextAlignVertical.center : null,
             onChanged: (_) => setState(() {}),
             decoration: _decoration(context, labelText, focused, query),
           ))),

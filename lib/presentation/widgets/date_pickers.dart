@@ -21,29 +21,61 @@ Future<DateTime?> pickFilterDate(
   );
 }
 
+ButtonStyle _pickerButtonStyle({
+  required Color background,
+  required Color foreground,
+  required double endGap,
+}) {
+  final radius = BorderRadius.circular(AppButtons.radius);
+  return TextButton.styleFrom(
+    foregroundColor: foreground,
+    backgroundColor: Colors.transparent,
+    overlayColor: Colors.transparent,
+    splashFactory: NoSplash.splashFactory,
+    minimumSize: Size.zero,
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+    textStyle: const TextStyle(
+      fontSize: AppMetrics.buttonTextSize,
+      fontWeight: FontWeight.w600,
+    ),
+    shape: RoundedRectangleBorder(borderRadius: radius),
+    backgroundBuilder: (context, states, child) => Padding(
+      padding: EdgeInsetsDirectional.only(end: endGap, bottom: AppSpacing.s12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: AppExtent.e96,
+          minHeight: AppMetrics.segmentedHeight,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: states.contains(WidgetState.pressed)
+                ? background.withValues(alpha: AppOpacity.a70)
+                : background,
+            borderRadius: radius,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
 DatePickerThemeData get _appDatePickerTheme => DatePickerThemeData(
   backgroundColor: AppColors.surface,
   surfaceTintColor: Colors.transparent,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
   ),
-  cancelButtonStyle: TextButton.styleFrom(
-    backgroundColor: AppColors.neutralButton,
-    foregroundColor: AppColors.textPrimary,
-    minimumSize: const Size(AppExtent.e96, AppButtons.height),
-    textStyle: const TextStyle(fontSize: AppMetrics.buttonTextSize, fontWeight: FontWeight.w600),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppButtons.radius),
-    ),
+  cancelButtonStyle: _pickerButtonStyle(
+    background: AppColors.neutralButton,
+    foreground: AppColors.textPrimary,
+    endGap: AppSpacing.s4,
   ),
-  confirmButtonStyle: TextButton.styleFrom(
-    backgroundColor: AppColors.cyanDark,
-    foregroundColor: AppColors.onDark,
-    minimumSize: const Size(AppExtent.e96, AppButtons.height),
-    textStyle: const TextStyle(fontSize: AppMetrics.buttonTextSize, fontWeight: FontWeight.w600),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppButtons.radius),
-    ),
+  confirmButtonStyle: _pickerButtonStyle(
+    background: AppColors.cyanDark,
+    foreground: AppColors.onDark,
+    endGap: AppSpacing.s8,
   ),
 );
 

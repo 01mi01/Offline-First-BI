@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'scroll_to_error.dart';
 
 mixin LiveValidation<T extends StatefulWidget> on State<T> {
   bool _attempted = false;
@@ -20,7 +21,13 @@ mixin LiveValidation<T extends StatefulWidget> on State<T> {
   bool validateForm() {
     markAttempted();
     _validated = true;
-    return validationKey.currentState?.validate() ?? true;
+    final valid = validationKey.currentState?.validate() ?? true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final root = validationKey.currentContext;
+      if (mounted && root != null && root.mounted) scrollToFirstError(root);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+    return valid;
   }
 
   void acceptValues() {

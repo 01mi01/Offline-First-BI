@@ -36,6 +36,8 @@ abstract class FilterField {
 
   String? get summary;
 
+  double? neededWidth(BuildContext context) => null;
+
   Widget build(BuildContext context);
 
   void apply(Object? value);
@@ -74,6 +76,30 @@ class FilterDropdown<T> extends FilterField {
 
   @override
   void apply(Object? value) => onApply(value as T);
+
+  @override
+  double neededWidth(BuildContext context) {
+    final style = filterFieldStyle(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final text in [
+      for (final o in options) o.label,
+      ?placeholder,
+    ]) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    return widest +
+        AppSpacing.s12 * 2 +
+        AppSpacing.s8 +
+        scaler.scale(AppIconSize.s18);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,9 +154,10 @@ class FilterDropdown<T> extends FilterField {
                   _labelOf(current),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: filterValueStyle(context, active: active),
+                  style: filterFieldStyle(context, active: active),
                 ),
               ),
+              const SizedBox(width: AppSpacing.s8),
               Icon(
                 Icons.unfold_more_rounded,
                 size: AppIconSize.s18,
@@ -188,7 +215,7 @@ class FilterPicker extends FilterField {
         key: ValueKey('filter-search-$label'),
         label: label,
         showLabel: false,
-        searchStyle: true,
+        filterStyle: true,
         searchHint: searchHint,
         value: current,
         options: [PickerOption<int>(null, allLabel), ...options],
@@ -391,7 +418,7 @@ class _DateBox extends StatelessWidget {
         },
         borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
         child: Container(
-          height: AppMetrics.segmentedHeight,
+          height: AppMetrics.controlHeight,
           padding: const EdgeInsets.only(left: AppSpacing.s12),
           decoration: BoxDecoration(
             color: AppColors.track,
@@ -399,12 +426,6 @@ class _DateBox extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.calendar_today_rounded,
-                size: AppIconSize.s16,
-                color: active ? AppColors.cyanDark : AppColors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -414,8 +435,8 @@ class _DateBox extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: active
-                        ? filterValueStyle(context, active: true)
-                        : filterNameStyle(context),
+                        ? filterFieldStyle(context, active: true)
+                        : appControlTextStyle(context, AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -431,7 +452,16 @@ class _DateBox extends StatelessWidget {
                   onPressed: onClear,
                 )
               else
-                const SizedBox(width: AppSpacing.s12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s12,
+                  ),
+                  child: Icon(
+                    Icons.calendar_today_rounded,
+                    size: AppIconSize.s16,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
             ],
           ),
         ),
@@ -580,7 +610,14 @@ class FilterPanel extends StatelessWidget {
 
   const FilterPanel({super.key, required this.fields, required this.open});
 
-  List<List<FilterField>> get _rows {
+  List<List<FilterField>> _rows(BuildContext context, double width) {
+    final half = (width - AppSpacing.s12 * 2 - AppSpacing.s8) / 2;
+    bool fullRow(FilterField f) {
+      if (f.fullWidth) return true;
+      final needed = f.neededWidth(context);
+      return needed != null && needed > half;
+    }
+
     final rows = <List<FilterField>>[];
     var pending = <FilterField>[];
     void flush() {
@@ -589,7 +626,7 @@ class FilterPanel extends StatelessWidget {
     }
 
     for (final f in fields) {
-      if (f.fullWidth) {
+      if (fullRow(f)) {
         flush();
         rows.add([f]);
       } else {
@@ -603,7 +640,13 @@ class FilterPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _rows;
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _build(context, _rows(context, constraints.maxWidth)),
+    );
+  }
+
+  Widget _build(BuildContext context, List<List<FilterField>> rows) {
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,

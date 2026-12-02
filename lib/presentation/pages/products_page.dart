@@ -281,7 +281,7 @@ class _ProductRow extends StatelessWidget {
       thumb: RecordThumb(imagePath: p.image, icon: Icons.inventory_2_rounded),
       title: p.name,
       details: [RecordLine(categoryName), RecordLine('Stock: ${p.stock}')],
-      pill: StatusBadge.forState(isActive: p.isActive),
+      pill: p.isActive ? null : StatusBadge.forState(isActive: false),
       below: prices.isEmpty
           ? null
           : Wrap(

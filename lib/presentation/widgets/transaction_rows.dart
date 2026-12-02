@@ -66,14 +66,16 @@ RecordRow purchaseRecordRow({
       if (showDescription) RecordLine(text, maxLines: 1),
       for (final line in extraLines) RecordLine(line),
     ],
-    pill: Wrap(
-      spacing: AppSpacing.s6,
-      runSpacing: AppSpacing.s4,
-      children: [
-        StatusBadge.purchaseType(isMaterial: isMaterial),
-        if (canceled) const StatusBadge.canceled(),
-      ],
-    ),
+    pill: isMaterial && !canceled
+        ? null
+        : Wrap(
+            spacing: AppSpacing.s6,
+            runSpacing: AppSpacing.s4,
+            children: [
+              if (!isMaterial) StatusBadge.purchaseType(isMaterial: false),
+              if (canceled) const StatusBadge.canceled(),
+            ],
+          ),
     trailing: RecordValue('Bs. ${fixed2(amount)}', canceled: canceled),
     onTap: onTap,
   );

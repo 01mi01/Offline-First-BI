@@ -80,7 +80,7 @@ class UsersListBody extends ConsumerWidget {
                     RecordLine(user.email, maxLines: 1),
                     RecordLine(user.appRole.label, maxLines: 1),
                   ],
-                  pill: userStatusBadge(user),
+                  pill: user.isActive ? null : userStatusBadge(user),
                   onTap: () => showUserDetail(context, user.id),
                 );
               },

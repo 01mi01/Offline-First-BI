@@ -46,13 +46,22 @@ class EventsPage extends ConsumerWidget {
         body: events ? const _EventsTab() : const _LocationsTab(),
       );
     }
+    const labels = ['Eventos', 'Ubicaciones'];
     return DefaultTabController(
-      length: 2,
-      child: ScreenScaffold(
-        title: 'Eventos',
-        actions: const [ProfileButton()],
-        bottom: const AppTabSwitcher(labels: ['Eventos', 'Ubicaciones']),
-        body: const TabBarView(children: [_EventsTab(), _LocationsTab()]),
+      length: labels.length,
+      child: Builder(
+        builder: (context) {
+          final controller = DefaultTabController.of(context);
+          return ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => ScreenScaffold(
+              title: labels[controller.index],
+              actions: const [ProfileButton()],
+              bottom: const AppTabSwitcher(labels: labels),
+              body: const TabBarView(children: [_EventsTab(), _LocationsTab()]),
+            ),
+          );
+        },
       ),
     );
   }
@@ -381,7 +390,7 @@ class _EventRow extends StatelessWidget {
         if (loc != null) RecordLine(locationLabelWithZone(loc)),
         if (notes != null && notes.isNotEmpty) RecordLine(notes, maxLines: 1),
       ],
-      pill: StatusBadge.forState(isActive: event.isActive),
+      pill: event.isActive ? null : StatusBadge.forState(isActive: false),
       onTap: () => _showDetail(context),
     );
   }
@@ -428,11 +437,9 @@ class _LocationRow extends StatelessWidget {
     return RecordRow(
       title: locationLabel(location),
       details: [if (zone != null && zone.isNotEmpty) RecordLine(zone, maxLines: 1)],
-      pill: StatusBadge.forState(
-        isActive: location.isActive,
-        activeLabel: 'Activa',
-        inactiveLabel: 'Inactiva',
-      ),
+      pill: location.isActive
+          ? null
+          : StatusBadge.forState(isActive: false, inactiveLabel: 'Inactiva'),
       onTap: () => _showDetail(context),
     );
   }
