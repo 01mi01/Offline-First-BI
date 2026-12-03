@@ -144,6 +144,9 @@ class SheetActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      return const SizedBox.shrink();
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.background,
@@ -214,8 +217,6 @@ class FormSheet extends StatelessWidget {
   final Widget? actions;
   final bool locked;
   final String? lockedNotice;
-  final bool pinActions;
-
   const FormSheet({
     super.key,
     required this.title,
@@ -224,7 +225,6 @@ class FormSheet extends StatelessWidget {
     this.actions,
     this.locked = false,
     this.lockedNotice,
-    this.pinActions = false,
   });
 
   @override
@@ -232,7 +232,7 @@ class FormSheet extends StatelessWidget {
     return AppSheetScaffold(
       title: title,
       expand: false,
-      actions: pinActions ? actions : null,
+      actions: actions,
       child: Form(
         key: formKey,
         child: FormScroll(
@@ -242,10 +242,6 @@ class FormSheet extends StatelessWidget {
               _staysUnlocked(child)
                   ? child
                   : EditLock(locked: locked, child: child),
-            if (actions != null && !pinActions) ...[
-              const SizedBox(height: AppSpacing.s24),
-              actions!,
-            ],
           ],
         ),
       ),

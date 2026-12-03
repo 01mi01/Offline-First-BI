@@ -4,6 +4,7 @@ import '../../application/form_validation.dart';
 import '../../application/material_pricing.dart';
 import '../../config/rounding.dart';
 import '../../theme/app_theme.dart';
+import 'form_style.dart';
 import 'form_widgets.dart';
 
 const String priceInfoMessage =
@@ -124,6 +125,7 @@ class LinkedPriceFields extends StatelessWidget {
             },
           ),
         ),
+        if (extraInfo != null) FormHelperText(extraInfo!),
         const SizedBox(height: AppSpacing.s16),
         LabeledField(
           label: 'Total pagado (Bs.)',

@@ -383,6 +383,24 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
 
     return AppSheetScaffold(
       title: isEditing ? 'Editar compra' : 'Nueva compra',
+      actions: FormActions(
+        onSecondary: () => Navigator.maybePop(context),
+        primaryLabel: isEditing ? 'Guardar' : 'Registrar compra',
+        onPrimary: locked ? null : () => runOnce(_save),
+        busy: inFlight,
+        destructive:
+            isEditing &&
+                !widget.purchase!.isCanceled &&
+                access.canDeactivate(AppModule.compras)
+            ? AppActionButton(
+                label: 'Cancelar la compra',
+                kind: AppButtonKind.destructive,
+                onPressed: inFlight
+                    ? null
+                    : () => runOnce(_cancelPurchase),
+              )
+            : null,
+      ),
       child: Form(
         key: _formKey,
         child: Column(
@@ -611,25 +629,6 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                     ),
                     const SizedBox(height: AppSpacing.s24),
                     if (_error != null) FormErrorText(_error!),
-                    const SizedBox(height: AppSpacing.s24),
-                    FormActions(
-                      onSecondary: () => Navigator.maybePop(context),
-                      primaryLabel: isEditing ? 'Guardar' : 'Registrar compra',
-                      onPrimary: locked ? null : () => runOnce(_save),
-                      busy: inFlight,
-                      destructive:
-                          isEditing &&
-                              !widget.purchase!.isCanceled &&
-                              access.canDeactivate(AppModule.compras)
-                          ? AppActionButton(
-                              label: 'Cancelar la compra',
-                              kind: AppButtonKind.destructive,
-                              onPressed: inFlight
-                                  ? null
-                                  : () => runOnce(_cancelPurchase),
-                            )
-                          : null,
-                    ),
                   ]),
                 ),
               ),
@@ -651,13 +650,8 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
       padding: const EdgeInsets.only(right: AppSpacing.s8),
       child: Row(
         children: [
-          IconButton(
+          LineRemoveButton(
             tooltip: 'Quitar material',
-            icon: Icon(
-              Icons.remove_circle_rounded,
-              size: AppIconSize.s24,
-              color: AppColors.error,
-            ),
             onPressed: () => setState(() {
               _error = null;
               _materialItems.removeAt(index);
@@ -879,7 +873,7 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
         selectedUnit != null &&
         isDiscreteUnit(selectedUnit.type, selectedUnit.name);
     final label = selectedUnit != null
-        ? 'Cantidad (${selectedUnit.name})'
+        ? 'Cantidad (${unitDisplayName(selectedUnit.name)})'
         : 'Cantidad';
 
     return AppSheetScaffold(
@@ -975,19 +969,10 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                 onChanged: () => setState(() {}),
                 priceLabel: 'Precio por unidad (Bs.)',
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  AppSpacing.s8,
-                  AppSpacing.s4,
-                  0,
-                ),
-                child: Text(
-                  _isMedida(_selectedMaterialId)
-                      ? '$priceInfoMessage $measureUnitInfoMessage'
-                      : priceInfoMessage,
-                  style: AppText.footnote(context),
-                ),
+              FormHelperText(
+                _isMedida(_selectedMaterialId)
+                    ? '$priceInfoMessage $measureUnitInfoMessage'
+                    : priceInfoMessage,
               ),
             ],
         ),

@@ -238,7 +238,7 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
               AppValueRow(
                 label: 'Precio por unidad',
                 value:
-                    'Bs. ${fixed2(entry.pricePerUnit)} / ${entry.materialUnitName}',
+                    'Bs. ${fixed2(entry.pricePerUnit)} / ${unitDisplayName(entry.materialUnitName)}',
               ),
             ],
           ),
@@ -341,7 +341,7 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
                         'Cantidad: ${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)}',
                       ),
                       RecordLine(
-                        'Bs. ${fixed2(entry.pricePerUnit)} / ${entry.materialUnitName}',
+                        'Bs. ${fixed2(entry.pricePerUnit)} / ${unitDisplayName(entry.materialUnitName)}',
                       ),
                     ],
                     pill: entry.isCanceled
@@ -544,14 +544,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
         ),
         if (_materialError != null) FormErrorText(_materialError!),
         if (selectedMaterial != null) ...[
-          const SizedBox(height: AppSpacing.s6),
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.s4),
-            child: Text(
-              'Stock disponible: $availableText',
-              style: AppText.footnote(context),
-            ),
-          ),
+          FormHelperText('Stock disponible: $availableText'),
         ],
         const SizedBox(height: AppSpacing.s16),
 
@@ -566,7 +559,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
             isDiscreteUnit(selectedUnit.type, selectedUnit.name))
           WholeNumberQuantityField(
             controller: _quantityController,
-            labelText: 'Cantidad utilizada (${selectedUnit.name})',
+            labelText: 'Cantidad utilizada (${unitDisplayName(selectedUnit.name)})',
             extraValidator: (qty) => selectedMaterial != null &&
                     qty > selectedMaterial.stock
                 ? 'Cantidad máxima disponible: $availableText'
@@ -575,7 +568,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
         else
           LabeledField(
             label: selectedUnit != null
-                ? 'Cantidad utilizada (${selectedUnit.name})'
+                ? 'Cantidad utilizada (${unitDisplayName(selectedUnit.name)})'
                 : 'Cantidad utilizada',
             builder: (_) => TextFormField(
               autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -806,15 +799,11 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
             },
             label: 'Nueva cantidad',
           ),
-          const SizedBox(height: AppSpacing.s6),
-          Text(
-            'Máximo disponible: $availableText',
-            style: AppText.footnote(context),
-          ),
+          FormHelperText('Máximo disponible: $availableText'),
         ] else if (_isDiscrete)
           WholeNumberQuantityField(
             controller: _quantityController,
-            labelText: 'Nueva cantidad (${widget.entry.materialUnitName})',
+            labelText: 'Nueva cantidad (${unitDisplayName(widget.entry.materialUnitName)})',
             helperText:
                 'Máximo disponible: $availableText',
             extraValidator: (qty) =>
@@ -822,7 +811,7 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
           )
         else
           LabeledField(
-            label: 'Nueva cantidad (${widget.entry.materialUnitName})',
+            label: 'Nueva cantidad (${unitDisplayName(widget.entry.materialUnitName)})',
             builder: (_) => TextFormField(
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: _quantityController,
@@ -871,7 +860,7 @@ class _MaterialRow extends StatelessWidget {
       quantityWithUnit(material.stock, unitName);
 
   String get _priceText =>
-      'Bs. ${fixed2(material.pricePerUnit)}${unitName != null ? ' / $unitName' : ''}';
+      'Bs. ${fixed2(material.pricePerUnit)}${unitName != null ? ' / ${unitDisplayName(unitName!)}' : ''}';
 
   void _showDetail(BuildContext context) {
     final description = material.description;
@@ -890,7 +879,7 @@ class _MaterialRow extends StatelessWidget {
               if (description != null && description.isNotEmpty)
                 AppValueRow(label: 'Descripción', value: description),
               if (unitName != null)
-                AppValueRow(label: 'Unidad', value: unitName!),
+                AppValueRow(label: 'Unidad', value: unitDisplayName(unitName!)),
               AppValueRow(label: 'Precio por unidad', value: _priceText),
               AppValueRow(label: 'Stock', value: _stockText),
             ],

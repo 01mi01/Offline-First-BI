@@ -54,7 +54,7 @@ List<AppKpi> homeOverviewKpis(HomeOverview overview) => [
   if (overview.lowStockProducts != null)
     AppKpi(
       key: 'stock-bajo',
-      label: 'Productos con stock bajo',
+      label: 'Stock bajo',
       value: '${overview.lowStockProducts}',
       icon: Icons.warning_amber_rounded,
       color: AppColors.error,
@@ -202,8 +202,8 @@ class HomePage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.s8),
-                  child: const AppSectionTitle('Accesos rápidos'),
+                  padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.s6),
+                  child: const AppSectionHeader('Accesos rápidos'),
                 ),
                 HomeShortcutRow(items: shortcutItems),
               ],
@@ -256,8 +256,8 @@ class HomePage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.s8),
-                    child: AppSectionTitle('Resumen'),
+                    padding: EdgeInsets.only(bottom: AppSpacing.s6),
+                    child: AppSectionHeader('Resumen'),
                   ),
                   AppKpiGrid(items: kpis),
                 ],
@@ -284,8 +284,8 @@ class HomePage extends ConsumerWidget {
       if (access.profit || access.salesBreakdown) {
         sections.add(
           (_) => padded(
-            const AppSectionTitle('Análisis'),
-            bottom: AppSpacing.s8,
+            const AppSectionHeader('Análisis'),
+            bottom: AppSpacing.s6,
           ),
         );
       }
@@ -401,8 +401,8 @@ class HomePage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.s8),
-                  child: AppSectionTitle('Resumen'),
+                  padding: EdgeInsets.only(bottom: AppSpacing.s6),
+                  child: AppSectionHeader('Resumen'),
                 ),
                 AppKpiGrid(items: homeOverviewKpis(overview)),
               ],
@@ -435,8 +435,8 @@ class HomePage extends ConsumerWidget {
       if (!loading && !failed) {
         sections.add(
           (_) => padded(
-            const AppSectionTitle('Actividad reciente'),
-            bottom: AppSpacing.s8,
+            const AppSectionHeader('Actividad reciente'),
+            bottom: AppSpacing.s6,
           ),
         );
         sections.add(

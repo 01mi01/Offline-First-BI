@@ -120,7 +120,12 @@ String contactosTitle(List<String> readable) {
   ]);
 }
 
-String reportesTitle(List<String> readable) => _joinParts([
-  if (readable.contains('reportes')) 'Reportes',
-  if (readable.contains('business_intelligence')) 'Business Intelligence',
-]);
+String reportesTitle(List<String> readable) {
+  final reports = readable.contains('reportes');
+  final bi = readable.contains('business_intelligence');
+  if (reports && bi) return 'Reportes y BI';
+  return _joinParts([
+    if (reports) 'Reportes',
+    if (bi) 'Business Intelligence',
+  ]);
+}

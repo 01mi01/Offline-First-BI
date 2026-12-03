@@ -123,7 +123,6 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     if (_focus.hasFocus) {
       _controller.clear();
       setState(() {});
-      _reveal();
     } else {
       _controller.text = _selectedLabel;
       setState(() {});
@@ -138,12 +137,29 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     });
   }
 
+  void _onQuery(String value) {
+    final opening = value.trim().isNotEmpty;
+    setState(() {});
+    if (!opening) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _focus.hasFocus) revealFieldAtTop(context);
+    });
+  }
+
+  PickerOption<T>? get _noneOption {
+    for (final option in widget.options) {
+      if (option.value == null) return option;
+    }
+    return null;
+  }
+
   InputDecoration _decoration(
     BuildContext context,
     String? labelText,
     bool focused,
     String query,
   ) {
+    final none = _noneOption;
     final clear = focused && query.isNotEmpty
         ? IconButton(
             tooltip: 'Borrar búsqueda',
@@ -156,6 +172,16 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
               _controller.clear();
               setState(() {});
             },
+          )
+        : !focused && widget.value != null && none != null
+        ? IconButton(
+            tooltip: 'Quitar selección',
+            icon: Icon(
+              Icons.close_rounded,
+              color: AppColors.textSecondary,
+              size: AppIconSize.s18,
+            ),
+            onPressed: () => _choose(none),
           )
         : null;
     if (widget.filterStyle) {
@@ -203,11 +229,7 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     final hasQuery = focused && query.trim().isNotEmpty;
     final visible = hasQuery
         ? _optionIndex.search(query)
-        : widget.options.where((o) => o.value == null).toList();
-
-    final view = View.of(context);
-    final screenHeight = view.physicalSize.height / view.devicePixelRatio;
-    final resultsHeight = (screenHeight * 0.25).clamp(120.0, 200.0);
+        : const <Never>[];
 
     return TextFieldTapRegion(
       child: Column(
@@ -232,19 +254,21 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
                 : null,
             textAlignVertical:
                 widget.filterStyle ? TextAlignVertical.center : null,
-            onChanged: (_) => setState(() {}),
+            onChanged: _onQuery,
             decoration: _decoration(context, labelText, focused, query),
           ))),
-          if (focused) ...[
+          if (hasQuery) ...[
             const SizedBox(height: AppSpacing.s8),
             Container(
-              height: resultsHeight,
+              key: const ValueKey('picker-results'),
+              constraints: const BoxConstraints(maxHeight: AppExtent.e240),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
                 border: Border.all(color: AppColors.border),
               ),
-              child: _results(context, visible, hasQuery),
+              child: _results(context, visible),
             ),
           ],
         ],
@@ -252,30 +276,12 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     );
   }
 
-  Widget _results(
-    BuildContext context,
-    List<PickerOption<T>> visible,
-    bool hasQuery,
-  ) {
-    final empty = hasQuery
-        ? const AppEmptyState.noMatch(compact: true)
-        : const AppEmptyState.hint(
-            key: ValueKey('picker-type-to-search'),
-            icon: Icons.search_rounded,
-            text: 'Escribir para buscar.',
-            compact: true,
-          );
-    if (visible.isEmpty) return empty;
-    final tiles = [for (final option in visible) _buildTile(context, option)];
-    if (hasQuery) {
-      return ListView(
-        padding: const EdgeInsets.all(AppSpacing.s8),
-        children: tiles,
-      );
-    }
-    return Padding(
+  Widget _results(BuildContext context, List<PickerOption<T>> visible) {
+    if (visible.isEmpty) return const AppEmptyState.noMatch(compact: true);
+    return ListView(
+      shrinkWrap: true,
       padding: const EdgeInsets.all(AppSpacing.s8),
-      child: Column(children: [...tiles, Expanded(child: empty)]),
+      children: [for (final option in visible) _buildTile(context, option)],
     );
   }
 

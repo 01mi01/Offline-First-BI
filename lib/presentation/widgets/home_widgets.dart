@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../../application/home_dashboard.dart';
 import '../../config/date_formatters.dart';
 import '../../theme/app_theme.dart';
+import 'app_group.dart';
 import 'bi_charts.dart' show formatMoney;
 import 'home_profit_chart.dart';
 import 'screen_header.dart';
 import 'app_list_row.dart';
+import 'app_menu.dart';
 import 'empty_state.dart';
 import 'app_style.dart';
 
@@ -94,17 +96,18 @@ class _PeriodPicker extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: AppColors.textPrimary,
     );
-    return PopupMenuButton<HomePeriod>(
+    return AppMenuButton<HomePeriod>(
       tooltip: 'Cambiar período',
-      color: AppColors.menuSurface,
-      initialValue: period,
+      matchWidth: false,
+      textInset: AppSpacing.s12,
+      selected: period,
       onSelected: onChanged,
-      itemBuilder: (_) => [
+      options: [
         for (final option in HomePeriod.values)
-          PopupMenuItem<HomePeriod>(
+          AppMenuOption<HomePeriod>(
+            option,
+            option.label,
             key: ValueKey('home-period-${option.name}'),
-            value: option,
-            child: Text(option.label, style: labelStyle),
           ),
       ],
       child: SizedBox(
@@ -413,15 +416,13 @@ class _ShortcutButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: AppFlat.thumbSize,
-                height: AppFlat.thumbSize,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: AppShadows.card,
-                ),
-                child: Icon(item.icon, size: AppHeader.iconSize, color: AppColors.cyanDark),
+              AppTile(
+                icon: item.icon,
+                size: AppFlat.thumbSize,
+                iconSize: AppHeader.iconSize,
+                color: AppColors.surface,
+                iconColor: AppColors.cyanDark,
+                shadow: AppShadows.card,
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(

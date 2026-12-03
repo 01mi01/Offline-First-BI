@@ -18,7 +18,6 @@ class ReportFiltersWidget extends ConsumerWidget {
   final ValueChanged<ReportFilters> onChanged;
   final int activeTab;
   final bool combined;
-  final bool alwaysOpen;
 
   const ReportFiltersWidget({
     super.key,
@@ -26,7 +25,6 @@ class ReportFiltersWidget extends ConsumerWidget {
     required this.onChanged,
     required this.activeTab,
     this.combined = false,
-    this.alwaysOpen = false,
   });
 
   bool get _showSales => combined || activeTab == 0;
@@ -219,7 +217,6 @@ class ReportFiltersWidget extends ConsumerWidget {
 
     return FilterArea(
       fields: fields,
-      alwaysOpen: alwaysOpen,
       onClear: () => onChanged(const ReportFilters()),
     );
   }

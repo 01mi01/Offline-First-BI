@@ -11,6 +11,7 @@ import '../../application/status_filter.dart';
 import '../../application/category_provider.dart';
 import '../../application/material_provider.dart';
 import '../../models/category_model.dart';
+import '../../models/unit_model.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/product_dialog.dart';
 import '../widgets/app_group.dart';
@@ -384,7 +385,7 @@ class _ProductDetailSheetState extends ConsumerState<_ProductDetailSheet> {
                 AppRow(
                   title: m['name'] as String,
                   trailing: Text(
-                    '${bs(m['price'] as double)} / ${m['unit']}',
+                    '${bs(m['price'] as double)} / ${unitDisplayName(m['unit'] as String)}',
                     style: AppText.rowSubtitle(context),
                   ),
                 ),

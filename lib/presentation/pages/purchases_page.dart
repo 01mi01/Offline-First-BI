@@ -80,7 +80,7 @@ class PurchasesListBody extends ConsumerWidget {
 
     final fields = <FilterField>[
       FilterDropdown<PurchaseKind>(
-        label: 'Tipo',
+        label: 'Tipo de operación',
         options: [
           for (final k in PurchaseKind.values)
             FilterOption(k, k == PurchaseKind.all ? 'Ambos tipos' : k.label),

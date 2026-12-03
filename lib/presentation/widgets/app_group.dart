@@ -30,13 +30,8 @@ class AppSection extends StatelessWidget {
         children: [
           if (header != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16,
-                0,
-                0,
-                AppSpacing.s6,
-              ),
-              child: Text(header!, style: AppText.formLabel(context)),
+              padding: const EdgeInsets.only(bottom: AppSpacing.s6),
+              child: AppSectionHeader(header!),
             ),
           Container(
             width: double.infinity,
@@ -70,25 +65,35 @@ class AppTile extends StatelessWidget {
   final IconData icon;
   final Color? color;
   final Color? iconColor;
+  final double size;
+  final double iconSize;
+  final List<BoxShadow>? shadow;
 
   const AppTile({
     super.key,
     required this.icon,
     this.color,
     this.iconColor,
+    this.size = AppMetrics.tileSize,
+    this.iconSize = AppIconSize.s18,
+    this.shadow,
   });
+
+  static double radiusFor(double size) =>
+      size * AppMetrics.tileRadius / AppMetrics.tileSize;
 
   @override
   Widget build(BuildContext context) {
     final fill = color ?? AppColors.cyanDark;
     return Container(
-      width: AppMetrics.tileSize,
-      height: AppMetrics.tileSize,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
+        borderRadius: BorderRadius.circular(radiusFor(size)),
+        boxShadow: shadow,
       ),
-      child: Icon(icon, size: AppIconSize.s18, color: iconColor ?? onColorOf(fill)),
+      child: Icon(icon, size: iconSize, color: iconColor ?? onColorOf(fill)),
     );
   }
 }
@@ -96,6 +101,7 @@ class AppTile extends StatelessWidget {
 class AppRow extends StatelessWidget {
   final Widget? leading;
   final String title;
+  final Widget? titleWidget;
   final Color? titleColor;
   final Widget? subtitle;
   final Widget? trailing;
@@ -105,6 +111,7 @@ class AppRow extends StatelessWidget {
   const AppRow({
     super.key,
     required this.title,
+    this.titleWidget,
     this.leading,
     this.titleColor,
     this.subtitle,
@@ -134,10 +141,11 @@ class AppRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppText.rowTitle(context, color: titleColor),
-                    ),
+                    titleWidget ??
+                        Text(
+                          title,
+                          style: AppText.rowTitle(context, color: titleColor),
+                        ),
                     if (subtitle != null) ...[
                       const SizedBox(height: AppSpacing.s2),
                       subtitle!,

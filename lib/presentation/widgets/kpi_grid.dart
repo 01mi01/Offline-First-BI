@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import 'app_group.dart';
 
 class AppKpi {
   final String key;
@@ -70,14 +71,12 @@ class _KpiCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: AppMetrics.presetHeight,
-              height: AppMetrics.presetHeight,
-              decoration: BoxDecoration(
-                color: kpi.background ?? softFillOf(kpi.color),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(kpi.icon, size: AppIconSize.s20, color: kpi.color),
+            AppTile(
+              icon: kpi.icon,
+              size: AppMetrics.presetHeight,
+              iconSize: AppIconSize.s20,
+              color: kpi.background ?? softFillOf(kpi.color),
+              iconColor: kpi.color,
             ),
             const SizedBox(height: AppSpacing.s12),
             Text(

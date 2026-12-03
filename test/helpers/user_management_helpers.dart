@@ -97,8 +97,8 @@ Future<void> openUsersPage(WidgetTester tester) async {
 Future<void> logoutFromSettings(WidgetTester tester) async {
   final settingsOpen = find.text('Cerrar sesión').evaluate().isNotEmpty;
   if (!settingsOpen) await openSettingsPage(tester);
-  await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Cerrar sesión'));
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Cerrar sesión'));
+  await tester.ensureVisible(find.byKey(const ValueKey('settings-logout')));
+  await tester.tap(find.byKey(const ValueKey('settings-logout')));
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(

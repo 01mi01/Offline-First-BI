@@ -372,6 +372,10 @@ class _ExportSavedSheetState extends ConsumerState<ExportSavedSheet> {
                   iconColor: AppColors.onDark,
                 ),
                 title: outcome.fileName,
+                titleWidget: MiddleEllipsisText(
+                  outcome.fileName,
+                  style: AppText.rowTitle(context),
+                ),
                 subtitle: Text(
                   outcome.folder,
                   style: AppText.rowSubtitle(context),

@@ -66,6 +66,29 @@ class _FormScope extends InheritedWidget {
   bool updateShouldNotify(_FormScope oldWidget) => false;
 }
 
+class FormHelperText extends StatelessWidget {
+  final String message;
+
+  const FormHelperText(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s6,
+      ),
+      child: Text(
+        message,
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+      ),
+    );
+  }
+}
+
 class FormErrorText extends StatelessWidget {
   final String message;
 

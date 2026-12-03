@@ -1,10 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../application/date_range_filter.dart';
 import '../../application/status_filter.dart';
 import '../../config/date_formatters.dart';
 import '../../theme/app_theme.dart';
 import 'app_controls.dart';
-import 'date_pickers.dart' show pickFilterDate, showDateRangeError;
+import 'app_menu.dart';
+import 'date_pickers.dart' show pickFilterDate;
+import 'app_buttons.dart';
+import 'app_sheet.dart';
+import 'form_style.dart';
 import 'focus_utils.dart';
 import 'searchable_picker.dart';
 
@@ -106,40 +111,20 @@ class FilterDropdown<T> extends FilterField {
     final active = current != defaultValue;
     return _Labeled(
       label: label,
-      child: LayoutBuilder(
-        builder: (context, constraints) => PopupMenuButton<int>(
+      child: AppMenuButton<int>(
         tooltip: label,
-        position: PopupMenuPosition.under,
-        constraints: BoxConstraints(
-          minWidth: constraints.maxWidth,
-          maxWidth: constraints.maxWidth,
-          maxHeight: AppMetrics.menuMaxHeight,
-        ),
-        color: AppColors.menuSurface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
-        ),
-        onSelected: (i) => onApply(options[i].value),
-        itemBuilder: (context) => [
+        textInset: AppSpacing.s12,
+        options: [
           for (var i = 0; i < options.length; i++)
-            if (options[i].icon != null)
-              PopupMenuItem<int>(
-                value: i,
-                child: Row(
-                  children: [
-                    Icon(options[i].icon, size: AppIconSize.s22, color: options[i].iconColor),
-                    const SizedBox(width: AppSpacing.s12),
-                    Expanded(child: Text(options[i].label)),
-                  ],
-                ),
-              )
-            else
-              CheckedPopupMenuItem<int>(
-                value: i,
-                checked: options[i].value == current,
-                child: Text(options[i].label),
-              ),
+            AppMenuOption<int>(
+              i,
+              options[i].label,
+              icon: options[i].icon,
+              iconColor: options[i].iconColor,
+            ),
         ],
+        selected: options.indexWhere((o) => o.value == current),
+        onSelected: (i) => onApply(options[i].value),
         child: Container(
           height: AppMetrics.controlHeight,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
@@ -166,7 +151,6 @@ class FilterDropdown<T> extends FilterField {
             ],
           ),
         ),
-      ),
       ),
     );
   }
@@ -245,29 +229,49 @@ class FilterDates extends FilterField {
     final from = current.from;
     final to = current.to;
     if (from != null && to != null) {
-      return '${formatDateShort(from)} - ${formatDateShort(to)}';
+      return '${formatDate(from)} - ${formatDate(to)}';
     }
-    if (from != null) return 'Desde ${formatDateShort(from)}';
-    if (to != null) return 'Hasta ${formatDateShort(to)}';
+    if (from != null) return 'Desde ${formatDate(from)}';
+    if (to != null) return 'Hasta ${formatDate(to)}';
     return null;
   }
 
   @override
   void apply(Object? value) => onApply(value as DateRangeFilter);
 
-  void _set(
-    BuildContext context, {
-    DateTime? from,
-    DateTime? to,
-  }) {
+  @override
+  Widget build(BuildContext context) =>
+      _FilterDatesBody(current: current, onApply: onApply);
+}
+
+class _FilterDatesBody extends StatefulWidget {
+  final DateRangeFilter current;
+  final ValueChanged<DateRangeFilter> onApply;
+
+  const _FilterDatesBody({required this.current, required this.onApply});
+
+  @override
+  State<_FilterDatesBody> createState() => _FilterDatesBodyState();
+}
+
+class _FilterDatesBodyState extends State<_FilterDatesBody> {
+  String? _error;
+
+  DateRangeFilter get current => widget.current;
+
+  void _apply(DateRangeFilter value) {
+    setState(() => _error = null);
+    widget.onApply(value);
+  }
+
+  void _set({DateTime? from, DateTime? to}) {
     final next = from != null ? current.withFrom(from) : current.withTo(to);
     final error = validateDateRange(from: next.from, to: next.to);
     if (error != null) {
-      showDateRangeError(context, error);
+      setState(() => _error = error);
       return;
     }
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    onApply(next);
+    _apply(next);
   }
 
   @override
@@ -285,14 +289,11 @@ class FilterDates extends FilterField {
                 PresetPill(
                   label: preset.label,
                   selected: current.preset == preset,
-                  onTap: () {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    onApply(
-                      current.preset == preset
-                          ? const DateRangeFilter()
-                          : DateRangeFilter.forPreset(preset),
-                    );
-                  },
+                  onTap: () => _apply(
+                    current.preset == preset
+                        ? const DateRangeFilter()
+                        : DateRangeFilter.forPreset(preset),
+                  ),
                 ),
             ],
           ),
@@ -304,11 +305,8 @@ class FilterDates extends FilterField {
               child: _DateBox(
                 label: 'Desde',
                 date: current.from,
-                onPicked: (d) => _set(context, from: d),
-                onClear: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  onApply(current.withFrom(null));
-                },
+                onPicked: (d) => _set(from: d),
+                onClear: () => _apply(current.withFrom(null)),
               ),
             ),
             const SizedBox(width: AppSpacing.s8),
@@ -316,15 +314,13 @@ class FilterDates extends FilterField {
               child: _DateBox(
                 label: 'Hasta',
                 date: current.to,
-                onPicked: (d) => _set(context, to: d),
-                onClear: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  onApply(current.withTo(null));
-                },
+                onPicked: (d) => _set(to: d),
+                onClear: () => _apply(current.withTo(null)),
               ),
             ),
           ],
         ),
+        if (_error != null) FormErrorText(_error!),
       ],
     );
   }
@@ -431,7 +427,7 @@ class _DateBox extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    active ? formatDateShort(date!) : 'Seleccionar',
+                    active ? formatDate(date!) : 'Seleccionar',
                     maxLines: 1,
                     softWrap: false,
                     style: active
@@ -685,14 +681,12 @@ class FilterPanel extends StatelessWidget {
 class FilterArea extends StatefulWidget {
   final Widget? search;
   final List<FilterField> fields;
-  final bool alwaysOpen;
   final VoidCallback? onClear;
 
   const FilterArea({
     super.key,
     required this.fields,
     this.search,
-    this.alwaysOpen = false,
     this.onClear,
   });
 
@@ -701,7 +695,24 @@ class FilterArea extends StatefulWidget {
 }
 
 class _FilterAreaState extends State<FilterArea> {
-  late bool _open = widget.alwaysOpen;
+  late final ValueNotifier<List<FilterField>> _fields = ValueNotifier(
+    widget.fields,
+  );
+  bool _open = false;
+
+  @override
+  void didUpdateWidget(FilterArea oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fields.value = widget.fields;
+    });
+  }
+
+  @override
+  void dispose() {
+    _fields.dispose();
+    super.dispose();
+  }
 
   void _clear() {
     if (widget.onClear != null) {
@@ -713,9 +724,14 @@ class _FilterAreaState extends State<FilterArea> {
     }
   }
 
-  void _toggle() {
+  Future<void> _openSheet() async {
     dismissKeyboard();
-    setState(() => _open = !_open);
+    setState(() => _open = true);
+    await showAppSheet<void>(
+      context,
+      builder: (_) => FilterSheet(fields: _fields, onClear: _clear),
+    );
+    if (mounted) setState(() => _open = false);
   }
 
   @override
@@ -729,9 +745,10 @@ class _FilterAreaState extends State<FilterArea> {
     const margin = EdgeInsets.symmetric(horizontal: AppSpacing.s16);
     final search = widget.search;
     final button = FilterButton(
+      key: const ValueKey('filter-button'),
       count: count,
       open: _open,
-      onTap: _toggle,
+      onTap: _openSheet,
       wide: search == null,
     );
 
@@ -740,36 +757,75 @@ class _FilterAreaState extends State<FilterArea> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!widget.alwaysOpen || search != null)
-            Padding(
-              padding: margin,
-              child: search == null
-                  ? button
-                  : Row(
-                      children: [
-                        Expanded(child: search),
-                        const SizedBox(width: AppSpacing.s8),
-                        button,
-                      ],
-                    ),
-            ),
+          Padding(
+            padding: margin,
+            child: search == null
+                ? button
+                : Row(
+                    children: [
+                      Expanded(child: search),
+                      const SizedBox(width: AppSpacing.s8),
+                      button,
+                    ],
+                  ),
+          ),
           if (count > 0)
             Padding(
               padding: margin,
               child: FilterSummary(text: summary, onClear: _clear),
             ),
-          Padding(
+          const SizedBox(height: AppSpacing.s8),
+        ],
+      ),
+    );
+  }
+}
+
+class FilterSheet extends StatelessWidget {
+  final ValueListenable<List<FilterField>> fields;
+  final VoidCallback onClear;
+
+  const FilterSheet({super.key, required this.fields, required this.onClear});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<List<FilterField>>(
+      valueListenable: fields,
+      builder: (context, current, _) {
+        final active = current.where(_isActive).length;
+        return AppSheetScaffold(
+          title: 'Filtros',
+          expand: false,
+          actions: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppActionButton(
+                key: const ValueKey('filter-sheet-done'),
+                label: 'Listo',
+                kind: AppButtonKind.primary,
+                onPressed: () => Navigator.maybePop(context),
+              ),
+              const SizedBox(height: AppButtons.stackGap),
+              AppActionButton(
+                key: const ValueKey('filter-sheet-clear'),
+                label: 'Limpiar filtros',
+                kind: AppButtonKind.neutral,
+                onPressed: active > 0 ? onClear : null,
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.s16,
               AppSpacing.s8,
               AppSpacing.s16,
-              0,
+              AppSpacing.s16,
             ),
-            child: FilterPanel(fields: fields, open: _open),
+            child: FilterPanel(fields: current, open: true),
           ),
-          const SizedBox(height: AppSpacing.s8),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -252,7 +252,6 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
       lockedNotice: deactivateOnlyNotice,
       title: isEditing ? 'Editar material' : 'Nuevo material',
       formKey: _formKey,
-      pinActions: true,
       actions: FormActions(
         onSecondary: () => Navigator.maybePop(context),
         primaryLabel: isEditing ? 'Guardar' : 'Crear',
@@ -329,7 +328,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
         if (isEditing) ...[
           const SizedBox(height: AppSpacing.s16),
           LabeledField(
-            label: '$priceQuantityLabel ($unitName)',
+            label: '$priceQuantityLabel (${unitDisplayName(unitName)})',
             builder: (_) => TextFormField(
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: _quantityController,

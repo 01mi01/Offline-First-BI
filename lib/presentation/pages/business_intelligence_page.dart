@@ -362,7 +362,7 @@ class _DashboardHeader extends StatelessWidget {
   String get _period {
     final start = config.filters.startDate;
     final end = config.filters.endDate;
-    if (start == null && end == null) return 'Todo el historial hasta hoy';
+    if (start == null && end == null) return 'Todo el historial';
     if (end == null || start == end) return formatDate((start ?? end)!);
     if (start == null) return 'Hasta ${formatDate(end)}';
     return '${formatDate(start)} – ${formatDate(end)}';
@@ -373,7 +373,7 @@ class _DashboardHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.s4),
       child: Text(
-        'Período: $_period',
+        _period,
         key: const ValueKey('bi-period'),
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.bold,

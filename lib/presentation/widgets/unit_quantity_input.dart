@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../application/form_validation.dart';
 import '../../config/quantity_format.dart';
 import '../../config/rounding.dart';
+import '../../models/unit_model.dart';
 import '../../theme/app_theme.dart';
 import 'app_controls.dart';
 import 'filter_panel.dart' show PresetPill;
@@ -73,7 +74,7 @@ class FractionQuantityPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormSectionLabel('$label ($unit)'),
+        FormSectionLabel('$label (${unitDisplayName(unit)})'),
         const SizedBox(height: AppSpacing.s6),
         Wrap(
           spacing: AppSpacing.s6,

@@ -418,6 +418,22 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
 
     return AppSheetScaffold(
       title: isEditing ? 'Editar venta' : 'Nueva venta',
+      actions: FormActions(
+        onSecondary: () => Navigator.maybePop(context),
+        primaryLabel: isEditing ? 'Guardar' : 'Registrar venta',
+        onPrimary: locked ? null : () => runOnce(_save),
+        busy: inFlight,
+        destructive:
+            isEditing &&
+                !widget.sale!.isCanceled &&
+                access.canDeactivate(AppModule.ventas)
+            ? AppActionButton(
+                label: 'Cancelar la venta',
+                kind: AppButtonKind.destructive,
+                onPressed: inFlight ? null : () => runOnce(_cancelSale),
+              )
+            : null,
+      ),
       child: Form(
         key: _formKey,
         child: FormScroll(
@@ -679,23 +695,6 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                 FormErrorText(_error!),
                 const SizedBox(height: AppSpacing.s16),
               ],
-              const SizedBox(height: AppSpacing.s24),
-              FormActions(
-                onSecondary: () => Navigator.maybePop(context),
-                primaryLabel: isEditing ? 'Guardar' : 'Registrar venta',
-                onPrimary: locked ? null : () => runOnce(_save),
-                busy: inFlight,
-                destructive:
-                    isEditing &&
-                        !widget.sale!.isCanceled &&
-                        access.canDeactivate(AppModule.ventas)
-                    ? AppActionButton(
-                        label: 'Cancelar la venta',
-                        kind: AppButtonKind.destructive,
-                        onPressed: inFlight ? null : () => runOnce(_cancelSale),
-                      )
-                    : null,
-              ),
             ]),
         ),
       ),
@@ -716,7 +715,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
     final available = _availableStock(product);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s16,
+        0,
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s8,
@@ -726,6 +725,16 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
         children: [
           Row(
             children: [
+              LineRemoveButton(
+                tooltip: 'Quitar producto',
+                onPressed: () => setState(() {
+                  _cartChanged();
+                  _cartItems.remove(entry.key);
+                  _cartPriceTypes.remove(entry.key);
+                  _savedLines.remove(entry.key);
+                  _priceEditorOpen.remove(entry.key);
+                }),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -788,17 +797,12 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
               ),
               const SizedBox(width: AppSpacing.s8),
               AppStepper(
-                onMinus: () => setState(() {
-                  _cartChanged();
-                  if (entry.value <= 1) {
-                    _cartItems.remove(entry.key);
-                    _cartPriceTypes.remove(entry.key);
-                    _savedLines.remove(entry.key);
-                    _priceEditorOpen.remove(entry.key);
-                  } else {
-                    _cartItems[entry.key] = entry.value - 1;
-                  }
-                }),
+                onMinus: entry.value <= 1
+                    ? null
+                    : () => setState(() {
+                        _cartChanged();
+                        _cartItems[entry.key] = entry.value - 1;
+                      }),
                 onPlus: entry.value >= available
                     ? null
                     : () => setState(() {
@@ -809,7 +813,9 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
             ],
           ),
           if (_priceEditorOpen.contains(entry.key)) ...[
-            AppMiniToggle<String>(
+            Padding(
+              padding: const EdgeInsets.only(left: AppMetrics.minTap),
+              child: AppMiniToggle<String>(
               segments: const [
                 AppSegment('A', 'Precio A'),
                 AppSegment('B', 'Precio B'),
@@ -819,6 +825,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                 _cartChanged();
                 _cartPriceTypes[entry.key] = type;
               }),
+              ),
             ),
           ],
         ],

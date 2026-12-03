@@ -8,7 +8,6 @@ import '../widgets/screen_header.dart';
 import '../widgets/app_style.dart';
 import 'login_page.dart';
 import '../widgets/confirm_cancel_dialog.dart';
-import '../widgets/app_buttons.dart';
 import '../widgets/app_avatar.dart';
 import 'users_page.dart';
 
@@ -146,11 +145,15 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-                AppActionButton(
-                  label: 'Cerrar sesión',
-                  kind: AppButtonKind.destructive,
-                  padding: AppButtons.formPadding,
-                  onPressed: () => _logout(context, ref),
+                AppSection(
+                  children: [
+                    AppRow(
+                      key: const ValueKey('settings-logout'),
+                      title: 'Cerrar sesión',
+                      titleColor: AppColors.error,
+                      onTap: () => _logout(context, ref),
+                    ),
+                  ],
                 ),
               ],
             ),

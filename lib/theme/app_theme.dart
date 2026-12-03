@@ -378,6 +378,8 @@ class AppMetrics {
   static const double dividerIndent = AppSpacing.s16;
   static const double dividerIndentWithTile =
       AppSpacing.s16 + tileSize + AppSpacing.s12;
+  static const double dividerIndentWithIcon =
+      AppSpacing.s16 + AppExtent.e44 + AppSpacing.s12;
   static const double dividerIndentWithThumb =
       AppSpacing.s16 + AppFlat.thumbSize + AppSpacing.s12;
   static const double largeTitleSize = 32;
@@ -397,6 +399,7 @@ class AppMetrics {
   static const double tinyTextSize = 9;
   static const double buttonTextSize = 16;
   static const double titleMediumSize = 24;
+  static const double dialogTitleSize = 22;
   static const double menuMaxHeight = 280;
   static const double presetHeight = 36;
 }
@@ -548,7 +551,7 @@ final lightTheme = ThemeData(
     backgroundColor: AppLightColors.surface,
     surfaceTintColor: Colors.transparent,
     titleTextStyle: const TextStyle(
-      fontSize: 26,
+      fontSize: AppMetrics.dialogTitleSize,
       fontWeight: FontWeight.bold,
       color: AppLightColors.textPrimary,
     ),
@@ -680,7 +683,7 @@ final darkTheme = ThemeData(
     backgroundColor: AppDarkColors.surface,
     surfaceTintColor: Colors.transparent,
     titleTextStyle: const TextStyle(
-      fontSize: 26,
+      fontSize: AppMetrics.dialogTitleSize,
       fontWeight: FontWeight.bold,
       color: AppDarkColors.textPrimary,
     ),

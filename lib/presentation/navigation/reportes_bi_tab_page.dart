@@ -23,7 +23,7 @@ class ReportesBiTabPage extends ConsumerWidget {
 
         return ScreenScaffold(
           title: cards.isEmpty
-              ? 'Reportes y Business Intelligence'
+              ? 'Reportes y BI'
               : reportesTitle(modules),
           actions: const [ProfileButton()],
           body: cards.isEmpty

@@ -327,7 +327,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
         const SizedBox(height: AppSpacing.s16),
 
         LabeledField(
-          label: 'Precio A',
+          label: 'Precio A (Bs.)',
           builder: (_) => TextFormField(
             key: _priceAKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -340,7 +340,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
         ),
         const SizedBox(height: AppSpacing.s16),
         LabeledField(
-          label: 'Precio B',
+          label: 'Precio B (Bs.)',
           builder: (_) => TextFormField(
             key: _priceBKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -353,7 +353,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
         ),
         const SizedBox(height: AppSpacing.s16),
         LabeledField(
-          label: 'Costo de producción',
+          label: 'Costo de producción (Bs.)',
           builder: (_) => TextFormField(
             key: _costKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,

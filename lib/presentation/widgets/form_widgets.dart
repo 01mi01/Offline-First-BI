@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'app_buttons.dart';
+import 'app_group.dart';
+import 'app_menu.dart';
 import 'record_list.dart' show imagePlaceholderColor;
 import 'app_style.dart';
 import 'form_style.dart';
@@ -109,6 +111,30 @@ class FormAddButton extends StatelessWidget {
   }
 }
 
+class LineRemoveButton extends StatelessWidget {
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const LineRemoveButton({
+    super.key,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      icon: Icon(
+        Icons.remove_circle_rounded,
+        size: AppIconSize.s24,
+        color: AppColors.error,
+      ),
+      onPressed: onPressed,
+    );
+  }
+}
+
 class AppDateField extends StatelessWidget {
   final String label;
   final String? valueText;
@@ -145,7 +171,7 @@ class AppDateField extends StatelessWidget {
             errorText: errorText,
             prefixIcon: Icon(
               Icons.calendar_today_rounded,
-              color: AppColors.cyanDark,
+              color: AppColors.textSecondary,
               size: AppIconSize.s20,
             ),
             suffixIcon: text != null && onClear != null
@@ -160,7 +186,12 @@ class AppDateField extends StatelessWidget {
                   )
                 : null,
           ),
-          child: Text(text ?? ''),
+          child: Text(
+            text ?? '',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          ),
         ),
       ),
     );
@@ -193,50 +224,22 @@ class AppDropdownField<T> extends FormField<T> {
                .firstOrNull;
            return LabeledField(
              label: label,
-             builder: (_) => LayoutBuilder(
-               builder: (context, constraints) => PopupMenuButton<int>(
+             builder: (_) => AppMenuButton<int>(
                  enabled: onChanged != null,
                  tooltip: label,
-                 position: PopupMenuPosition.under,
-                 constraints: BoxConstraints(
-                   minWidth: constraints.maxWidth,
-                   maxWidth: constraints.maxWidth,
-                   maxHeight: AppMetrics.menuMaxHeight,
-                 ),
-                 color: AppColors.menuSurface,
-                 shape: RoundedRectangleBorder(
-                   borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
-                 ),
+                 options: [
+                   for (var i = 0; i < options.length; i++)
+                     AppMenuOption<int>(i, options[i].label),
+                 ],
+                 selected: options.indexWhere((o) => o.value == state.value),
                  onSelected: (i) {
                    state.didChange(options[i].value);
                    onChanged?.call(options[i].value);
                  },
-                 itemBuilder: (context) => [
-                   for (var i = 0; i < options.length; i++)
-                     PopupMenuItem<int>(
-                       value: i,
-                       padding: const EdgeInsets.symmetric(
-                         horizontal: AppSpacing.s20,
-                       ),
-                       child: Row(
-                         children: [
-                           Expanded(child: Text(options[i].label)),
-                           if (options[i].value == state.value) ...[
-                             const SizedBox(width: AppSpacing.s8),
-                             Icon(
-                               Icons.check_rounded,
-                               size: AppIconSize.s20,
-                               color: AppColors.cyanDark,
-                             ),
-                           ],
-                         ],
-                       ),
-                     ),
-                 ],
                  child: InputDecorator(
                    isEmpty: selected == null,
                    baseStyle: Theme.of(
-                     context,
+                     state.context,
                    ).textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
                    decoration: InputDecoration(
                      hintText: hint,
@@ -251,12 +254,11 @@ class AppDropdownField<T> extends FormField<T> {
                      selected?.label ?? '',
                      maxLines: 1,
                      overflow: TextOverflow.ellipsis,
-                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                     style: Theme.of(state.context).textTheme.bodyLarge?.copyWith(
                        color: AppColors.textPrimary,
                      ),
                    ),
                  ),
-               ),
              ),
            );
          },
@@ -331,34 +333,13 @@ class AppToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s16,
-        vertical: AppSpacing.s8,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppText.rowTitle(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(subtitle, style: AppText.footnote(context)),
-              ],
-            ),
-          ),
-          Switch(
+    return AppSection(
+      padding: EdgeInsets.zero,
+      children: [
+        AppRow(
+          title: title,
+          subtitle: Text(subtitle, style: AppText.footnote(context)),
+          trailing: Switch(
             value: value,
             onChanged: onChanged,
             activeThumbColor: AppColors.cyanDark,
@@ -367,8 +348,8 @@ class AppToggleRow extends StatelessWidget {
             inactiveThumbColor: AppColors.switchThumbOff,
             trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

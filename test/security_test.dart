@@ -162,7 +162,7 @@ void main() {
       expect(spy.logoutCalls, 0);
 
       await openSettings(tester);
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Cerrar sesión'));
+      await tester.tap(find.byKey(const ValueKey('settings-logout')));
       await tester.pumpAndSettle();
       expect(find.text('¿Cerrar sesión?'), findsOneWidget);
       await tester.tap(

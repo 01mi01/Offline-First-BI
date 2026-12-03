@@ -1,3 +1,4 @@
+import '../config/date_formatters.dart';
 import '../config/rounding.dart';
 import '../models/bi_models.dart';
 import '../models/purchase_model.dart';
@@ -184,15 +185,16 @@ String _hourLabel(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:00';
 String homeAxisLabel(HomePeriod period, DateTime start) => switch (period) {
   HomePeriod.today => _hourLabel(start),
   HomePeriod.week => _weekdays[start.weekday - 1],
-  HomePeriod.month => '${start.day}',
+  HomePeriod.month =>
+    '${start.day.toString().padLeft(2, '0')}/${start.month.toString().padLeft(2, '0')}',
   HomePeriod.year => _months[start.month - 1],
 };
 
 String homeBucketLabel(HomeBucket bucket, DateTime start) => switch (bucket) {
   HomeBucket.hour => _hourLabel(start),
-  HomeBucket.day =>
-    '${_weekdays[start.weekday - 1]} ${start.day} ${_months[start.month - 1]}',
-  HomeBucket.month => '${_months[start.month - 1]} ${start.year}',
+  HomeBucket.day => '${_weekdays[start.weekday - 1]} ${formatDate(start)}',
+  HomeBucket.month =>
+    '${start.month.toString().padLeft(2, '0')}/${start.year}',
 };
 
 HomeProfitSeries buildProfitSeries({
