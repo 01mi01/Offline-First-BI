@@ -229,8 +229,7 @@ class HomePage extends ConsumerWidget {
             label: 'Gastos ${period.ofLabel}',
             value: formatMoney(report.summary.gastos),
             icon: Icons.trending_down_rounded,
-            color: AppColors.error,
-            background: AppColors.errorSoft,
+            color: AppColors.chartColor2,
           ),
         if (access.salesFigures)
           AppKpi(

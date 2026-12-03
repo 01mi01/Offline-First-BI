@@ -127,7 +127,7 @@ class _ReportSaleDetailState extends ConsumerState<_ReportSaleDetail> {
               value: row.discountAmount > 0
                   ? '- Bs. ${fixed2(row.discountAmount)}'
                   : 'Bs. 0.00',
-              valueColor: row.discountAmount > 0 ? AppColors.error : null,
+              valueColor: row.discountAmount > 0 ? AppColors.textSecondary : null,
             ),
             AppValueRow(
               label: 'Total',

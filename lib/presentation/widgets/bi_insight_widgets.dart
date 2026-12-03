@@ -55,7 +55,7 @@ class BiSummaryCards extends StatelessWidget {
       (
         label: 'Gastos',
         value: showExpenses ? formatMoney(summary.gastos) : 'No aplica',
-        color: showExpenses ? AppColors.error : AppColors.textSecondary,
+        color: showExpenses ? AppColors.chartColor2 : AppColors.textSecondary,
       ),
       (
         label: 'Balance',
@@ -1092,12 +1092,21 @@ class _ComparisonColumn extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
-        border: Border(left: BorderSide(color: color, width: AppStroke.accent)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: _label(context, bold: true)),
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.s10,
+                height: AppSpacing.s10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: AppSpacing.s6),
+              Expanded(child: Text(title, style: _label(context, bold: true))),
+            ],
+          ),
           const SizedBox(height: AppSpacing.s8),
           Text('Por día', style: _small(context)),
           FittedBox(
@@ -1181,7 +1190,7 @@ class BiMaterialCostSection extends StatelessWidget {
             child: _SummaryTile(
               label: 'Materiales',
               value: formatMoney(cost.materialSpend),
-              valueColor: AppColors.error,
+              valueColor: AppColors.chartColor2,
             ),
           ),
           Expanded(
@@ -1308,12 +1317,10 @@ class _InventoryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s8),
-          Flexible(
-            child: Text(
-              trailing,
-              textAlign: TextAlign.right,
-              style: _label(context, bold: true, color: trailingColor),
-            ),
+          Text(
+            trailing,
+            textAlign: TextAlign.right,
+            style: _label(context, bold: true, color: trailingColor),
           ),
         ],
       ),

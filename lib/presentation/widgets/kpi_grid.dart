@@ -74,7 +74,7 @@ class _KpiCard extends StatelessWidget {
               width: AppMetrics.presetHeight,
               height: AppMetrics.presetHeight,
               decoration: BoxDecoration(
-                color: kpi.background ?? kpi.color.withValues(alpha: AppOpacity.a14),
+                color: kpi.background ?? softFillOf(kpi.color),
                 shape: BoxShape.circle,
               ),
               child: Icon(kpi.icon, size: AppIconSize.s20, color: kpi.color),

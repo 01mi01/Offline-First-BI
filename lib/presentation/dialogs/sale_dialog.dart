@@ -665,7 +665,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                     value: _discount > 0
                         ? '- Bs. ${fixed2(_discount)}'
                         : 'Bs. 0.00',
-                    valueColor: _discount > 0 ? AppColors.error : null,
+                    valueColor: _discount > 0 ? AppColors.textSecondary : null,
                   ),
                   AppValueRow(
                     label: 'Total',

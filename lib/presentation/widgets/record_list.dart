@@ -122,7 +122,7 @@ class RecordRow extends StatelessWidget {
   }
 }
 
-Color get imagePlaceholderColor => AppColors.cyanDark.withValues(alpha: AppOpacity.a14);
+Color get imagePlaceholderColor => AppColors.accentTint;
 
 class RecordThumb extends StatelessWidget {
   final String? imagePath;

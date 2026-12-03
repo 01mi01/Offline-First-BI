@@ -398,7 +398,7 @@ class AppMiniToggle<T> extends StatelessWidget {
                         opacity: index < 0 ? 0 : 1,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: AppColors.segmentThumb,
                             borderRadius: BorderRadius.circular(
                               AppMetrics.thumbRadius,
                             ),

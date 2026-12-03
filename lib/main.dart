@@ -47,7 +47,7 @@ class MyApp extends ConsumerWidget {
     applyActivePalette(context, dark: dark);
 
     return MaterialApp(
-      title: 'Sistema de gestión para emprendimientos artísticos',
+      title: 'Empiric',
       debugShowCheckedModeBanner: false,
       navigatorKey: appNavigatorKey,
       theme: lightTheme,

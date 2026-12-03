@@ -603,26 +603,25 @@ class _BiZoomableTimeChartState extends State<BiZoomableTimeChart> {
           plotWidthOf: (width) =>
               math.max(1, width - kBiMoneyAxisReserved - AppSpacing.s8),
         ),
-        SizedBox(
-          height: AppMetrics.presetHeight,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: _zoomed
-                ? TextButton.icon(
-                    key: const ValueKey('bi-zoom-reset'),
-                    onPressed: reset,
-                    icon: const Icon(Icons.zoom_out_map_rounded, size: AppIconSize.s16),
-                    label: const Text('Restablecer vista'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.cyanDark,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.s8,
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
+        if (_zoomed)
+          SizedBox(
+            height: AppMetrics.presetHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('bi-zoom-reset'),
+                onPressed: reset,
+                icon: const Icon(Icons.zoom_out_map_rounded, size: AppIconSize.s16),
+                label: const Text('Restablecer vista'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.cyanDark,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

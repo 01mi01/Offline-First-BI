@@ -243,8 +243,7 @@ class _PurchasesTab extends ConsumerWidget {
                 label: 'Gasto total',
                 value: 'Bs. ${fixed2(summary.totalAmount)}',
                 icon: Icons.trending_down_rounded,
-                color: AppColors.error,
-                background: AppColors.errorSoft,
+                color: AppColors.chartColor2,
               ),
               AppKpi(
                 key: 'report-count',

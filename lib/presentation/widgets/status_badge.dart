@@ -4,12 +4,12 @@ import '../../theme/app_theme.dart';
 class StatusBadge extends StatelessWidget {
   final String label;
   final bool positive;
-  final bool _expense;
+  final bool _neutral;
 
   const StatusBadge.purchaseType({super.key, required bool isMaterial})
     : label = isMaterial ? 'Material' : 'Gasto',
       positive = isMaterial,
-      _expense = !isMaterial;
+      _neutral = true;
 
   const StatusBadge.forState({
     super.key,
@@ -18,11 +18,11 @@ class StatusBadge extends StatelessWidget {
     String inactiveLabel = 'Inactivo',
   }) : label = isActive ? activeLabel : inactiveLabel,
        positive = isActive,
-       _expense = false;
+       _neutral = false;
 
   const StatusBadge.canceled({super.key, this.label = 'Cancelada'})
     : positive = false,
-      _expense = false;
+      _neutral = false;
 
   static Color textColor(bool positive) =>
       positive ? AppColors.successDark : AppColors.error;
@@ -38,14 +38,14 @@ class StatusBadge extends StatelessWidget {
         vertical: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: _expense ? AppColors.blueSoft : backgroundColor(positive),
+        color: _neutral ? AppColors.blueSoft : backgroundColor(positive),
         borderRadius: BorderRadius.circular(AppFlat.fieldRadius),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w600,
-          color: _expense ? AppColors.blue : textColor(positive),
+          color: _neutral ? AppColors.blue : textColor(positive),
         ),
       ),
     );

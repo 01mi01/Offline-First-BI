@@ -69,7 +69,7 @@ class AppListRow extends StatelessWidget {
                 width: AppExtent.e44,
                 height: AppExtent.e44,
                 decoration: BoxDecoration(
-                  color: iconBackground ?? iconColor.withValues(alpha: AppOpacity.a14),
+                  color: iconBackground ?? softFillOf(iconColor),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, size: AppIconSize.s22, color: iconColor),

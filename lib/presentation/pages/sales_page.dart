@@ -326,7 +326,7 @@ class _SaleReceiptSheetState extends ConsumerState<_SaleReceiptSheet> {
                 value: sale.discount > 0
                     ? '- Bs. ${fixed2(sale.discount)}'
                     : 'Bs. 0.00',
-                valueColor: sale.discount > 0 ? AppColors.error : null,
+                valueColor: sale.discount > 0 ? AppColors.textSecondary : null,
               ),
               AppValueRow(
                 label: 'Total',

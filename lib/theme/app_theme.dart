@@ -39,6 +39,11 @@ class AppLightColors {
   static const menuSurface = surface;
   static const switchThumbOff = surface;
   static const splashBackground = background;
+  static const segmentThumb = surface;
+  static const strongTile = navy;
+  static final accentTint = cyanDark.withValues(alpha: AppOpacity.a14);
+  static final switchTrackOn = cyanDark.withValues(alpha: AppOpacity.a50);
+  static const otherSlice = textMuted;
 
   static const chartColor1 = cyanDark;
   static const chartColor2 = Color(0xFF15305F);
@@ -50,9 +55,9 @@ class AppLightColors {
 class AppDarkColors {
   static const cyan = Color(0xFFE3FF6B);
   static const cyanDark = Color(0xFFCFFF04);
-  static const cyanSoft = Color(0xFF2B3512);
+  static const cyanSoft = Color(0xFF1F2618);
   static const navy = Color(0xFFEEF2EA);
-  static const blue = Color(0xFF7DB9E8);
+  static const blue = Color(0xFF8AA4FF);
 
   static const background = Color(0xFF0F1210);
   static const surface = Color(0xFF1A1F1C);
@@ -62,10 +67,10 @@ class AppDarkColors {
   static const textPrimary = navy;
   static const textSecondary = Color(0xFFA6B0A9);
   static const textSecondaryDark = Color(0xFFD3DAD4);
-  static const textMuted = Color(0xFF6F7A73);
+  static const textMuted = Color(0xFF808A83);
 
   static const onCyan = Color(0xFF111511);
-  static const onDark = Color(0xFF111511);
+  static const onDark = Color(0xFFFFFFFF);
 
   static const border = Color(0xFF323A35);
   static const separator = Color(0xFF282E2A);
@@ -77,7 +82,7 @@ class AppDarkColors {
   static const shadowNeutral = Color(0x52000000);
 
   static const error = Color(0xFFFF3B3B);
-  static const errorSoft = Color(0xFF3D1214);
+  static const errorSoft = Color(0xFF551A1E);
   static const success = Color(0xFF00F59B);
   static const successDark = Color(0xFF5CFFC0);
   static const successSoft = Color(0xFF06331F);
@@ -85,12 +90,17 @@ class AppDarkColors {
   static const menuSurface = Color(0xFF272D29);
   static const switchThumbOff = Color(0xFF8C968F);
   static const splashBackground = background;
+  static const segmentThumb = Color(0xFF3B433E);
+  static const strongTile = Color(0xFF34557A);
+  static const accentTint = cyanSoft;
+  static const switchTrackOn = Color(0xFF9CC800);
+  static const otherSlice = textMuted;
 
   static const chartColor1 = cyanDark;
   static const chartColor2 = Color(0xFF00E5FF);
-  static const chartColor3 = Color(0xFFFFD60A);
+  static const chartColor3 = Color(0xFFFF9F0A);
   static const chartColor4 = Color(0xFF2F6BFF);
-  static const chartColor5 = Color(0xFFFF2D95);
+  static const chartColor5 = Color(0xFFC04DFF);
 }
 
 class AppColors {
@@ -162,6 +172,16 @@ class AppColors {
       _dark ? AppDarkColors.switchThumbOff : AppLightColors.switchThumbOff;
   static Color get splashBackground =>
       _dark ? AppDarkColors.splashBackground : AppLightColors.splashBackground;
+  static Color get segmentThumb =>
+      _dark ? AppDarkColors.segmentThumb : AppLightColors.segmentThumb;
+  static Color get strongTile =>
+      _dark ? AppDarkColors.strongTile : AppLightColors.strongTile;
+  static Color get accentTint =>
+      _dark ? AppDarkColors.accentTint : AppLightColors.accentTint;
+  static Color get switchTrackOn =>
+      _dark ? AppDarkColors.switchTrackOn : AppLightColors.switchTrackOn;
+  static Color get otherSlice =>
+      _dark ? AppDarkColors.otherSlice : AppLightColors.otherSlice;
   static Color get chartColor1 =>
       _dark ? AppDarkColors.chartColor1 : AppLightColors.chartColor1;
   static Color get chartColor2 =>
@@ -182,6 +202,11 @@ Color chartColorAt(int index) => [
   AppColors.chartColor5,
 ][index % 5];
 
+Color softFillOf(Color color) {
+  if (color == AppColors.cyanDark) return AppColors.accentTint;
+  return color.withValues(alpha: AppOpacity.a14);
+}
+
 Color onColorOf(Color fill) {
   if (fill == AppColors.cyan) return AppColors.onCyan;
   return AppColors.onDark;
@@ -197,6 +222,10 @@ const SystemUiOverlayStyle appSystemOverlayStyle = SystemUiOverlayStyle(
   statusBarIconBrightness: Brightness.dark,
   statusBarBrightness: Brightness.light,
   systemStatusBarContrastEnforced: false,
+  systemNavigationBarColor: AppLightColors.background,
+  systemNavigationBarDividerColor: AppLightColors.background,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
 );
 
 const SystemUiOverlayStyle appDarkSystemOverlayStyle = SystemUiOverlayStyle(
@@ -204,6 +233,10 @@ const SystemUiOverlayStyle appDarkSystemOverlayStyle = SystemUiOverlayStyle(
   statusBarIconBrightness: Brightness.light,
   statusBarBrightness: Brightness.dark,
   systemStatusBarContrastEnforced: false,
+  systemNavigationBarColor: AppDarkColors.background,
+  systemNavigationBarDividerColor: AppDarkColors.background,
+  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarContrastEnforced: false,
 );
 
 SystemUiOverlayStyle get activeSystemOverlayStyle =>
@@ -385,6 +418,18 @@ class AppFlat {
   );
 }
 
+class AppSnackBar {
+  static const EdgeInsets insets = EdgeInsets.fromLTRB(
+    AppSpacing.s16,
+    AppSpacing.s8,
+    AppSpacing.s16,
+    AppSpacing.s16 + 56 + AppSpacing.s16,
+  );
+  static const ShapeBorder shape = RoundedRectangleBorder(
+    borderRadius: AppCards.borderRadius,
+  );
+}
+
 class AppSplash {
   static const double imageWidth = 160;
 }
@@ -529,6 +574,11 @@ final lightTheme = ThemeData(
     backgroundColor: AppLightColors.surface,
     surfaceTintColor: Colors.transparent,
   ),
+  snackBarTheme: const SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: AppSnackBar.shape,
+    insetPadding: AppSnackBar.insets,
+  ),
 );
 
 final darkTheme = ThemeData(
@@ -655,5 +705,13 @@ final darkTheme = ThemeData(
   datePickerTheme: const DatePickerThemeData(
     backgroundColor: AppDarkColors.surface,
     surfaceTintColor: Colors.transparent,
+  ),
+  snackBarTheme: const SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: AppSnackBar.shape,
+    insetPadding: AppSnackBar.insets,
+    backgroundColor: AppDarkColors.menuSurface,
+    contentTextStyle: TextStyle(color: AppDarkColors.textPrimary),
+    actionTextColor: AppDarkColors.cyanDark,
   ),
 );

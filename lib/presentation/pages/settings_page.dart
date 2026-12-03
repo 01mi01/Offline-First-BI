@@ -37,7 +37,7 @@ class SettingsPage extends ConsumerWidget {
       key: themeOptionKey(mode),
       leading: AppTile(
         icon: icon,
-        color: AppColors.navy,
+        color: AppColors.strongTile,
         iconColor: AppColors.onDark,
       ),
       title: label,

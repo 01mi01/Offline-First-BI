@@ -288,6 +288,7 @@ class _PermissionSwitchRow extends StatelessWidget {
               value: value,
               onChanged: onChanged,
               activeThumbColor: AppColors.cyanDark,
+              activeTrackColor: AppColors.switchTrackOn,
               inactiveTrackColor: AppColors.border,
               inactiveThumbColor: AppColors.switchThumbOff,
               trackOutlineColor: WidgetStateProperty.all(Colors.transparent),

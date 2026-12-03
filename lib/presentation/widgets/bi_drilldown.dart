@@ -245,7 +245,7 @@ class _DrillSheet extends ConsumerWidget {
                       widthFactor: maxAmount > 0
                           ? (d.products[i].amount / maxAmount).clamp(0.02, 1.0)
                           : 0,
-                      child: Container(color: chartColorAt(i)),
+                      child: Container(color: AppColors.chartColor1),
                     ),
                   ),
                 ),
@@ -332,7 +332,7 @@ class _DrillSheet extends ConsumerWidget {
                   ? 'Gastos (1 compra)'
                   : 'Gastos (${d.expenses.length} compras)',
               value: formatMoney(d.totalExpenses),
-              color: AppColors.error,
+              color: AppColors.chartColor2,
             ),
           ),
           Expanded(
