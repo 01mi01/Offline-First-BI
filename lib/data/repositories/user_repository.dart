@@ -23,8 +23,29 @@ const String duplicateUsernameMessage = 'Ya existe un usuario con ese nombre';
 const String duplicateEmailMessage = 'Ya existe un usuario con ese correo';
 const String userNotFoundMessage = 'El usuario no existe';
 
+const String adminOnlyUserManagementMessage =
+    'Solo el administrador puede gestionar usuarios';
+
 String hashPassword(String password) =>
     sha256.convert(utf8.encode(password)).toString();
+
+Future<void> requireAdminSession(AppDatabase database, String message) async {
+  if (database.sensitiveData.isSystem) return;
+  final actor = database.auditActor.userId;
+  if (actor == null || !database.sensitiveData.sessionActive) {
+    throw UserManagementException(message);
+  }
+  final row = await database.customSelect(
+    'SELECT r.name AS role FROM users u '
+    'JOIN user_roles ur ON ur.user_id = u.id '
+    'JOIN roles r ON r.id = ur.role_id '
+    'WHERE u.id = ? AND u.is_active = 1 LIMIT 1',
+    variables: [Variable.withInt(actor)],
+  ).getSingleOrNull();
+  if (row?.read<String>('role') != AppRole.administrador.dbName) {
+    throw UserManagementException(message);
+  }
+}
 
 class UserRepository {
   final AppDatabase database;
@@ -95,6 +116,9 @@ class UserRepository {
     }
   }
 
+  Future<void> _requireAdmin() =>
+      requireAdminSession(database, adminOnlyUserManagementMessage);
+
   Future<int> _roleId(AppRole role) async {
     final row = await (database.select(
       database.roles,
@@ -159,6 +183,7 @@ class UserRepository {
     required String password,
     required AppRole role,
   }) async {
+    await _requireAdmin();
     username = username.trim();
     email = email.trim();
     return database.transaction(() async {
@@ -207,6 +232,7 @@ class UserRepository {
     required String email,
     required AppRole role,
   }) async {
+    await _requireAdmin();
     username = username.trim();
     email = email.trim();
     await database.transaction(() async {
@@ -268,6 +294,7 @@ class UserRepository {
   }
 
   Future<void> setBlocked(int id, bool blocked) async {
+    await _requireAdmin();
     await database.transaction(() async {
       await _requireUser(id);
       final before = await _auditUser(id);
@@ -292,6 +319,7 @@ class UserRepository {
   }
 
   Future<String> enableTwoFactor(int id) async {
+    await _requireAdmin();
     final secret = generateTotpSecret();
     await database.transaction(() async {
       await _requireUser(id);
@@ -311,6 +339,7 @@ class UserRepository {
   }
 
   Future<void> disableTwoFactor(int id) async {
+    await _requireAdmin();
     await database.transaction(() async {
       await _requireUser(id);
       final before = await _auditUser(id);
@@ -328,6 +357,7 @@ class UserRepository {
   }
 
   Future<void> resetPassword(int id, String newPassword) async {
+    await _requireAdmin();
     await database.transaction(() async {
       await _requireUser(id);
       final before = await _auditUser(id);

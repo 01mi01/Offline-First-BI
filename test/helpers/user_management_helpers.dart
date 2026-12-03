@@ -26,11 +26,13 @@ Future<int> addTestUser(
   String password,
   AppRole role, {
   String? email,
-}) => UserRepository(db).create(
-  username: username,
-  email: email ?? '$username@example.com',
-  password: password,
-  role: role,
+}) => db.sensitiveData.runAsSystem(
+  () => UserRepository(db).create(
+    username: username,
+    email: email ?? '$username@example.com',
+    password: password,
+    role: role,
+  ),
 );
 
 Future<void> addStandardUsers(AppDatabase db) async {
@@ -42,9 +44,11 @@ Future<void> addStandardUsers(AppDatabase db) async {
     employeePassword,
     AppRole.empleado,
   );
-  await ModulePermissionRepository(db).savePermissions(employee, {
-    for (final module in AppModule.configurable) module: PermissionSet.full,
-  });
+  await db.sensitiveData.runAsSystem(
+    () => ModulePermissionRepository(db).savePermissions(employee, {
+      for (final module in AppModule.configurable) module: PermissionSet.full,
+    }),
+  );
 }
 
 Future<void> pumpUserApp(
@@ -190,4 +194,68 @@ Future<void> togglePermission(
   await tester.ensureVisible(row);
   await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
   await tester.pumpAndSettle();
+}
+
+class SystemUserRepository extends UserRepository {
+  SystemUserRepository(
+    super.database, {
+    super.failedAttempts,
+    super.failedCodeAttempts,
+  });
+
+  Future<T> _system<T>(Future<T> Function() action) =>
+      database.sensitiveData.runAsSystem(action);
+
+  @override
+  Future<int> create({
+    required String username,
+    required String email,
+    required String password,
+    required AppRole role,
+  }) => _system(
+    () => super.create(
+      username: username,
+      email: email,
+      password: password,
+      role: role,
+    ),
+  );
+
+  @override
+  Future<void> update({
+    required int id,
+    required String username,
+    required String email,
+    required AppRole role,
+  }) => _system(
+    () => super.update(id: id, username: username, email: email, role: role),
+  );
+
+  @override
+  Future<void> setBlocked(int id, bool blocked) =>
+      _system(() => super.setBlocked(id, blocked));
+
+  @override
+  Future<String> enableTwoFactor(int id) =>
+      _system(() => super.enableTwoFactor(id));
+
+  @override
+  Future<void> disableTwoFactor(int id) =>
+      _system(() => super.disableTwoFactor(id));
+
+  @override
+  Future<void> resetPassword(int id, String newPassword) =>
+      _system(() => super.resetPassword(id, newPassword));
+}
+
+class SystemModulePermissionRepository extends ModulePermissionRepository {
+  SystemModulePermissionRepository(super.database);
+
+  @override
+  Future<void> savePermissions(
+    int userId,
+    Map<AppModule, PermissionSet> permissions,
+  ) => database.sensitiveData.runAsSystem(
+    () => super.savePermissions(userId, permissions),
+  );
 }

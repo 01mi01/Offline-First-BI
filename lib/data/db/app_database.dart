@@ -861,6 +861,12 @@ class AppDatabase extends _$AppDatabase {
         await m.create(auditLogsActionCreated);
       }
     },
+    beforeOpen: (details) async {
+      await into(modules).insert(
+        ModulesCompanion.insert(name: 'ubicaciones'),
+        mode: InsertMode.insertOrIgnore,
+      );
+    },
   );
 
   Future<void> _renameDuplicateProductNames() async {

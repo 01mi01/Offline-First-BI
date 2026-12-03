@@ -3,6 +3,10 @@ import '../../data/db/app_database.dart';
 import '../db/audit_log.dart';
 import '../../config/app_clock.dart';
 import '../../models/access_control.dart';
+import 'user_repository.dart';
+
+const String adminOnlyPermissionsMessage =
+    'Solo el administrador puede definir permisos';
 
 class ModulePermissionRepository {
   final AppDatabase database;
@@ -53,6 +57,7 @@ class ModulePermissionRepository {
     int userId,
     Map<AppModule, PermissionSet> permissions,
   ) async {
+    await requireAdminSession(database, adminOnlyPermissionsMessage);
     await database.transaction(() async {
       final before = await database.auditPermissions(userId);
       final modules = await database.select(database.modules).get();

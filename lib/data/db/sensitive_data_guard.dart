@@ -32,6 +32,8 @@ class SensitiveDataGate {
 
   bool get _system => Zone.current[_systemAccess] == true;
 
+  bool get isSystem => _system;
+
   bool get isOpen => _sessionActive || _system;
 
   bool get canReadAudit => (_sessionActive && _auditReader) || _system;

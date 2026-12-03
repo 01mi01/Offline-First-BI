@@ -95,8 +95,7 @@ final accessGuardProvider = Provider<AccessGuard>(
   (ref) => AccessGuard(() => ref.read(authProvider).user?.access),
 );
 
-const String permissionsAdminOnlyMessage =
-    'Solo el administrador puede definir permisos';
+const String permissionsAdminOnlyMessage = adminOnlyPermissionsMessage;
 const String permissionsEmployeeOnlyMessage =
     'Los permisos solo se definen para empleados';
 

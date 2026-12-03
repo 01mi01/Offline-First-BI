@@ -26,9 +26,12 @@ Future<void> setPermissionsFor(
   Map<AppModule, PermissionSet> overrides, {
   PermissionSet base = PermissionSet.none,
 }) async {
-  await ModulePermissionRepository(
-    db,
-  ).savePermissions(await userIdOf(db, username), permissions(overrides, base: base));
+  final id = await userIdOf(db, username);
+  await db.sensitiveData.runAsSystem(
+    () => ModulePermissionRepository(
+      db,
+    ).savePermissions(id, permissions(overrides, base: base)),
+  );
 }
 
 Future<void> signInContainer(

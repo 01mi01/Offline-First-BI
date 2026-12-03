@@ -6,8 +6,7 @@ import 'auth_provider.dart';
 import 'database_provider.dart';
 import 'user_validation.dart';
 
-const String adminOnlyMessage =
-    'Solo el administrador puede gestionar usuarios';
+const String adminOnlyMessage = adminOnlyUserManagementMessage;
 const String selfBlockMessage = 'No se puede bloquear el propio usuario';
 const String selfRoleMessage = 'No se puede cambiar el propio rol';
 
