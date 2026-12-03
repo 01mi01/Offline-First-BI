@@ -47,9 +47,6 @@ class _BusinessIntelligencePageState
   }
 
   void _update(BiConfig config) {
-    unawaited(
-      ref.read(auditRepositoryProvider).recordBiSettings(_config, config),
-    );
     ref.read(biConfigProvider.notifier).state = config;
   }
 
@@ -112,6 +109,7 @@ class _BusinessIntelligencePageState
 
   void _confirm() {
     _update(_config.copyWith(metrics: const {}));
+    unawaited(ref.read(auditRepositoryProvider).recordBiReport(_config));
     setState(() => _showDashboard = true);
   }
 

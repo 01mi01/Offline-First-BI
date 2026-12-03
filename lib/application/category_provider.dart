@@ -6,6 +6,9 @@ import '../models/category_model.dart';
 import '../models/default_records.dart';
 import 'database_provider.dart';
 
+const String categoryWithActiveProductsMessage =
+    'No se puede desactivar una categoría con productos activos.';
+
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   final db = ref.watch(databaseProvider);
   return CategoryRepository(db);
@@ -82,6 +85,11 @@ class CategoryNotifier extends StateNotifier<CategoryState> {
     );
   }
 
+  Future<String?> deactivateBlockedReason(int id) async =>
+      await repository.hasActiveProducts(id)
+      ? categoryWithActiveProductsMessage
+      : null;
+
   Future<void> setActive(int id, bool isActive) async {
     final denied = guard.check(AppModule.inventario, ModuleAction.deactivate);
     if (denied != null) {
@@ -107,11 +115,9 @@ class CategoryNotifier extends StateNotifier<CategoryState> {
     required bool isActive,
   }) async {
     if (id != null && !isActive) {
-      final hasActive = await repository.hasActiveProducts(id);
-      if (hasActive) {
-        state = state.copyWith(
-          error: 'No se puede desactivar una categoría con productos activos.',
-        );
+      final blocked = await deactivateBlockedReason(id);
+      if (blocked != null) {
+        state = state.copyWith(error: blocked);
         return;
       }
     }

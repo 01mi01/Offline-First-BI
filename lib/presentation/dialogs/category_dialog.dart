@@ -172,6 +172,16 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog>
   }
 
   Future<void> _onToggleActive(bool value) async {
+    if (!value) {
+      final blocked = await ref
+          .read(categoryProvider.notifier)
+          .deactivateBlockedReason(widget.category!.id);
+      if (!mounted) return;
+      if (blocked != null) {
+        setState(() => _saveError = blocked);
+        return;
+      }
+    }
     final confirm = await confirmCancellation(
       context,
       title: value ? '¿Activar la categoría?' : '¿Desactivar la categoría?',

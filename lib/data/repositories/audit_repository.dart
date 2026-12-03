@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import '../db/audit_log.dart';
+import '../../config/date_formatters.dart';
 import '../../models/bi_config.dart';
+import '../../models/purchase_kind.dart';
+import '../../models/report_filters.dart';
 
 class AuditEntry {
   final int id;
@@ -123,15 +126,18 @@ class AuditRepository {
     return [for (final row in rows) AuditUser(row.id, row.username)];
   }
 
-  Future<Map<String, Object?>> _biSummary(BiConfig config) async {
+  String _biPeriod(ReportFilters filters) {
+    final start = filters.startDate;
+    final end = filters.endDate;
+    if (start == null && end == null) return 'Todo el historial';
+    if (end == null || start == end) return formatDate((start ?? end)!);
+    if (start == null) return 'Hasta ${formatDate(end)}';
+    return '${formatDate(start)} – ${formatDate(end)}';
+  }
+
+  Future<Map<String, Object?>> _biReportSummary(BiConfig config) async {
     final f = config.filters;
-    final radar = <String>[];
-    for (final id in config.radarProductIds) {
-      final row = await database.auditNames({'product_id': id});
-      final name = row['product_name'];
-      if (name is String) radar.add(name);
-    }
-    final base = await database.auditNames({
+    final names = await database.auditNames({
       'category_id': f.categoryId,
       'product_id': f.productId,
       'event_id': f.eventId,
@@ -139,48 +145,47 @@ class AuditRepository {
       'client_id': f.clientId,
       'supplier_id': f.supplierId,
     });
+    final radar = <String>[];
+    if (config.indicators.contains(BiIndicator.productRadar)) {
+      for (final id in config.radarProductIds) {
+        final row = await database.auditNames({'product_id': id});
+        final name = row['product_name'];
+        if (name is String) radar.add(name);
+      }
+    }
     return {
-      'start_date': f.startDate == null
-          ? null
-          : f.startDate!.millisecondsSinceEpoch ~/ 1000,
-      'end_date': f.endDate == null
-          ? null
-          : f.endDate!.millisecondsSinceEpoch ~/ 1000,
-      for (final entry in base.entries)
-        if (entry.value != null) entry.key: entry.value,
-      'price_type': f.priceType,
-      'country': f.country,
-      'city': f.city,
-      'purchase_kind': f.purchaseKind.name,
       'indicators': [
         for (final indicator in BiIndicator.values)
           if (config.indicators.contains(indicator)) indicator.title,
       ].join(', '),
-      'chart_types': [
-        for (final entry in config.chartTypes.entries)
-          '${entry.key.title}: ${entry.value.label}',
-      ].join(', '),
-      'metrics': [
-        for (final entry in config.metrics.entries)
-          '${entry.key.title}: ${entry.value}',
-      ].join(', '),
-      'no_movement_days': config.noMovementDays,
-      'radar_products': radar.join(', '),
+      'period': _biPeriod(f),
+      for (final key in const [
+        'category_name',
+        'product_name',
+        'event_name',
+        'location_name',
+        'client_name',
+        'supplier_name',
+      ])
+        if (names[key] != null) key: names[key],
+      if (f.priceType != null) 'price_type': 'Precio ${f.priceType}',
+      if (f.country != null) 'country': f.country,
+      if (f.city != null) 'city': f.city,
+      if (f.purchaseKind != PurchaseKind.all)
+        'purchase_kind': f.purchaseKind.name,
+      if (config.indicators.contains(BiIndicator.noMovement))
+        'no_movement_days': config.noMovementDays,
+      if (radar.isNotEmpty) 'radar_products': radar.join(', '),
     };
   }
 
-  Future<void> recordBiSettings(BiConfig before, BiConfig after) async {
+  Future<void> recordBiReport(BiConfig config) async {
     if (!database.auditing) return;
-    final old = await _biSummary(before);
-    final current = await _biSummary(after);
-    if (jsonEncode(old) == jsonEncode(current)) return;
     await database.recordAudit(
       module: AuditModule.businessIntelligence,
-      action: AuditAction.biSettingsUpdate,
-      entity: 'bi_settings',
-      label: 'Configuración de Business Intelligence',
-      before: old,
-      after: current,
+      action: AuditAction.create,
+      entity: 'bi_report',
+      after: await _biReportSummary(config),
     );
   }
 

@@ -255,31 +255,16 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
         SliverToBoxAdapter(
           child: AppSection(
             header: 'Totales',
-            children: isSales
-                ? [
-                    AppValueRow(
-                      label: 'Total ventas',
-                      value: '${saleSummary!.count}',
-                    ),
-                    AppValueRow(
-                      label: 'Ingresos totales',
-                      value: 'Bs. ${fixed2(saleSummary.totalAmount)}',
-                    ),
-                    AppValueRow(
-                      label: 'Descuentos',
-                      value: 'Bs. ${fixed2(saleSummary.totalDiscount)}',
-                    ),
-                  ]
-                : [
-                    AppValueRow(
-                      label: 'Total compras',
-                      value: '${purchaseSummary!.count}',
-                    ),
-                    AppValueRow(
-                      label: 'Gasto total',
-                      value: 'Bs. ${fixed2(purchaseSummary.totalAmount)}',
-                    ),
-                  ],
+            children: [
+              for (final total
+                  in isSales ? saleSummary!.totals : purchaseSummary!.totals)
+                AppValueRow(
+                  label: total.label,
+                  value: total.isMoney
+                      ? 'Bs. ${fixed2(total.value.toDouble())}'
+                      : '${total.value}',
+                ),
+            ],
           ),
         ),
         AppSliverGroup(

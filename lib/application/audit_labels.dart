@@ -1,4 +1,5 @@
 import '../config/date_formatters.dart';
+import '../config/rounding.dart';
 import '../data/db/audit_log.dart';
 import '../models/app_role.dart';
 
@@ -57,6 +58,7 @@ const Map<String, String> auditEntityLabels = {
   'module_permissions': 'Permisos',
   'report': 'Reporte',
   'bi_settings': 'Configuración',
+  'bi_report': 'Reporte de Business Intelligence',
 };
 
 const Map<String, String> auditFieldLabels = {
@@ -71,6 +73,7 @@ const Map<String, String> auditFieldLabels = {
   'user_name': 'Usuario',
   'theme': 'Tema',
   'indicators': 'Indicadores',
+  'period': 'Período',
   'chart_types': 'Tipos de gráfico',
   'metrics': 'Métricas',
   'no_movement_days': 'Días sin movimiento',
@@ -159,6 +162,18 @@ const Set<String> _dateFields = {
   'canceled_at',
   'created_at',
   'updated_at',
+};
+
+const Set<String> _moneyFields = {
+  'price_a',
+  'price_b',
+  'production_cost',
+  'price_per_unit',
+  'total_amount',
+  'discount',
+  'final_amount',
+  'unit_price',
+  'subtotal',
 };
 
 const Set<String> _codeFields = {
@@ -267,8 +282,14 @@ String auditValueText(String field, Object? value) {
       DateTime.fromMillisecondsSinceEpoch(value.toInt() * 1000),
     );
   }
+  if (_moneyFields.contains(field) && value is num) {
+    return 'Bs. ${fixed2(value.toDouble())}';
+  }
   if (field == 'role' && value is String) {
     return AppRole.fromDbName(value).label;
+  }
+  if (field == 'price_type' && (value == 'A' || value == 'B')) {
+    return 'Precio $value';
   }
   if (_codeFields.contains(field) && value is String) {
     return _codeLabels[value] ?? value;

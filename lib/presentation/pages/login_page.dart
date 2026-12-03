@@ -205,6 +205,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             cursorColor: AppColors.cyanDark,
             cursorErrorColor: AppColors.cyanDark,
             textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) {
+              if (!ref.read(authProvider).isLoading) _handleLogin();
+            },
             decoration: _decoration(
               hint: 'Contraseña',
               icon: Icons.lock_rounded,

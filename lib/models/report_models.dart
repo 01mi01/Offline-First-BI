@@ -4,6 +4,14 @@ import 'sale_item_model.dart';
 import 'sale_model.dart';
 import 'purchase_model.dart';
 
+class ReportTotal {
+  final String label;
+  final num value;
+  final bool isMoney;
+
+  const ReportTotal(this.label, this.value, {this.isMoney = false});
+}
+
 class SalesSummary {
   final int count;
   final double totalAmount;
@@ -14,6 +22,12 @@ class SalesSummary {
     required this.totalAmount,
     required this.totalDiscount,
   });
+
+  List<ReportTotal> get totals => [
+    ReportTotal('Total ventas', count),
+    ReportTotal('Ingresos totales', totalAmount, isMoney: true),
+    ReportTotal('Descuentos', totalDiscount, isMoney: true),
+  ];
 }
 
 class PurchasesSummary {
@@ -26,6 +40,11 @@ class PurchasesSummary {
     required this.totalAmount,
     required this.materialCount,
   });
+
+  List<ReportTotal> get totals => [
+    ReportTotal('Total compras', count),
+    ReportTotal('Gasto total', totalAmount, isMoney: true),
+  ];
 }
 
 class SaleLineReport {

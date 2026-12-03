@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../../config/app_clock.dart';
 import '../../config/date_formatters.dart';
+import '../../config/rounding.dart';
 import 'app_database.dart';
 
 abstract final class AuditAction {
@@ -106,7 +107,6 @@ const Map<String, (String, String)> _linkedNames = {
   'category_id': ('categories', 'name'),
   'product_id': ('products', 'name'),
   'material_id': ('materials', 'name'),
-  'event_id': ('events', 'name'),
   'unit_id': ('units', 'name'),
   'user_id': ('users', 'username'),
 };
@@ -144,6 +144,13 @@ String? _dateLabel(Object? seconds) => seconds is int
     ? formatDate(DateTime.fromMillisecondsSinceEpoch(seconds * 1000))
     : null;
 
+String _eventName(String name, Object? startSeconds) => startSeconds is int
+    ? '$name (${DateTime.fromMillisecondsSinceEpoch(startSeconds * 1000).year})'
+    : name;
+
+String? _amountLabel(Object? amount) =>
+    amount is num ? 'Bs. ${fixed2(amount.toDouble())}' : null;
+
 String? auditRecordLabel(String? entity, Map<String, Object?>? values) {
   if (values == null) return null;
   final name = values['name'];
@@ -152,12 +159,15 @@ String? auditRecordLabel(String? entity, Map<String, Object?>? values) {
       return values['username'] as String?;
     case 'locations':
       return locationLabel(values);
+    case 'events':
+      return name is String ? _eventName(name, values['start_date']) : null;
     case 'sales':
       final client = values['client_name'];
       final date = _dateLabel(values['date']);
       return [
         if (date != null) 'Venta del $date',
         if (client is String) client,
+        ?_amountLabel(values['final_amount']),
       ].join(' · ');
     case 'purchases':
       final supplier = values['supplier_name'];
@@ -167,6 +177,7 @@ String? auditRecordLabel(String? entity, Map<String, Object?>? values) {
         if (date != null) 'Compra del $date',
         if (description is String && description.isNotEmpty) description,
         if (supplier is String) supplier,
+        ?_amountLabel(values['total_amount']),
       ].join(' · ');
     case 'product_materials':
       return [
@@ -223,6 +234,17 @@ extension AuditLogWriter on AppDatabase {
       final name = found?.data['v'];
       if (name is String) {
         result['${entry.key.substring(0, entry.key.length - 3)}_name'] = name;
+      }
+    }
+    final eventId = result['event_id'];
+    if (eventId is int) {
+      final found = await customSelect(
+        'SELECT name, start_date FROM events WHERE id = ?',
+        variables: [Variable.withInt(eventId)],
+      ).getSingleOrNull();
+      final name = found?.data['name'];
+      if (name is String) {
+        result['event_name'] = _eventName(name, found!.data['start_date']);
       }
     }
     final locationId = result['location_id'];

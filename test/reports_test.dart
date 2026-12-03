@@ -227,7 +227,7 @@ void main() {
 
       await repo.exportSalesPdf(title: 'Ventas', rows: saleRows, summary: summary);
       var pdf = PdfText.extract(await File(fakeShare.calls.last.single.path).readAsBytes());
-      expect(pdf.text, contains('Ingresos: Bs. ${wantIncome.toStringAsFixed(2)}'));
+      expect(pdf.text, contains('Ingresos totales: Bs. ${wantIncome.toStringAsFixed(2)}'));
       expect(pdf.text, contains('Total ventas: ${summary.count}'));
 
       await repo.exportPurchasesExcel(title: 'Compras', rows: purchaseRows);
@@ -239,7 +239,7 @@ void main() {
       );
       await repo.exportPurchasesPdf(title: 'Compras', rows: purchaseRows, summary: pSummary);
       pdf = PdfText.extract(await File(fakeShare.calls.last.single.path).readAsBytes());
-      expect(pdf.text, contains('Gasto: Bs. ${wantExpense.toStringAsFixed(2)}'));
+      expect(pdf.text, contains('Gasto total: Bs. ${wantExpense.toStringAsFixed(2)}'));
     }
 
     await check(const ReportFilters(), 350, 100);

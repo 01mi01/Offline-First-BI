@@ -231,7 +231,7 @@ const eventFeriaCancelada = 5;
 const eventLargaNoche = 6;
 const eventFeriaDeLima = 7;
 const eventFeriaActiva = 8;
-const eventFeriaDeOctubre = 9;
+const eventFeriaDeEmprendedores = 9;
 const eventFeriaDeNavidad = 10;
 
 List<SeedEvent> buildSeedEvents(DateTime today) {
@@ -249,7 +249,7 @@ List<SeedEvent> buildSeedEvents(DateTime today) {
     const SeedEvent('Larga Noche de Museos La Paz', 3, -35, -35),
     const SeedEvent('Feria de Lima', 11, -30, -27),
     const SeedEvent('Feria Activa', 8, -12, -10),
-    SeedEvent('Feria de Octubre', 4, monthStart, monthStart + 2),
+    SeedEvent('Feria de Emprendedores', 4, monthStart, monthStart + 2),
     SeedEvent('Feria de Navidad', 5, christmas, christmas + 2),
   ];
 }
@@ -398,8 +398,8 @@ List<SeedPurchase> buildSeedPurchases(List<SeedEvent> events) {
     expense(
       expenseFairFee,
       160,
-      eventFeriaDeOctubre,
-      day: start(eventFeriaDeOctubre) - 3,
+      eventFeriaDeEmprendedores,
+      day: start(eventFeriaDeEmprendedores) - 3,
     ),
     expense(
       expenseFairFee,
@@ -518,7 +518,7 @@ List<SeedSale> buildSeedSales(DateTime today, List<SeedEvent> events) {
     eventLargaNoche: 4,
     eventFeriaDeLima: 7,
     eventFeriaActiva: 5,
-    eventFeriaDeOctubre: 3,
+    eventFeriaDeEmprendedores: 3,
   };
   const libroMix = [5, 6, 2, 4, 0, 5];
   const generalMix = [0, 1, 7, 3, 4, 6, 5, 2];
@@ -644,10 +644,10 @@ List<SeedSale> buildSeedSales(DateTime today, List<SeedEvent> events) {
   );
   sales.add(
     SeedSale(
-      events[eventFeriaDeOctubre].start,
+      events[eventFeriaDeEmprendedores].start,
       const [(0, 1, 'A'), (3, 1, 'A')],
-      event: eventFeriaDeOctubre,
-      location: events[eventFeriaDeOctubre].location,
+      event: eventFeriaDeEmprendedores,
+      location: events[eventFeriaDeEmprendedores].location,
     ),
   );
 

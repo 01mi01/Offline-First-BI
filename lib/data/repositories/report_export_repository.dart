@@ -28,6 +28,22 @@ class ReportExportRepository {
 
   String _bs(double amount) => 'Bs. ${fixed2(amount)}';
 
+  List<String> _pdfTotals(List<ReportTotal> totals) => [
+    for (final total in totals)
+      '${total.label}: '
+          '${total.isMoney ? _bs(total.value.toDouble()) : total.value}',
+  ];
+
+  List<(String, xl.CellValue)> _excelTotals(List<ReportTotal> totals) => [
+    for (final total in totals)
+      (
+        total.label,
+        total.isMoney
+            ? xl.DoubleCellValue(round2(total.value.toDouble()))
+            : xl.IntCellValue(total.value.toInt()),
+      ),
+  ];
+
   void _appendRow(
     xl.Sheet sheet,
     List<xl.CellValue?> cells, {
@@ -88,11 +104,7 @@ class ReportExportRepository {
             _pdfFilters(filters),
           ],
           pw.SizedBox(height: 16),
-          _pdfSummary([
-            'Total ventas: ${summary.count}',
-            'Descuentos: ${_bs(summary.totalDiscount)}',
-            'Ingresos: ${_bs(summary.totalAmount)}',
-          ]),
+          _pdfSummary(_pdfTotals(summary.totals)),
           pw.SizedBox(height: 16),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey300),
@@ -204,10 +216,7 @@ class ReportExportRepository {
             _pdfFilters(filters),
           ],
           pw.SizedBox(height: 16),
-          _pdfSummary([
-            'Total compras: ${summary.count}',
-            'Gasto: ${_bs(summary.totalAmount)}',
-          ]),
+          _pdfSummary(_pdfTotals(summary.totals)),
           pw.SizedBox(height: 16),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey300),
@@ -296,11 +305,7 @@ class ReportExportRepository {
 
     if (filters.isNotEmpty) {
       _appendInfoBlock(sheet, title, filters, [
-        if (summary != null) ...[
-          ('Total ventas', xl.IntCellValue(summary.count)),
-          ('Descuentos', xl.DoubleCellValue(round2(summary.totalDiscount))),
-          ('Ingresos', xl.DoubleCellValue(round2(summary.totalAmount))),
-        ],
+        if (summary != null) ..._excelTotals(summary.totals),
       ]);
     }
 
@@ -373,10 +378,7 @@ class ReportExportRepository {
 
     if (filters.isNotEmpty) {
       _appendInfoBlock(sheet, title, filters, [
-        if (summary != null) ...[
-          ('Total compras', xl.IntCellValue(summary.count)),
-          ('Gasto', xl.DoubleCellValue(round2(summary.totalAmount))),
-        ],
+        if (summary != null) ..._excelTotals(summary.totals),
       ]);
     }
 
