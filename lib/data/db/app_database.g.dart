@@ -715,197 +715,57 @@ class UsersCompanion extends UpdateCompanion<User> {
   }
 }
 
-class $AuditLogsTable extends AuditLogs
-    with TableInfo<$AuditLogsTable, AuditLog> {
+class $SyncMetaTable extends SyncMeta
+    with TableInfo<$SyncMetaTable, SyncMetaData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $AuditLogsTable(this.attachedDatabase, [this._alias]);
+  $SyncMetaTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
-  @override
-  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
-    'user_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES users (id)',
-    ),
-  );
-  static const VerificationMeta _actorNameMeta = const VerificationMeta(
-    'actorName',
-  );
-  @override
-  late final GeneratedColumn<String> actorName = GeneratedColumn<String>(
-    'actor_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _moduleNameMeta = const VerificationMeta(
-    'moduleName',
-  );
-  @override
-  late final GeneratedColumn<String> moduleName = GeneratedColumn<String>(
-    'module_name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _actionMeta = const VerificationMeta('action');
-  @override
-  late final GeneratedColumn<String> action = GeneratedColumn<String>(
-    'action',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
-    'entityType',
-  );
-  @override
-  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
-    'entity_type',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _recordIdMeta = const VerificationMeta(
-    'recordId',
-  );
-  @override
-  late final GeneratedColumn<int> recordId = GeneratedColumn<int>(
-    'record_id',
-    aliasedName,
-    true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _recordLabelMeta = const VerificationMeta(
-    'recordLabel',
+  static const VerificationMeta _applyingRemoteMeta = const VerificationMeta(
+    'applyingRemote',
   );
   @override
-  late final GeneratedColumn<String> recordLabel = GeneratedColumn<String>(
-    'record_label',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _oldValueMeta = const VerificationMeta(
-    'oldValue',
-  );
-  @override
-  late final GeneratedColumn<String> oldValue = GeneratedColumn<String>(
-    'old_value',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _newValueMeta = const VerificationMeta(
-    'newValue',
-  );
-  @override
-  late final GeneratedColumn<String> newValue = GeneratedColumn<String>(
-    'new_value',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _sincronizadoMeta = const VerificationMeta(
-    'sincronizado',
-  );
-  @override
-  late final GeneratedColumn<bool> sincronizado = GeneratedColumn<bool>(
-    'sincronizado',
+  late final GeneratedColumn<bool> applyingRemote = GeneratedColumn<bool>(
+    'applying_remote',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("sincronizado" IN (0, 1))',
+      'CHECK ("applying_remote" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _supabaseIdMeta = const VerificationMeta(
-    'supabaseId',
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
   );
   @override
-  late final GeneratedColumn<String> supabaseId = GeneratedColumn<String>(
-    'supabase_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    userId,
-    actorName,
-    moduleName,
-    action,
-    entityType,
-    recordId,
-    recordLabel,
-    oldValue,
-    newValue,
-    sincronizado,
-    supabaseId,
-    createdAt,
-    updatedAt,
-  ];
+  List<GeneratedColumn> get $columns => [id, applyingRemote, lastSyncAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'audit_logs';
+  static const String $name = 'sync_meta';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AuditLog> instance, {
+    Insertable<SyncMetaData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -913,92 +773,22 @@ class $AuditLogsTable extends AuditLogs
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('user_id')) {
+    if (data.containsKey('applying_remote')) {
       context.handle(
-        _userIdMeta,
-        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
-      );
-    }
-    if (data.containsKey('actor_name')) {
-      context.handle(
-        _actorNameMeta,
-        actorName.isAcceptableOrUnknown(data['actor_name']!, _actorNameMeta),
-      );
-    }
-    if (data.containsKey('module_name')) {
-      context.handle(
-        _moduleNameMeta,
-        moduleName.isAcceptableOrUnknown(data['module_name']!, _moduleNameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_moduleNameMeta);
-    }
-    if (data.containsKey('action')) {
-      context.handle(
-        _actionMeta,
-        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_actionMeta);
-    }
-    if (data.containsKey('entity_type')) {
-      context.handle(
-        _entityTypeMeta,
-        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
-      );
-    }
-    if (data.containsKey('record_id')) {
-      context.handle(
-        _recordIdMeta,
-        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
-      );
-    }
-    if (data.containsKey('record_label')) {
-      context.handle(
-        _recordLabelMeta,
-        recordLabel.isAcceptableOrUnknown(
-          data['record_label']!,
-          _recordLabelMeta,
+        _applyingRemoteMeta,
+        applyingRemote.isAcceptableOrUnknown(
+          data['applying_remote']!,
+          _applyingRemoteMeta,
         ),
       );
     }
-    if (data.containsKey('old_value')) {
+    if (data.containsKey('last_sync_at')) {
       context.handle(
-        _oldValueMeta,
-        oldValue.isAcceptableOrUnknown(data['old_value']!, _oldValueMeta),
-      );
-    }
-    if (data.containsKey('new_value')) {
-      context.handle(
-        _newValueMeta,
-        newValue.isAcceptableOrUnknown(data['new_value']!, _newValueMeta),
-      );
-    }
-    if (data.containsKey('sincronizado')) {
-      context.handle(
-        _sincronizadoMeta,
-        sincronizado.isAcceptableOrUnknown(
-          data['sincronizado']!,
-          _sincronizadoMeta,
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
         ),
-      );
-    }
-    if (data.containsKey('supabase_id')) {
-      context.handle(
-        _supabaseIdMeta,
-        supabaseId.isAcceptableOrUnknown(data['supabase_id']!, _supabaseIdMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
     return context;
@@ -1007,200 +797,69 @@ class $AuditLogsTable extends AuditLogs
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  AuditLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+  SyncMetaData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AuditLog(
+    return SyncMetaData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      userId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}user_id'],
-      ),
-      actorName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}actor_name'],
-      ),
-      moduleName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}module_name'],
-      )!,
-      action: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}action'],
-      )!,
-      entityType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entity_type'],
-      ),
-      recordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}record_id'],
-      ),
-      recordLabel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}record_label'],
-      ),
-      oldValue: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}old_value'],
-      ),
-      newValue: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}new_value'],
-      ),
-      sincronizado: attachedDatabase.typeMapping.read(
+      applyingRemote: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
-        data['${effectivePrefix}sincronizado'],
+        data['${effectivePrefix}applying_remote'],
       )!,
-      supabaseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}supabase_id'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
+      lastSyncAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
+        data['${effectivePrefix}last_sync_at'],
       ),
     );
   }
 
   @override
-  $AuditLogsTable createAlias(String alias) {
-    return $AuditLogsTable(attachedDatabase, alias);
+  $SyncMetaTable createAlias(String alias) {
+    return $SyncMetaTable(attachedDatabase, alias);
   }
 }
 
-class AuditLog extends DataClass implements Insertable<AuditLog> {
+class SyncMetaData extends DataClass implements Insertable<SyncMetaData> {
   final int id;
-  final int? userId;
-  final String? actorName;
-  final String moduleName;
-  final String action;
-  final String? entityType;
-  final int? recordId;
-  final String? recordLabel;
-  final String? oldValue;
-  final String? newValue;
-  final bool sincronizado;
-  final String? supabaseId;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
-  const AuditLog({
+  final bool applyingRemote;
+  final DateTime? lastSyncAt;
+  const SyncMetaData({
     required this.id,
-    this.userId,
-    this.actorName,
-    required this.moduleName,
-    required this.action,
-    this.entityType,
-    this.recordId,
-    this.recordLabel,
-    this.oldValue,
-    this.newValue,
-    required this.sincronizado,
-    this.supabaseId,
-    required this.createdAt,
-    this.updatedAt,
+    required this.applyingRemote,
+    this.lastSyncAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    if (!nullToAbsent || userId != null) {
-      map['user_id'] = Variable<int>(userId);
-    }
-    if (!nullToAbsent || actorName != null) {
-      map['actor_name'] = Variable<String>(actorName);
-    }
-    map['module_name'] = Variable<String>(moduleName);
-    map['action'] = Variable<String>(action);
-    if (!nullToAbsent || entityType != null) {
-      map['entity_type'] = Variable<String>(entityType);
-    }
-    if (!nullToAbsent || recordId != null) {
-      map['record_id'] = Variable<int>(recordId);
-    }
-    if (!nullToAbsent || recordLabel != null) {
-      map['record_label'] = Variable<String>(recordLabel);
-    }
-    if (!nullToAbsent || oldValue != null) {
-      map['old_value'] = Variable<String>(oldValue);
-    }
-    if (!nullToAbsent || newValue != null) {
-      map['new_value'] = Variable<String>(newValue);
-    }
-    map['sincronizado'] = Variable<bool>(sincronizado);
-    if (!nullToAbsent || supabaseId != null) {
-      map['supabase_id'] = Variable<String>(supabaseId);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || updatedAt != null) {
-      map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['applying_remote'] = Variable<bool>(applyingRemote);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
     }
     return map;
   }
 
-  AuditLogsCompanion toCompanion(bool nullToAbsent) {
-    return AuditLogsCompanion(
+  SyncMetaCompanion toCompanion(bool nullToAbsent) {
+    return SyncMetaCompanion(
       id: Value(id),
-      userId: userId == null && nullToAbsent
+      applyingRemote: Value(applyingRemote),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
           ? const Value.absent()
-          : Value(userId),
-      actorName: actorName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(actorName),
-      moduleName: Value(moduleName),
-      action: Value(action),
-      entityType: entityType == null && nullToAbsent
-          ? const Value.absent()
-          : Value(entityType),
-      recordId: recordId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(recordId),
-      recordLabel: recordLabel == null && nullToAbsent
-          ? const Value.absent()
-          : Value(recordLabel),
-      oldValue: oldValue == null && nullToAbsent
-          ? const Value.absent()
-          : Value(oldValue),
-      newValue: newValue == null && nullToAbsent
-          ? const Value.absent()
-          : Value(newValue),
-      sincronizado: Value(sincronizado),
-      supabaseId: supabaseId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(supabaseId),
-      createdAt: Value(createdAt),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
+          : Value(lastSyncAt),
     );
   }
 
-  factory AuditLog.fromJson(
+  factory SyncMetaData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AuditLog(
+    return SyncMetaData(
       id: serializer.fromJson<int>(json['id']),
-      userId: serializer.fromJson<int?>(json['userId']),
-      actorName: serializer.fromJson<String?>(json['actorName']),
-      moduleName: serializer.fromJson<String>(json['moduleName']),
-      action: serializer.fromJson<String>(json['action']),
-      entityType: serializer.fromJson<String?>(json['entityType']),
-      recordId: serializer.fromJson<int?>(json['recordId']),
-      recordLabel: serializer.fromJson<String?>(json['recordLabel']),
-      oldValue: serializer.fromJson<String?>(json['oldValue']),
-      newValue: serializer.fromJson<String?>(json['newValue']),
-      sincronizado: serializer.fromJson<bool>(json['sincronizado']),
-      supabaseId: serializer.fromJson<String?>(json['supabaseId']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      applyingRemote: serializer.fromJson<bool>(json['applyingRemote']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
     );
   }
   @override
@@ -1208,253 +867,88 @@ class AuditLog extends DataClass implements Insertable<AuditLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'userId': serializer.toJson<int?>(userId),
-      'actorName': serializer.toJson<String?>(actorName),
-      'moduleName': serializer.toJson<String>(moduleName),
-      'action': serializer.toJson<String>(action),
-      'entityType': serializer.toJson<String?>(entityType),
-      'recordId': serializer.toJson<int?>(recordId),
-      'recordLabel': serializer.toJson<String?>(recordLabel),
-      'oldValue': serializer.toJson<String?>(oldValue),
-      'newValue': serializer.toJson<String?>(newValue),
-      'sincronizado': serializer.toJson<bool>(sincronizado),
-      'supabaseId': serializer.toJson<String?>(supabaseId),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'applyingRemote': serializer.toJson<bool>(applyingRemote),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
     };
   }
 
-  AuditLog copyWith({
+  SyncMetaData copyWith({
     int? id,
-    Value<int?> userId = const Value.absent(),
-    Value<String?> actorName = const Value.absent(),
-    String? moduleName,
-    String? action,
-    Value<String?> entityType = const Value.absent(),
-    Value<int?> recordId = const Value.absent(),
-    Value<String?> recordLabel = const Value.absent(),
-    Value<String?> oldValue = const Value.absent(),
-    Value<String?> newValue = const Value.absent(),
-    bool? sincronizado,
-    Value<String?> supabaseId = const Value.absent(),
-    DateTime? createdAt,
-    Value<DateTime?> updatedAt = const Value.absent(),
-  }) => AuditLog(
+    bool? applyingRemote,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+  }) => SyncMetaData(
     id: id ?? this.id,
-    userId: userId.present ? userId.value : this.userId,
-    actorName: actorName.present ? actorName.value : this.actorName,
-    moduleName: moduleName ?? this.moduleName,
-    action: action ?? this.action,
-    entityType: entityType.present ? entityType.value : this.entityType,
-    recordId: recordId.present ? recordId.value : this.recordId,
-    recordLabel: recordLabel.present ? recordLabel.value : this.recordLabel,
-    oldValue: oldValue.present ? oldValue.value : this.oldValue,
-    newValue: newValue.present ? newValue.value : this.newValue,
-    sincronizado: sincronizado ?? this.sincronizado,
-    supabaseId: supabaseId.present ? supabaseId.value : this.supabaseId,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    applyingRemote: applyingRemote ?? this.applyingRemote,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
   );
-  AuditLog copyWithCompanion(AuditLogsCompanion data) {
-    return AuditLog(
+  SyncMetaData copyWithCompanion(SyncMetaCompanion data) {
+    return SyncMetaData(
       id: data.id.present ? data.id.value : this.id,
-      userId: data.userId.present ? data.userId.value : this.userId,
-      actorName: data.actorName.present ? data.actorName.value : this.actorName,
-      moduleName: data.moduleName.present
-          ? data.moduleName.value
-          : this.moduleName,
-      action: data.action.present ? data.action.value : this.action,
-      entityType: data.entityType.present
-          ? data.entityType.value
-          : this.entityType,
-      recordId: data.recordId.present ? data.recordId.value : this.recordId,
-      recordLabel: data.recordLabel.present
-          ? data.recordLabel.value
-          : this.recordLabel,
-      oldValue: data.oldValue.present ? data.oldValue.value : this.oldValue,
-      newValue: data.newValue.present ? data.newValue.value : this.newValue,
-      sincronizado: data.sincronizado.present
-          ? data.sincronizado.value
-          : this.sincronizado,
-      supabaseId: data.supabaseId.present
-          ? data.supabaseId.value
-          : this.supabaseId,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      applyingRemote: data.applyingRemote.present
+          ? data.applyingRemote.value
+          : this.applyingRemote,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('AuditLog(')
+    return (StringBuffer('SyncMetaData(')
           ..write('id: $id, ')
-          ..write('userId: $userId, ')
-          ..write('actorName: $actorName, ')
-          ..write('moduleName: $moduleName, ')
-          ..write('action: $action, ')
-          ..write('entityType: $entityType, ')
-          ..write('recordId: $recordId, ')
-          ..write('recordLabel: $recordLabel, ')
-          ..write('oldValue: $oldValue, ')
-          ..write('newValue: $newValue, ')
-          ..write('sincronizado: $sincronizado, ')
-          ..write('supabaseId: $supabaseId, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('applyingRemote: $applyingRemote, ')
+          ..write('lastSyncAt: $lastSyncAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    userId,
-    actorName,
-    moduleName,
-    action,
-    entityType,
-    recordId,
-    recordLabel,
-    oldValue,
-    newValue,
-    sincronizado,
-    supabaseId,
-    createdAt,
-    updatedAt,
-  );
+  int get hashCode => Object.hash(id, applyingRemote, lastSyncAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is AuditLog &&
+      (other is SyncMetaData &&
           other.id == this.id &&
-          other.userId == this.userId &&
-          other.actorName == this.actorName &&
-          other.moduleName == this.moduleName &&
-          other.action == this.action &&
-          other.entityType == this.entityType &&
-          other.recordId == this.recordId &&
-          other.recordLabel == this.recordLabel &&
-          other.oldValue == this.oldValue &&
-          other.newValue == this.newValue &&
-          other.sincronizado == this.sincronizado &&
-          other.supabaseId == this.supabaseId &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.applyingRemote == this.applyingRemote &&
+          other.lastSyncAt == this.lastSyncAt);
 }
 
-class AuditLogsCompanion extends UpdateCompanion<AuditLog> {
+class SyncMetaCompanion extends UpdateCompanion<SyncMetaData> {
   final Value<int> id;
-  final Value<int?> userId;
-  final Value<String?> actorName;
-  final Value<String> moduleName;
-  final Value<String> action;
-  final Value<String?> entityType;
-  final Value<int?> recordId;
-  final Value<String?> recordLabel;
-  final Value<String?> oldValue;
-  final Value<String?> newValue;
-  final Value<bool> sincronizado;
-  final Value<String?> supabaseId;
-  final Value<DateTime> createdAt;
-  final Value<DateTime?> updatedAt;
-  const AuditLogsCompanion({
+  final Value<bool> applyingRemote;
+  final Value<DateTime?> lastSyncAt;
+  const SyncMetaCompanion({
     this.id = const Value.absent(),
-    this.userId = const Value.absent(),
-    this.actorName = const Value.absent(),
-    this.moduleName = const Value.absent(),
-    this.action = const Value.absent(),
-    this.entityType = const Value.absent(),
-    this.recordId = const Value.absent(),
-    this.recordLabel = const Value.absent(),
-    this.oldValue = const Value.absent(),
-    this.newValue = const Value.absent(),
-    this.sincronizado = const Value.absent(),
-    this.supabaseId = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
+    this.applyingRemote = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
   });
-  AuditLogsCompanion.insert({
+  SyncMetaCompanion.insert({
     this.id = const Value.absent(),
-    this.userId = const Value.absent(),
-    this.actorName = const Value.absent(),
-    required String moduleName,
-    required String action,
-    this.entityType = const Value.absent(),
-    this.recordId = const Value.absent(),
-    this.recordLabel = const Value.absent(),
-    this.oldValue = const Value.absent(),
-    this.newValue = const Value.absent(),
-    this.sincronizado = const Value.absent(),
-    this.supabaseId = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-  }) : moduleName = Value(moduleName),
-       action = Value(action);
-  static Insertable<AuditLog> custom({
+    this.applyingRemote = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+  });
+  static Insertable<SyncMetaData> custom({
     Expression<int>? id,
-    Expression<int>? userId,
-    Expression<String>? actorName,
-    Expression<String>? moduleName,
-    Expression<String>? action,
-    Expression<String>? entityType,
-    Expression<int>? recordId,
-    Expression<String>? recordLabel,
-    Expression<String>? oldValue,
-    Expression<String>? newValue,
-    Expression<bool>? sincronizado,
-    Expression<String>? supabaseId,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
+    Expression<bool>? applyingRemote,
+    Expression<DateTime>? lastSyncAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (userId != null) 'user_id': userId,
-      if (actorName != null) 'actor_name': actorName,
-      if (moduleName != null) 'module_name': moduleName,
-      if (action != null) 'action': action,
-      if (entityType != null) 'entity_type': entityType,
-      if (recordId != null) 'record_id': recordId,
-      if (recordLabel != null) 'record_label': recordLabel,
-      if (oldValue != null) 'old_value': oldValue,
-      if (newValue != null) 'new_value': newValue,
-      if (sincronizado != null) 'sincronizado': sincronizado,
-      if (supabaseId != null) 'supabase_id': supabaseId,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
+      if (applyingRemote != null) 'applying_remote': applyingRemote,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
     });
   }
 
-  AuditLogsCompanion copyWith({
+  SyncMetaCompanion copyWith({
     Value<int>? id,
-    Value<int?>? userId,
-    Value<String?>? actorName,
-    Value<String>? moduleName,
-    Value<String>? action,
-    Value<String?>? entityType,
-    Value<int?>? recordId,
-    Value<String?>? recordLabel,
-    Value<String?>? oldValue,
-    Value<String?>? newValue,
-    Value<bool>? sincronizado,
-    Value<String?>? supabaseId,
-    Value<DateTime>? createdAt,
-    Value<DateTime?>? updatedAt,
+    Value<bool>? applyingRemote,
+    Value<DateTime?>? lastSyncAt,
   }) {
-    return AuditLogsCompanion(
+    return SyncMetaCompanion(
       id: id ?? this.id,
-      userId: userId ?? this.userId,
-      actorName: actorName ?? this.actorName,
-      moduleName: moduleName ?? this.moduleName,
-      action: action ?? this.action,
-      entityType: entityType ?? this.entityType,
-      recordId: recordId ?? this.recordId,
-      recordLabel: recordLabel ?? this.recordLabel,
-      oldValue: oldValue ?? this.oldValue,
-      newValue: newValue ?? this.newValue,
-      sincronizado: sincronizado ?? this.sincronizado,
-      supabaseId: supabaseId ?? this.supabaseId,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
+      applyingRemote: applyingRemote ?? this.applyingRemote,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
     );
   }
 
@@ -1464,65 +958,21 @@ class AuditLogsCompanion extends UpdateCompanion<AuditLog> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (userId.present) {
-      map['user_id'] = Variable<int>(userId.value);
+    if (applyingRemote.present) {
+      map['applying_remote'] = Variable<bool>(applyingRemote.value);
     }
-    if (actorName.present) {
-      map['actor_name'] = Variable<String>(actorName.value);
-    }
-    if (moduleName.present) {
-      map['module_name'] = Variable<String>(moduleName.value);
-    }
-    if (action.present) {
-      map['action'] = Variable<String>(action.value);
-    }
-    if (entityType.present) {
-      map['entity_type'] = Variable<String>(entityType.value);
-    }
-    if (recordId.present) {
-      map['record_id'] = Variable<int>(recordId.value);
-    }
-    if (recordLabel.present) {
-      map['record_label'] = Variable<String>(recordLabel.value);
-    }
-    if (oldValue.present) {
-      map['old_value'] = Variable<String>(oldValue.value);
-    }
-    if (newValue.present) {
-      map['new_value'] = Variable<String>(newValue.value);
-    }
-    if (sincronizado.present) {
-      map['sincronizado'] = Variable<bool>(sincronizado.value);
-    }
-    if (supabaseId.present) {
-      map['supabase_id'] = Variable<String>(supabaseId.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('AuditLogsCompanion(')
+    return (StringBuffer('SyncMetaCompanion(')
           ..write('id: $id, ')
-          ..write('userId: $userId, ')
-          ..write('actorName: $actorName, ')
-          ..write('moduleName: $moduleName, ')
-          ..write('action: $action, ')
-          ..write('entityType: $entityType, ')
-          ..write('recordId: $recordId, ')
-          ..write('recordLabel: $recordLabel, ')
-          ..write('oldValue: $oldValue, ')
-          ..write('newValue: $newValue, ')
-          ..write('sincronizado: $sincronizado, ')
-          ..write('supabaseId: $supabaseId, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('applyingRemote: $applyingRemote, ')
+          ..write('lastSyncAt: $lastSyncAt')
           ..write(')'))
         .toString();
   }
@@ -3524,6 +2974,17 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _imageKeyMeta = const VerificationMeta(
+    'imageKey',
+  );
+  @override
+  late final GeneratedColumn<String> imageKey = GeneratedColumn<String>(
+    'image_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -3594,6 +3055,7 @@ class $CategoriesTable extends Categories
     name,
     description,
     image,
+    imageKey,
     isActive,
     sincronizado,
     supabaseId,
@@ -3636,6 +3098,12 @@ class $CategoriesTable extends Categories
       context.handle(
         _imageMeta,
         image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    }
+    if (data.containsKey('image_key')) {
+      context.handle(
+        _imageKeyMeta,
+        imageKey.isAcceptableOrUnknown(data['image_key']!, _imageKeyMeta),
       );
     }
     if (data.containsKey('is_active')) {
@@ -3696,6 +3164,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.string,
         data['${effectivePrefix}image'],
       ),
+      imageKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_key'],
+      ),
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -3730,6 +3202,7 @@ class Category extends DataClass implements Insertable<Category> {
   final String name;
   final String? description;
   final String? image;
+  final String? imageKey;
   final bool isActive;
   final bool sincronizado;
   final String? supabaseId;
@@ -3740,6 +3213,7 @@ class Category extends DataClass implements Insertable<Category> {
     required this.name,
     this.description,
     this.image,
+    this.imageKey,
     required this.isActive,
     required this.sincronizado,
     this.supabaseId,
@@ -3756,6 +3230,9 @@ class Category extends DataClass implements Insertable<Category> {
     }
     if (!nullToAbsent || image != null) {
       map['image'] = Variable<String>(image);
+    }
+    if (!nullToAbsent || imageKey != null) {
+      map['image_key'] = Variable<String>(imageKey);
     }
     map['is_active'] = Variable<bool>(isActive);
     map['sincronizado'] = Variable<bool>(sincronizado);
@@ -3779,6 +3256,9 @@ class Category extends DataClass implements Insertable<Category> {
       image: image == null && nullToAbsent
           ? const Value.absent()
           : Value(image),
+      imageKey: imageKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageKey),
       isActive: Value(isActive),
       sincronizado: Value(sincronizado),
       supabaseId: supabaseId == null && nullToAbsent
@@ -3801,6 +3281,7 @@ class Category extends DataClass implements Insertable<Category> {
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String?>(json['description']),
       image: serializer.fromJson<String?>(json['image']),
+      imageKey: serializer.fromJson<String?>(json['imageKey']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       sincronizado: serializer.fromJson<bool>(json['sincronizado']),
       supabaseId: serializer.fromJson<String?>(json['supabaseId']),
@@ -3816,6 +3297,7 @@ class Category extends DataClass implements Insertable<Category> {
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String?>(description),
       'image': serializer.toJson<String?>(image),
+      'imageKey': serializer.toJson<String?>(imageKey),
       'isActive': serializer.toJson<bool>(isActive),
       'sincronizado': serializer.toJson<bool>(sincronizado),
       'supabaseId': serializer.toJson<String?>(supabaseId),
@@ -3829,6 +3311,7 @@ class Category extends DataClass implements Insertable<Category> {
     String? name,
     Value<String?> description = const Value.absent(),
     Value<String?> image = const Value.absent(),
+    Value<String?> imageKey = const Value.absent(),
     bool? isActive,
     bool? sincronizado,
     Value<String?> supabaseId = const Value.absent(),
@@ -3839,6 +3322,7 @@ class Category extends DataClass implements Insertable<Category> {
     name: name ?? this.name,
     description: description.present ? description.value : this.description,
     image: image.present ? image.value : this.image,
+    imageKey: imageKey.present ? imageKey.value : this.imageKey,
     isActive: isActive ?? this.isActive,
     sincronizado: sincronizado ?? this.sincronizado,
     supabaseId: supabaseId.present ? supabaseId.value : this.supabaseId,
@@ -3853,6 +3337,7 @@ class Category extends DataClass implements Insertable<Category> {
           ? data.description.value
           : this.description,
       image: data.image.present ? data.image.value : this.image,
+      imageKey: data.imageKey.present ? data.imageKey.value : this.imageKey,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       sincronizado: data.sincronizado.present
           ? data.sincronizado.value
@@ -3872,6 +3357,7 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('image: $image, ')
+          ..write('imageKey: $imageKey, ')
           ..write('isActive: $isActive, ')
           ..write('sincronizado: $sincronizado, ')
           ..write('supabaseId: $supabaseId, ')
@@ -3887,6 +3373,7 @@ class Category extends DataClass implements Insertable<Category> {
     name,
     description,
     image,
+    imageKey,
     isActive,
     sincronizado,
     supabaseId,
@@ -3901,6 +3388,7 @@ class Category extends DataClass implements Insertable<Category> {
           other.name == this.name &&
           other.description == this.description &&
           other.image == this.image &&
+          other.imageKey == this.imageKey &&
           other.isActive == this.isActive &&
           other.sincronizado == this.sincronizado &&
           other.supabaseId == this.supabaseId &&
@@ -3913,6 +3401,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<String> name;
   final Value<String?> description;
   final Value<String?> image;
+  final Value<String?> imageKey;
   final Value<bool> isActive;
   final Value<bool> sincronizado;
   final Value<String?> supabaseId;
@@ -3923,6 +3412,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.name = const Value.absent(),
     this.description = const Value.absent(),
     this.image = const Value.absent(),
+    this.imageKey = const Value.absent(),
     this.isActive = const Value.absent(),
     this.sincronizado = const Value.absent(),
     this.supabaseId = const Value.absent(),
@@ -3934,6 +3424,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     required String name,
     this.description = const Value.absent(),
     this.image = const Value.absent(),
+    this.imageKey = const Value.absent(),
     this.isActive = const Value.absent(),
     this.sincronizado = const Value.absent(),
     this.supabaseId = const Value.absent(),
@@ -3945,6 +3436,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<String>? name,
     Expression<String>? description,
     Expression<String>? image,
+    Expression<String>? imageKey,
     Expression<bool>? isActive,
     Expression<bool>? sincronizado,
     Expression<String>? supabaseId,
@@ -3956,6 +3448,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       if (image != null) 'image': image,
+      if (imageKey != null) 'image_key': imageKey,
       if (isActive != null) 'is_active': isActive,
       if (sincronizado != null) 'sincronizado': sincronizado,
       if (supabaseId != null) 'supabase_id': supabaseId,
@@ -3969,6 +3462,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<String>? name,
     Value<String?>? description,
     Value<String?>? image,
+    Value<String?>? imageKey,
     Value<bool>? isActive,
     Value<bool>? sincronizado,
     Value<String?>? supabaseId,
@@ -3980,6 +3474,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       name: name ?? this.name,
       description: description ?? this.description,
       image: image ?? this.image,
+      imageKey: imageKey ?? this.imageKey,
       isActive: isActive ?? this.isActive,
       sincronizado: sincronizado ?? this.sincronizado,
       supabaseId: supabaseId ?? this.supabaseId,
@@ -4002,6 +3497,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     }
     if (image.present) {
       map['image'] = Variable<String>(image.value);
+    }
+    if (imageKey.present) {
+      map['image_key'] = Variable<String>(imageKey.value);
     }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
@@ -4028,6 +3526,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('image: $image, ')
+          ..write('imageKey: $imageKey, ')
           ..write('isActive: $isActive, ')
           ..write('sincronizado: $sincronizado, ')
           ..write('supabaseId: $supabaseId, ')
@@ -4095,6 +3594,17 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   @override
   late final GeneratedColumn<String> image = GeneratedColumn<String>(
     'image',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageKeyMeta = const VerificationMeta(
+    'imageKey',
+  );
+  @override
+  late final GeneratedColumn<String> imageKey = GeneratedColumn<String>(
+    'image_key',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -4210,6 +3720,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     name,
     description,
     image,
+    imageKey,
     priceA,
     priceB,
     productionCost,
@@ -4264,6 +3775,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       context.handle(
         _imageMeta,
         image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    }
+    if (data.containsKey('image_key')) {
+      context.handle(
+        _imageKeyMeta,
+        imageKey.isAcceptableOrUnknown(data['image_key']!, _imageKeyMeta),
       );
     }
     if (data.containsKey('price_a')) {
@@ -4359,6 +3876,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}image'],
       ),
+      imageKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_key'],
+      ),
       priceA: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}price_a'],
@@ -4410,6 +3931,7 @@ class Product extends DataClass implements Insertable<Product> {
   final String name;
   final String? description;
   final String? image;
+  final String? imageKey;
   final double priceA;
   final double priceB;
   final double? productionCost;
@@ -4425,6 +3947,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.name,
     this.description,
     this.image,
+    this.imageKey,
     required this.priceA,
     required this.priceB,
     this.productionCost,
@@ -4446,6 +3969,9 @@ class Product extends DataClass implements Insertable<Product> {
     }
     if (!nullToAbsent || image != null) {
       map['image'] = Variable<String>(image);
+    }
+    if (!nullToAbsent || imageKey != null) {
+      map['image_key'] = Variable<String>(imageKey);
     }
     map['price_a'] = Variable<double>(priceA);
     map['price_b'] = Variable<double>(priceB);
@@ -4476,6 +4002,9 @@ class Product extends DataClass implements Insertable<Product> {
       image: image == null && nullToAbsent
           ? const Value.absent()
           : Value(image),
+      imageKey: imageKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageKey),
       priceA: Value(priceA),
       priceB: Value(priceB),
       productionCost: productionCost == null && nullToAbsent
@@ -4505,6 +4034,7 @@ class Product extends DataClass implements Insertable<Product> {
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String?>(json['description']),
       image: serializer.fromJson<String?>(json['image']),
+      imageKey: serializer.fromJson<String?>(json['imageKey']),
       priceA: serializer.fromJson<double>(json['priceA']),
       priceB: serializer.fromJson<double>(json['priceB']),
       productionCost: serializer.fromJson<double?>(json['productionCost']),
@@ -4525,6 +4055,7 @@ class Product extends DataClass implements Insertable<Product> {
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String?>(description),
       'image': serializer.toJson<String?>(image),
+      'imageKey': serializer.toJson<String?>(imageKey),
       'priceA': serializer.toJson<double>(priceA),
       'priceB': serializer.toJson<double>(priceB),
       'productionCost': serializer.toJson<double?>(productionCost),
@@ -4543,6 +4074,7 @@ class Product extends DataClass implements Insertable<Product> {
     String? name,
     Value<String?> description = const Value.absent(),
     Value<String?> image = const Value.absent(),
+    Value<String?> imageKey = const Value.absent(),
     double? priceA,
     double? priceB,
     Value<double?> productionCost = const Value.absent(),
@@ -4558,6 +4090,7 @@ class Product extends DataClass implements Insertable<Product> {
     name: name ?? this.name,
     description: description.present ? description.value : this.description,
     image: image.present ? image.value : this.image,
+    imageKey: imageKey.present ? imageKey.value : this.imageKey,
     priceA: priceA ?? this.priceA,
     priceB: priceB ?? this.priceB,
     productionCost: productionCost.present
@@ -4581,6 +4114,7 @@ class Product extends DataClass implements Insertable<Product> {
           ? data.description.value
           : this.description,
       image: data.image.present ? data.image.value : this.image,
+      imageKey: data.imageKey.present ? data.imageKey.value : this.imageKey,
       priceA: data.priceA.present ? data.priceA.value : this.priceA,
       priceB: data.priceB.present ? data.priceB.value : this.priceB,
       productionCost: data.productionCost.present
@@ -4607,6 +4141,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('image: $image, ')
+          ..write('imageKey: $imageKey, ')
           ..write('priceA: $priceA, ')
           ..write('priceB: $priceB, ')
           ..write('productionCost: $productionCost, ')
@@ -4627,6 +4162,7 @@ class Product extends DataClass implements Insertable<Product> {
     name,
     description,
     image,
+    imageKey,
     priceA,
     priceB,
     productionCost,
@@ -4646,6 +4182,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.name == this.name &&
           other.description == this.description &&
           other.image == this.image &&
+          other.imageKey == this.imageKey &&
           other.priceA == this.priceA &&
           other.priceB == this.priceB &&
           other.productionCost == this.productionCost &&
@@ -4663,6 +4200,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> name;
   final Value<String?> description;
   final Value<String?> image;
+  final Value<String?> imageKey;
   final Value<double> priceA;
   final Value<double> priceB;
   final Value<double?> productionCost;
@@ -4678,6 +4216,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.name = const Value.absent(),
     this.description = const Value.absent(),
     this.image = const Value.absent(),
+    this.imageKey = const Value.absent(),
     this.priceA = const Value.absent(),
     this.priceB = const Value.absent(),
     this.productionCost = const Value.absent(),
@@ -4694,6 +4233,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required String name,
     this.description = const Value.absent(),
     this.image = const Value.absent(),
+    this.imageKey = const Value.absent(),
     required double priceA,
     required double priceB,
     this.productionCost = const Value.absent(),
@@ -4713,6 +4253,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<String>? name,
     Expression<String>? description,
     Expression<String>? image,
+    Expression<String>? imageKey,
     Expression<double>? priceA,
     Expression<double>? priceB,
     Expression<double>? productionCost,
@@ -4729,6 +4270,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (name != null) 'name': name,
       if (description != null) 'description': description,
       if (image != null) 'image': image,
+      if (imageKey != null) 'image_key': imageKey,
       if (priceA != null) 'price_a': priceA,
       if (priceB != null) 'price_b': priceB,
       if (productionCost != null) 'production_cost': productionCost,
@@ -4747,6 +4289,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<String>? name,
     Value<String?>? description,
     Value<String?>? image,
+    Value<String?>? imageKey,
     Value<double>? priceA,
     Value<double>? priceB,
     Value<double?>? productionCost,
@@ -4763,6 +4306,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       name: name ?? this.name,
       description: description ?? this.description,
       image: image ?? this.image,
+      imageKey: imageKey ?? this.imageKey,
       priceA: priceA ?? this.priceA,
       priceB: priceB ?? this.priceB,
       productionCost: productionCost ?? this.productionCost,
@@ -4792,6 +4336,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (image.present) {
       map['image'] = Variable<String>(image.value);
+    }
+    if (imageKey.present) {
+      map['image_key'] = Variable<String>(imageKey.value);
     }
     if (priceA.present) {
       map['price_a'] = Variable<double>(priceA.value);
@@ -4831,6 +4378,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('image: $image, ')
+          ..write('imageKey: $imageKey, ')
           ..write('priceA: $priceA, ')
           ..write('priceB: $priceB, ')
           ..write('productionCost: $productionCost, ')
@@ -11864,6 +11412,819 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
   }
 }
 
+class $AuditLogsTable extends AuditLogs
+    with TableInfo<$AuditLogsTable, AuditLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AuditLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _actorNameMeta = const VerificationMeta(
+    'actorName',
+  );
+  @override
+  late final GeneratedColumn<String> actorName = GeneratedColumn<String>(
+    'actor_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _moduleNameMeta = const VerificationMeta(
+    'moduleName',
+  );
+  @override
+  late final GeneratedColumn<String> moduleName = GeneratedColumn<String>(
+    'module_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<int> recordId = GeneratedColumn<int>(
+    'record_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordLabelMeta = const VerificationMeta(
+    'recordLabel',
+  );
+  @override
+  late final GeneratedColumn<String> recordLabel = GeneratedColumn<String>(
+    'record_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oldValueMeta = const VerificationMeta(
+    'oldValue',
+  );
+  @override
+  late final GeneratedColumn<String> oldValue = GeneratedColumn<String>(
+    'old_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newValueMeta = const VerificationMeta(
+    'newValue',
+  );
+  @override
+  late final GeneratedColumn<String> newValue = GeneratedColumn<String>(
+    'new_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sincronizadoMeta = const VerificationMeta(
+    'sincronizado',
+  );
+  @override
+  late final GeneratedColumn<bool> sincronizado = GeneratedColumn<bool>(
+    'sincronizado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sincronizado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _supabaseIdMeta = const VerificationMeta(
+    'supabaseId',
+  );
+  @override
+  late final GeneratedColumn<String> supabaseId = GeneratedColumn<String>(
+    'supabase_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    actorName,
+    moduleName,
+    action,
+    entityType,
+    recordId,
+    recordLabel,
+    oldValue,
+    newValue,
+    sincronizado,
+    supabaseId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'audit_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AuditLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('actor_name')) {
+      context.handle(
+        _actorNameMeta,
+        actorName.isAcceptableOrUnknown(data['actor_name']!, _actorNameMeta),
+      );
+    }
+    if (data.containsKey('module_name')) {
+      context.handle(
+        _moduleNameMeta,
+        moduleName.isAcceptableOrUnknown(data['module_name']!, _moduleNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_moduleNameMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    }
+    if (data.containsKey('record_label')) {
+      context.handle(
+        _recordLabelMeta,
+        recordLabel.isAcceptableOrUnknown(
+          data['record_label']!,
+          _recordLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('old_value')) {
+      context.handle(
+        _oldValueMeta,
+        oldValue.isAcceptableOrUnknown(data['old_value']!, _oldValueMeta),
+      );
+    }
+    if (data.containsKey('new_value')) {
+      context.handle(
+        _newValueMeta,
+        newValue.isAcceptableOrUnknown(data['new_value']!, _newValueMeta),
+      );
+    }
+    if (data.containsKey('sincronizado')) {
+      context.handle(
+        _sincronizadoMeta,
+        sincronizado.isAcceptableOrUnknown(
+          data['sincronizado']!,
+          _sincronizadoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supabase_id')) {
+      context.handle(
+        _supabaseIdMeta,
+        supabaseId.isAcceptableOrUnknown(data['supabase_id']!, _supabaseIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AuditLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AuditLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      actorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_name'],
+      ),
+      moduleName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}module_name'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      ),
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}record_id'],
+      ),
+      recordLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_label'],
+      ),
+      oldValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}old_value'],
+      ),
+      newValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_value'],
+      ),
+      sincronizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sincronizado'],
+      )!,
+      supabaseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}supabase_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $AuditLogsTable createAlias(String alias) {
+    return $AuditLogsTable(attachedDatabase, alias);
+  }
+}
+
+class AuditLog extends DataClass implements Insertable<AuditLog> {
+  final int id;
+  final int? userId;
+  final String? actorName;
+  final String moduleName;
+  final String action;
+  final String? entityType;
+  final int? recordId;
+  final String? recordLabel;
+  final String? oldValue;
+  final String? newValue;
+  final bool sincronizado;
+  final String? supabaseId;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  const AuditLog({
+    required this.id,
+    this.userId,
+    this.actorName,
+    required this.moduleName,
+    required this.action,
+    this.entityType,
+    this.recordId,
+    this.recordLabel,
+    this.oldValue,
+    this.newValue,
+    required this.sincronizado,
+    this.supabaseId,
+    required this.createdAt,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    if (!nullToAbsent || actorName != null) {
+      map['actor_name'] = Variable<String>(actorName);
+    }
+    map['module_name'] = Variable<String>(moduleName);
+    map['action'] = Variable<String>(action);
+    if (!nullToAbsent || entityType != null) {
+      map['entity_type'] = Variable<String>(entityType);
+    }
+    if (!nullToAbsent || recordId != null) {
+      map['record_id'] = Variable<int>(recordId);
+    }
+    if (!nullToAbsent || recordLabel != null) {
+      map['record_label'] = Variable<String>(recordLabel);
+    }
+    if (!nullToAbsent || oldValue != null) {
+      map['old_value'] = Variable<String>(oldValue);
+    }
+    if (!nullToAbsent || newValue != null) {
+      map['new_value'] = Variable<String>(newValue);
+    }
+    map['sincronizado'] = Variable<bool>(sincronizado);
+    if (!nullToAbsent || supabaseId != null) {
+      map['supabase_id'] = Variable<String>(supabaseId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  AuditLogsCompanion toCompanion(bool nullToAbsent) {
+    return AuditLogsCompanion(
+      id: Value(id),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      actorName: actorName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actorName),
+      moduleName: Value(moduleName),
+      action: Value(action),
+      entityType: entityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityType),
+      recordId: recordId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordId),
+      recordLabel: recordLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordLabel),
+      oldValue: oldValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldValue),
+      newValue: newValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newValue),
+      sincronizado: Value(sincronizado),
+      supabaseId: supabaseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supabaseId),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory AuditLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AuditLog(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      actorName: serializer.fromJson<String?>(json['actorName']),
+      moduleName: serializer.fromJson<String>(json['moduleName']),
+      action: serializer.fromJson<String>(json['action']),
+      entityType: serializer.fromJson<String?>(json['entityType']),
+      recordId: serializer.fromJson<int?>(json['recordId']),
+      recordLabel: serializer.fromJson<String?>(json['recordLabel']),
+      oldValue: serializer.fromJson<String?>(json['oldValue']),
+      newValue: serializer.fromJson<String?>(json['newValue']),
+      sincronizado: serializer.fromJson<bool>(json['sincronizado']),
+      supabaseId: serializer.fromJson<String?>(json['supabaseId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<int?>(userId),
+      'actorName': serializer.toJson<String?>(actorName),
+      'moduleName': serializer.toJson<String>(moduleName),
+      'action': serializer.toJson<String>(action),
+      'entityType': serializer.toJson<String?>(entityType),
+      'recordId': serializer.toJson<int?>(recordId),
+      'recordLabel': serializer.toJson<String?>(recordLabel),
+      'oldValue': serializer.toJson<String?>(oldValue),
+      'newValue': serializer.toJson<String?>(newValue),
+      'sincronizado': serializer.toJson<bool>(sincronizado),
+      'supabaseId': serializer.toJson<String?>(supabaseId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  AuditLog copyWith({
+    int? id,
+    Value<int?> userId = const Value.absent(),
+    Value<String?> actorName = const Value.absent(),
+    String? moduleName,
+    String? action,
+    Value<String?> entityType = const Value.absent(),
+    Value<int?> recordId = const Value.absent(),
+    Value<String?> recordLabel = const Value.absent(),
+    Value<String?> oldValue = const Value.absent(),
+    Value<String?> newValue = const Value.absent(),
+    bool? sincronizado,
+    Value<String?> supabaseId = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => AuditLog(
+    id: id ?? this.id,
+    userId: userId.present ? userId.value : this.userId,
+    actorName: actorName.present ? actorName.value : this.actorName,
+    moduleName: moduleName ?? this.moduleName,
+    action: action ?? this.action,
+    entityType: entityType.present ? entityType.value : this.entityType,
+    recordId: recordId.present ? recordId.value : this.recordId,
+    recordLabel: recordLabel.present ? recordLabel.value : this.recordLabel,
+    oldValue: oldValue.present ? oldValue.value : this.oldValue,
+    newValue: newValue.present ? newValue.value : this.newValue,
+    sincronizado: sincronizado ?? this.sincronizado,
+    supabaseId: supabaseId.present ? supabaseId.value : this.supabaseId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  AuditLog copyWithCompanion(AuditLogsCompanion data) {
+    return AuditLog(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      actorName: data.actorName.present ? data.actorName.value : this.actorName,
+      moduleName: data.moduleName.present
+          ? data.moduleName.value
+          : this.moduleName,
+      action: data.action.present ? data.action.value : this.action,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+      recordLabel: data.recordLabel.present
+          ? data.recordLabel.value
+          : this.recordLabel,
+      oldValue: data.oldValue.present ? data.oldValue.value : this.oldValue,
+      newValue: data.newValue.present ? data.newValue.value : this.newValue,
+      sincronizado: data.sincronizado.present
+          ? data.sincronizado.value
+          : this.sincronizado,
+      supabaseId: data.supabaseId.present
+          ? data.supabaseId.value
+          : this.supabaseId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuditLog(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('actorName: $actorName, ')
+          ..write('moduleName: $moduleName, ')
+          ..write('action: $action, ')
+          ..write('entityType: $entityType, ')
+          ..write('recordId: $recordId, ')
+          ..write('recordLabel: $recordLabel, ')
+          ..write('oldValue: $oldValue, ')
+          ..write('newValue: $newValue, ')
+          ..write('sincronizado: $sincronizado, ')
+          ..write('supabaseId: $supabaseId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    actorName,
+    moduleName,
+    action,
+    entityType,
+    recordId,
+    recordLabel,
+    oldValue,
+    newValue,
+    sincronizado,
+    supabaseId,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AuditLog &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.actorName == this.actorName &&
+          other.moduleName == this.moduleName &&
+          other.action == this.action &&
+          other.entityType == this.entityType &&
+          other.recordId == this.recordId &&
+          other.recordLabel == this.recordLabel &&
+          other.oldValue == this.oldValue &&
+          other.newValue == this.newValue &&
+          other.sincronizado == this.sincronizado &&
+          other.supabaseId == this.supabaseId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AuditLogsCompanion extends UpdateCompanion<AuditLog> {
+  final Value<int> id;
+  final Value<int?> userId;
+  final Value<String?> actorName;
+  final Value<String> moduleName;
+  final Value<String> action;
+  final Value<String?> entityType;
+  final Value<int?> recordId;
+  final Value<String?> recordLabel;
+  final Value<String?> oldValue;
+  final Value<String?> newValue;
+  final Value<bool> sincronizado;
+  final Value<String?> supabaseId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  const AuditLogsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.actorName = const Value.absent(),
+    this.moduleName = const Value.absent(),
+    this.action = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.recordLabel = const Value.absent(),
+    this.oldValue = const Value.absent(),
+    this.newValue = const Value.absent(),
+    this.sincronizado = const Value.absent(),
+    this.supabaseId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AuditLogsCompanion.insert({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.actorName = const Value.absent(),
+    required String moduleName,
+    required String action,
+    this.entityType = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.recordLabel = const Value.absent(),
+    this.oldValue = const Value.absent(),
+    this.newValue = const Value.absent(),
+    this.sincronizado = const Value.absent(),
+    this.supabaseId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : moduleName = Value(moduleName),
+       action = Value(action);
+  static Insertable<AuditLog> custom({
+    Expression<int>? id,
+    Expression<int>? userId,
+    Expression<String>? actorName,
+    Expression<String>? moduleName,
+    Expression<String>? action,
+    Expression<String>? entityType,
+    Expression<int>? recordId,
+    Expression<String>? recordLabel,
+    Expression<String>? oldValue,
+    Expression<String>? newValue,
+    Expression<bool>? sincronizado,
+    Expression<String>? supabaseId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (actorName != null) 'actor_name': actorName,
+      if (moduleName != null) 'module_name': moduleName,
+      if (action != null) 'action': action,
+      if (entityType != null) 'entity_type': entityType,
+      if (recordId != null) 'record_id': recordId,
+      if (recordLabel != null) 'record_label': recordLabel,
+      if (oldValue != null) 'old_value': oldValue,
+      if (newValue != null) 'new_value': newValue,
+      if (sincronizado != null) 'sincronizado': sincronizado,
+      if (supabaseId != null) 'supabase_id': supabaseId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AuditLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? userId,
+    Value<String?>? actorName,
+    Value<String>? moduleName,
+    Value<String>? action,
+    Value<String?>? entityType,
+    Value<int?>? recordId,
+    Value<String?>? recordLabel,
+    Value<String?>? oldValue,
+    Value<String?>? newValue,
+    Value<bool>? sincronizado,
+    Value<String?>? supabaseId,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+  }) {
+    return AuditLogsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      actorName: actorName ?? this.actorName,
+      moduleName: moduleName ?? this.moduleName,
+      action: action ?? this.action,
+      entityType: entityType ?? this.entityType,
+      recordId: recordId ?? this.recordId,
+      recordLabel: recordLabel ?? this.recordLabel,
+      oldValue: oldValue ?? this.oldValue,
+      newValue: newValue ?? this.newValue,
+      sincronizado: sincronizado ?? this.sincronizado,
+      supabaseId: supabaseId ?? this.supabaseId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (actorName.present) {
+      map['actor_name'] = Variable<String>(actorName.value);
+    }
+    if (moduleName.present) {
+      map['module_name'] = Variable<String>(moduleName.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (recordId.present) {
+      map['record_id'] = Variable<int>(recordId.value);
+    }
+    if (recordLabel.present) {
+      map['record_label'] = Variable<String>(recordLabel.value);
+    }
+    if (oldValue.present) {
+      map['old_value'] = Variable<String>(oldValue.value);
+    }
+    if (newValue.present) {
+      map['new_value'] = Variable<String>(newValue.value);
+    }
+    if (sincronizado.present) {
+      map['sincronizado'] = Variable<bool>(sincronizado.value);
+    }
+    if (supabaseId.present) {
+      map['supabase_id'] = Variable<String>(supabaseId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuditLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('actorName: $actorName, ')
+          ..write('moduleName: $moduleName, ')
+          ..write('action: $action, ')
+          ..write('entityType: $entityType, ')
+          ..write('recordId: $recordId, ')
+          ..write('recordLabel: $recordLabel, ')
+          ..write('oldValue: $oldValue, ')
+          ..write('newValue: $newValue, ')
+          ..write('sincronizado: $sincronizado, ')
+          ..write('supabaseId: $supabaseId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SesionLocalTable extends SesionLocal
     with TableInfo<$SesionLocalTable, SesionLocalData> {
   @override
@@ -12216,40 +12577,470 @@ class SesionLocalCompanion extends UpdateCompanion<SesionLocalData> {
   }
 }
 
+class $SyncCursorsTable extends SyncCursors
+    with TableInfo<$SyncCursorsTable, SyncCursor> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncCursorsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityMeta = const VerificationMeta('entity');
+  @override
+  late final GeneratedColumn<String> entity = GeneratedColumn<String>(
+    'entity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<String> syncedAt = GeneratedColumn<String>(
+    'synced_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordIdMeta = const VerificationMeta(
+    'recordId',
+  );
+  @override
+  late final GeneratedColumn<String> recordId = GeneratedColumn<String>(
+    'record_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [entity, syncedAt, recordId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_cursors';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncCursor> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity')) {
+      context.handle(
+        _entityMeta,
+        entity.isAcceptableOrUnknown(data['entity']!, _entityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityMeta);
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    if (data.containsKey('record_id')) {
+      context.handle(
+        _recordIdMeta,
+        recordId.isAcceptableOrUnknown(data['record_id']!, _recordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entity};
+  @override
+  SyncCursor map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncCursor(
+      entity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity'],
+      )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}synced_at'],
+      )!,
+      recordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_id'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncCursorsTable createAlias(String alias) {
+    return $SyncCursorsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncCursor extends DataClass implements Insertable<SyncCursor> {
+  final String entity;
+  final String syncedAt;
+  final String recordId;
+  const SyncCursor({
+    required this.entity,
+    required this.syncedAt,
+    required this.recordId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity'] = Variable<String>(entity);
+    map['synced_at'] = Variable<String>(syncedAt);
+    map['record_id'] = Variable<String>(recordId);
+    return map;
+  }
+
+  SyncCursorsCompanion toCompanion(bool nullToAbsent) {
+    return SyncCursorsCompanion(
+      entity: Value(entity),
+      syncedAt: Value(syncedAt),
+      recordId: Value(recordId),
+    );
+  }
+
+  factory SyncCursor.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncCursor(
+      entity: serializer.fromJson<String>(json['entity']),
+      syncedAt: serializer.fromJson<String>(json['syncedAt']),
+      recordId: serializer.fromJson<String>(json['recordId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entity': serializer.toJson<String>(entity),
+      'syncedAt': serializer.toJson<String>(syncedAt),
+      'recordId': serializer.toJson<String>(recordId),
+    };
+  }
+
+  SyncCursor copyWith({String? entity, String? syncedAt, String? recordId}) =>
+      SyncCursor(
+        entity: entity ?? this.entity,
+        syncedAt: syncedAt ?? this.syncedAt,
+        recordId: recordId ?? this.recordId,
+      );
+  SyncCursor copyWithCompanion(SyncCursorsCompanion data) {
+    return SyncCursor(
+      entity: data.entity.present ? data.entity.value : this.entity,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      recordId: data.recordId.present ? data.recordId.value : this.recordId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCursor(')
+          ..write('entity: $entity, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('recordId: $recordId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entity, syncedAt, recordId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncCursor &&
+          other.entity == this.entity &&
+          other.syncedAt == this.syncedAt &&
+          other.recordId == this.recordId);
+}
+
+class SyncCursorsCompanion extends UpdateCompanion<SyncCursor> {
+  final Value<String> entity;
+  final Value<String> syncedAt;
+  final Value<String> recordId;
+  final Value<int> rowid;
+  const SyncCursorsCompanion({
+    this.entity = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.recordId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncCursorsCompanion.insert({
+    required String entity,
+    required String syncedAt,
+    required String recordId,
+    this.rowid = const Value.absent(),
+  }) : entity = Value(entity),
+       syncedAt = Value(syncedAt),
+       recordId = Value(recordId);
+  static Insertable<SyncCursor> custom({
+    Expression<String>? entity,
+    Expression<String>? syncedAt,
+    Expression<String>? recordId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entity != null) 'entity': entity,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (recordId != null) 'record_id': recordId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncCursorsCompanion copyWith({
+    Value<String>? entity,
+    Value<String>? syncedAt,
+    Value<String>? recordId,
+    Value<int>? rowid,
+  }) {
+    return SyncCursorsCompanion(
+      entity: entity ?? this.entity,
+      syncedAt: syncedAt ?? this.syncedAt,
+      recordId: recordId ?? this.recordId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entity.present) {
+      map['entity'] = Variable<String>(entity.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<String>(syncedAt.value);
+    }
+    if (recordId.present) {
+      map['record_id'] = Variable<String>(recordId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCursorsCompanion(')
+          ..write('entity: $entity, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('recordId: $recordId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UsersTable users = $UsersTable(this);
-  late final $AuditLogsTable auditLogs = $AuditLogsTable(this);
-  late final Trigger auditLogsNoDelete = Trigger(
-    'CREATE TRIGGER audit_logs_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE (ABORT, \'audit_logs is append-only\');END',
-    'audit_logs_no_delete',
+  late final Trigger syncStampUsers = Trigger(
+    'CREATE TRIGGER sync_stamp_users AFTER INSERT ON users WHEN NEW.updated_at IS NULL BEGIN UPDATE users SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_users',
   );
-  late final Trigger auditLogsNoUpdate = Trigger(
-    'CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs WHEN NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.actor_name IS NOT OLD.actor_name OR NEW.module_name IS NOT OLD.module_name OR NEW."action" IS NOT OLD."action" OR NEW.entity_type IS NOT OLD.entity_type OR NEW.record_id IS NOT OLD.record_id OR NEW.record_label IS NOT OLD.record_label OR NEW.old_value IS NOT OLD.old_value OR NEW.new_value IS NOT OLD.new_value OR NEW.created_at IS NOT OLD.created_at BEGIN SELECT RAISE (ABORT, \'audit_logs is append-only\');END',
-    'audit_logs_no_update',
+  late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
+  late final Trigger syncTouchUsers = Trigger(
+    'CREATE TRIGGER sync_touch_users AFTER UPDATE ON users WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.username IS NOT OLD.username OR NEW.email IS NOT OLD.email OR NEW.password_hash IS NOT OLD.password_hash OR NEW.is_active IS NOT OLD.is_active OR NEW.mfa_enabled IS NOT OLD.mfa_enabled OR NEW.mfa_secret IS NOT OLD.mfa_secret OR NEW.dark_mode IS NOT OLD.dark_mode OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE users SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_users',
   );
   late final $RolesTable roles = $RolesTable(this);
+  late final Trigger syncStampRoles = Trigger(
+    'CREATE TRIGGER sync_stamp_roles AFTER INSERT ON roles WHEN NEW.updated_at IS NULL BEGIN UPDATE roles SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_roles',
+  );
+  late final Trigger syncTouchRoles = Trigger(
+    'CREATE TRIGGER sync_touch_roles AFTER UPDATE ON roles WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE roles SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_roles',
+  );
   late final $UserRolesTable userRoles = $UserRolesTable(this);
+  late final Trigger syncStampUserRoles = Trigger(
+    'CREATE TRIGGER sync_stamp_user_roles AFTER INSERT ON user_roles WHEN NEW.updated_at IS NULL BEGIN UPDATE user_roles SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_user_roles',
+  );
+  late final Trigger syncTouchUserRoles = Trigger(
+    'CREATE TRIGGER sync_touch_user_roles AFTER UPDATE ON user_roles WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.user_id IS NOT OLD.user_id OR NEW.role_id IS NOT OLD.role_id OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE user_roles SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_user_roles',
+  );
   late final $ModulesTable modules = $ModulesTable(this);
+  late final Trigger syncStampModules = Trigger(
+    'CREATE TRIGGER sync_stamp_modules AFTER INSERT ON modules WHEN NEW.updated_at IS NULL BEGIN UPDATE modules SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_modules',
+  );
+  late final Trigger syncTouchModules = Trigger(
+    'CREATE TRIGGER sync_touch_modules AFTER UPDATE ON modules WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE modules SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_modules',
+  );
   late final $ModulePermissionsTable modulePermissions =
       $ModulePermissionsTable(this);
+  late final Trigger syncStampModulePermissions = Trigger(
+    'CREATE TRIGGER sync_stamp_module_permissions AFTER INSERT ON module_permissions WHEN NEW.updated_at IS NULL BEGIN UPDATE module_permissions SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_module_permissions',
+  );
+  late final Trigger syncTouchModulePermissions = Trigger(
+    'CREATE TRIGGER sync_touch_module_permissions AFTER UPDATE ON module_permissions WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.user_id IS NOT OLD.user_id OR NEW.module_id IS NOT OLD.module_id OR NEW.can_create IS NOT OLD.can_create OR NEW.can_read IS NOT OLD.can_read OR NEW.can_update IS NOT OLD.can_update OR NEW.can_delete IS NOT OLD.can_delete OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE module_permissions SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_module_permissions',
+  );
   late final $CategoriesTable categories = $CategoriesTable(this);
+  late final Trigger syncStampCategories = Trigger(
+    'CREATE TRIGGER sync_stamp_categories AFTER INSERT ON categories WHEN NEW.updated_at IS NULL BEGIN UPDATE categories SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_categories',
+  );
+  late final Trigger syncTouchCategories = Trigger(
+    'CREATE TRIGGER sync_touch_categories AFTER UPDATE ON categories WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.description IS NOT OLD.description OR NEW.image IS NOT OLD.image OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE categories SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_categories',
+  );
   late final $ProductsTable products = $ProductsTable(this);
+  late final Trigger syncStampProducts = Trigger(
+    'CREATE TRIGGER sync_stamp_products AFTER INSERT ON products WHEN NEW.updated_at IS NULL BEGIN UPDATE products SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_products',
+  );
+  late final Trigger syncTouchProducts = Trigger(
+    'CREATE TRIGGER sync_touch_products AFTER UPDATE ON products WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.category_id IS NOT OLD.category_id OR NEW.name IS NOT OLD.name OR NEW.description IS NOT OLD.description OR NEW.image IS NOT OLD.image OR NEW.price_a IS NOT OLD.price_a OR NEW.price_b IS NOT OLD.price_b OR NEW.production_cost IS NOT OLD.production_cost OR NEW.stock IS NOT OLD.stock OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE products SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_products',
+  );
   late final $UnitsTable units = $UnitsTable(this);
+  late final Trigger syncStampUnits = Trigger(
+    'CREATE TRIGGER sync_stamp_units AFTER INSERT ON units WHEN NEW.updated_at IS NULL BEGIN UPDATE units SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_units',
+  );
+  late final Trigger syncTouchUnits = Trigger(
+    'CREATE TRIGGER sync_touch_units AFTER UPDATE ON units WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.type IS NOT OLD.type OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE units SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_units',
+  );
   late final $MaterialsTable materials = $MaterialsTable(this);
+  late final Trigger syncStampMaterials = Trigger(
+    'CREATE TRIGGER sync_stamp_materials AFTER INSERT ON materials WHEN NEW.updated_at IS NULL BEGIN UPDATE materials SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_materials',
+  );
+  late final Trigger syncTouchMaterials = Trigger(
+    'CREATE TRIGGER sync_touch_materials AFTER UPDATE ON materials WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.description IS NOT OLD.description OR NEW.unit_id IS NOT OLD.unit_id OR NEW.stock IS NOT OLD.stock OR NEW.price_per_unit IS NOT OLD.price_per_unit OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE materials SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_materials',
+  );
   late final $ProductMaterialsTable productMaterials = $ProductMaterialsTable(
     this,
   );
+  late final Trigger syncStampProductMaterials = Trigger(
+    'CREATE TRIGGER sync_stamp_product_materials AFTER INSERT ON product_materials WHEN NEW.updated_at IS NULL BEGIN UPDATE product_materials SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_product_materials',
+  );
+  late final Trigger syncTouchProductMaterials = Trigger(
+    'CREATE TRIGGER sync_touch_product_materials AFTER UPDATE ON product_materials WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.product_id IS NOT OLD.product_id OR NEW.material_id IS NOT OLD.material_id OR NEW.quantity_used IS NOT OLD.quantity_used OR NEW.is_canceled IS NOT OLD.is_canceled OR NEW.canceled_at IS NOT OLD.canceled_at OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE product_materials SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_product_materials',
+  );
   late final $LocationsTable locations = $LocationsTable(this);
+  late final Trigger syncStampLocations = Trigger(
+    'CREATE TRIGGER sync_stamp_locations AFTER INSERT ON locations WHEN NEW.updated_at IS NULL BEGIN UPDATE locations SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_locations',
+  );
+  late final Trigger syncTouchLocations = Trigger(
+    'CREATE TRIGGER sync_touch_locations AFTER UPDATE ON locations WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.city IS NOT OLD.city OR NEW.country IS NOT OLD.country OR NEW.description IS NOT OLD.description OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE locations SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_locations',
+  );
   late final $SuppliersTable suppliers = $SuppliersTable(this);
+  late final Trigger syncStampSuppliers = Trigger(
+    'CREATE TRIGGER sync_stamp_suppliers AFTER INSERT ON suppliers WHEN NEW.updated_at IS NULL BEGIN UPDATE suppliers SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_suppliers',
+  );
+  late final Trigger syncTouchSuppliers = Trigger(
+    'CREATE TRIGGER sync_touch_suppliers AFTER UPDATE ON suppliers WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.contact_info IS NOT OLD.contact_info OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE suppliers SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_suppliers',
+  );
   late final $ClientsTable clients = $ClientsTable(this);
+  late final Trigger syncStampClients = Trigger(
+    'CREATE TRIGGER sync_stamp_clients AFTER INSERT ON clients WHEN NEW.updated_at IS NULL BEGIN UPDATE clients SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_clients',
+  );
+  late final Trigger syncTouchClients = Trigger(
+    'CREATE TRIGGER sync_touch_clients AFTER UPDATE ON clients WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.contact_info IS NOT OLD.contact_info OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE clients SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_clients',
+  );
   late final $EventsTable events = $EventsTable(this);
+  late final Trigger syncStampEvents = Trigger(
+    'CREATE TRIGGER sync_stamp_events AFTER INSERT ON events WHEN NEW.updated_at IS NULL BEGIN UPDATE events SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_events',
+  );
+  late final Trigger syncTouchEvents = Trigger(
+    'CREATE TRIGGER sync_touch_events AFTER UPDATE ON events WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.name IS NOT OLD.name OR NEW.location_id IS NOT OLD.location_id OR NEW.start_date IS NOT OLD.start_date OR NEW.end_date IS NOT OLD.end_date OR NEW.notes IS NOT OLD.notes OR NEW.is_active IS NOT OLD.is_active OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE events SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_events',
+  );
   late final $SalesTable sales = $SalesTable(this);
+  late final Trigger syncStampSales = Trigger(
+    'CREATE TRIGGER sync_stamp_sales AFTER INSERT ON sales WHEN NEW.updated_at IS NULL BEGIN UPDATE sales SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_sales',
+  );
+  late final Trigger syncTouchSales = Trigger(
+    'CREATE TRIGGER sync_touch_sales AFTER UPDATE ON sales WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.client_id IS NOT OLD.client_id OR NEW.location_id IS NOT OLD.location_id OR NEW.event_id IS NOT OLD.event_id OR NEW.total_amount IS NOT OLD.total_amount OR NEW.discount IS NOT OLD.discount OR NEW.final_amount IS NOT OLD.final_amount OR NEW.date IS NOT OLD.date OR NEW.notes IS NOT OLD.notes OR NEW.is_canceled IS NOT OLD.is_canceled OR NEW.canceled_at IS NOT OLD.canceled_at OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE sales SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_sales',
+  );
   late final $SaleItemsTable saleItems = $SaleItemsTable(this);
+  late final Trigger syncStampSaleItems = Trigger(
+    'CREATE TRIGGER sync_stamp_sale_items AFTER INSERT ON sale_items WHEN NEW.updated_at IS NULL BEGIN UPDATE sale_items SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_sale_items',
+  );
+  late final Trigger syncTouchSaleItems = Trigger(
+    'CREATE TRIGGER sync_touch_sale_items AFTER UPDATE ON sale_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.sale_id IS NOT OLD.sale_id OR NEW.product_id IS NOT OLD.product_id OR NEW.quantity IS NOT OLD.quantity OR NEW.unit_price IS NOT OLD.unit_price OR NEW.price_type IS NOT OLD.price_type OR NEW.subtotal IS NOT OLD.subtotal OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE sale_items SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_sale_items',
+  );
   late final $PurchasesTable purchases = $PurchasesTable(this);
+  late final Trigger syncStampPurchases = Trigger(
+    'CREATE TRIGGER sync_stamp_purchases AFTER INSERT ON purchases WHEN NEW.updated_at IS NULL BEGIN UPDATE purchases SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_purchases',
+  );
+  late final Trigger syncTouchPurchases = Trigger(
+    'CREATE TRIGGER sync_touch_purchases AFTER UPDATE ON purchases WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.supplier_id IS NOT OLD.supplier_id OR NEW.location_id IS NOT OLD.location_id OR NEW.event_id IS NOT OLD.event_id OR NEW.is_material IS NOT OLD.is_material OR NEW.description IS NOT OLD.description OR NEW.total_amount IS NOT OLD.total_amount OR NEW.date IS NOT OLD.date OR NEW.notes IS NOT OLD.notes OR NEW.is_canceled IS NOT OLD.is_canceled OR NEW.canceled_at IS NOT OLD.canceled_at OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE purchases SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_purchases',
+  );
   late final $PurchaseItemsTable purchaseItems = $PurchaseItemsTable(this);
+  late final Trigger syncStampPurchaseItems = Trigger(
+    'CREATE TRIGGER sync_stamp_purchase_items AFTER INSERT ON purchase_items WHEN NEW.updated_at IS NULL BEGIN UPDATE purchase_items SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_purchase_items',
+  );
+  late final Trigger syncTouchPurchaseItems = Trigger(
+    'CREATE TRIGGER sync_touch_purchase_items AFTER UPDATE ON purchase_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.purchase_id IS NOT OLD.purchase_id OR NEW.material_id IS NOT OLD.material_id OR NEW.quantity IS NOT OLD.quantity OR NEW.unit_price IS NOT OLD.unit_price OR NEW.subtotal IS NOT OLD.subtotal OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE purchase_items SET sincronizado = 0, updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(OLD.updated_at, 0)) END WHERE id = NEW.id;END',
+    'sync_touch_purchase_items',
+  );
+  late final $AuditLogsTable auditLogs = $AuditLogsTable(this);
+  late final Trigger syncStampAuditLogs = Trigger(
+    'CREATE TRIGGER sync_stamp_audit_logs AFTER INSERT ON audit_logs WHEN NEW.updated_at IS NULL BEGIN UPDATE audit_logs SET updated_at = CAST(strftime(\'%s\', \'now\') AS INTEGER) WHERE id = NEW.id;END',
+    'sync_stamp_audit_logs',
+  );
+  late final Trigger syncParentSaleItemsInsert = Trigger(
+    'CREATE TRIGGER sync_parent_sale_items_insert AFTER INSERT ON sale_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 BEGIN UPDATE sales SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id = NEW.sale_id;END',
+    'sync_parent_sale_items_insert',
+  );
+  late final Trigger syncParentSaleItemsDelete = Trigger(
+    'CREATE TRIGGER sync_parent_sale_items_delete AFTER DELETE ON sale_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 BEGIN UPDATE sales SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id = OLD.sale_id;END',
+    'sync_parent_sale_items_delete',
+  );
+  late final Trigger syncParentSaleItemsUpdate = Trigger(
+    'CREATE TRIGGER sync_parent_sale_items_update AFTER UPDATE ON sale_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.sale_id IS NOT OLD.sale_id OR NEW.product_id IS NOT OLD.product_id OR NEW.quantity IS NOT OLD.quantity OR NEW.unit_price IS NOT OLD.unit_price OR NEW.price_type IS NOT OLD.price_type OR NEW.subtotal IS NOT OLD.subtotal OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE sales SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id IN (OLD.sale_id, NEW.sale_id);END',
+    'sync_parent_sale_items_update',
+  );
+  late final Trigger syncParentPurchaseItemsInsert = Trigger(
+    'CREATE TRIGGER sync_parent_purchase_items_insert AFTER INSERT ON purchase_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 BEGIN UPDATE purchases SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id = NEW.purchase_id;END',
+    'sync_parent_purchase_items_insert',
+  );
+  late final Trigger syncParentPurchaseItemsDelete = Trigger(
+    'CREATE TRIGGER sync_parent_purchase_items_delete AFTER DELETE ON purchase_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 BEGIN UPDATE purchases SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id = OLD.purchase_id;END',
+    'sync_parent_purchase_items_delete',
+  );
+  late final Trigger syncParentPurchaseItemsUpdate = Trigger(
+    'CREATE TRIGGER sync_parent_purchase_items_update AFTER UPDATE ON purchase_items WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1 AND(NEW.purchase_id IS NOT OLD.purchase_id OR NEW.material_id IS NOT OLD.material_id OR NEW.quantity IS NOT OLD.quantity OR NEW.unit_price IS NOT OLD.unit_price OR NEW.subtotal IS NOT OLD.subtotal OR NEW.created_at IS NOT OLD.created_at)BEGIN UPDATE purchases SET sincronizado = 0, updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime(\'%s\', \'now\') AS INTEGER), COALESCE(updated_at, 0)) END WHERE id IN (OLD.purchase_id, NEW.purchase_id);END',
+    'sync_parent_purchase_items_update',
+  );
   late final $SesionLocalTable sesionLocal = $SesionLocalTable(this);
+  late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index auditLogsCreatedAt = Index(
     'audit_logs_created_at',
     'CREATE INDEX audit_logs_created_at ON audit_logs (created_at)',
@@ -12266,40 +13057,394 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'audit_logs_action_created',
     'CREATE INDEX audit_logs_action_created ON audit_logs ("action", created_at)',
   );
+  late final Trigger auditLogsNoDelete = Trigger(
+    'CREATE TRIGGER audit_logs_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE (ABORT, \'audit_logs is append-only\');END',
+    'audit_logs_no_delete',
+  );
+  late final Trigger auditLogsNoUpdate = Trigger(
+    'CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs WHEN NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.actor_name IS NOT OLD.actor_name OR NEW.module_name IS NOT OLD.module_name OR NEW."action" IS NOT OLD."action" OR NEW.entity_type IS NOT OLD.entity_type OR NEW.record_id IS NOT OLD.record_id OR NEW.record_label IS NOT OLD.record_label OR NEW.old_value IS NOT OLD.old_value OR NEW.new_value IS NOT OLD.new_value OR NEW.created_at IS NOT OLD.created_at BEGIN SELECT RAISE (ABORT, \'audit_logs is append-only\');END',
+    'audit_logs_no_update',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
-    auditLogs,
-    auditLogsNoDelete,
-    auditLogsNoUpdate,
+    syncStampUsers,
+    syncMeta,
+    syncTouchUsers,
     roles,
+    syncStampRoles,
+    syncTouchRoles,
     userRoles,
+    syncStampUserRoles,
+    syncTouchUserRoles,
     modules,
+    syncStampModules,
+    syncTouchModules,
     modulePermissions,
+    syncStampModulePermissions,
+    syncTouchModulePermissions,
     categories,
+    syncStampCategories,
+    syncTouchCategories,
     products,
+    syncStampProducts,
+    syncTouchProducts,
     units,
+    syncStampUnits,
+    syncTouchUnits,
     materials,
+    syncStampMaterials,
+    syncTouchMaterials,
     productMaterials,
+    syncStampProductMaterials,
+    syncTouchProductMaterials,
     locations,
+    syncStampLocations,
+    syncTouchLocations,
     suppliers,
+    syncStampSuppliers,
+    syncTouchSuppliers,
     clients,
+    syncStampClients,
+    syncTouchClients,
     events,
+    syncStampEvents,
+    syncTouchEvents,
     sales,
+    syncStampSales,
+    syncTouchSales,
     saleItems,
+    syncStampSaleItems,
+    syncTouchSaleItems,
     purchases,
+    syncStampPurchases,
+    syncTouchPurchases,
     purchaseItems,
+    syncStampPurchaseItems,
+    syncTouchPurchaseItems,
+    auditLogs,
+    syncStampAuditLogs,
+    syncParentSaleItemsInsert,
+    syncParentSaleItemsDelete,
+    syncParentSaleItemsUpdate,
+    syncParentPurchaseItemsInsert,
+    syncParentPurchaseItemsDelete,
+    syncParentPurchaseItemsUpdate,
     sesionLocal,
+    syncCursors,
     auditLogsCreatedAt,
     auditLogsUserCreated,
     auditLogsModuleCreated,
     auditLogsActionCreated,
+    auditLogsNoDelete,
+    auditLogsNoUpdate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('users', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'users',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('users', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'roles',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('roles', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'roles',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('roles', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'user_roles',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('user_roles', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'user_roles',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('user_roles', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'modules',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('modules', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'modules',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('modules', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'module_permissions',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('module_permissions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'module_permissions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('module_permissions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'categories',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('categories', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'categories',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('categories', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('products', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'products',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('products', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'units',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('units', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'units',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('units', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'materials',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('materials', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'materials',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('materials', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'product_materials',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('product_materials', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'product_materials',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('product_materials', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'locations',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('locations', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'locations',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('locations', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'suppliers',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('suppliers', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'suppliers',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('suppliers', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'clients',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('clients', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'clients',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('clients', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'events',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('events', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'events',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('events', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sales',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('sales', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sales',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('sales', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sale_items',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('sale_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sale_items',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('sale_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchases',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('purchases', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchases',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('purchases', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchase_items',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('purchase_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchase_items',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('purchase_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'audit_logs',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('audit_logs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sale_items',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('sales', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sale_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('sales', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sale_items',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('sales', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchase_items',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [TableUpdate('purchases', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchase_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('purchases', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'purchase_items',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('purchases', kind: UpdateKind.update)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'audit_logs',
@@ -12352,24 +13497,6 @@ final class $$UsersTableReferences
     extends BaseReferences<_$AppDatabase, $UsersTable, User> {
   $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$AuditLogsTable, List<AuditLog>>
-  _auditLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.auditLogs,
-    aliasName: $_aliasNameGenerator(db.users.id, db.auditLogs.userId),
-  );
-
-  $$AuditLogsTableProcessedTableManager get auditLogsRefs {
-    final manager = $$AuditLogsTableTableManager(
-      $_db,
-      $_db.auditLogs,
-    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_auditLogsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<$UserRolesTable, List<UserRole>>
   _userRolesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.userRoles,
@@ -12407,6 +13534,24 @@ final class $$UsersTableReferences
     final cache = $_typedResult.readTableOrNull(
       _modulePermissionsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AuditLogsTable, List<AuditLog>>
+  _auditLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.auditLogs,
+    aliasName: $_aliasNameGenerator(db.users.id, db.auditLogs.userId),
+  );
+
+  $$AuditLogsTableProcessedTableManager get auditLogsRefs {
+    final manager = $$AuditLogsTableTableManager(
+      $_db,
+      $_db.auditLogs,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_auditLogsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -12499,31 +13644,6 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  Expression<bool> auditLogsRefs(
-    Expression<bool> Function($$AuditLogsTableFilterComposer f) f,
-  ) {
-    final $$AuditLogsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.auditLogs,
-      getReferencedColumn: (t) => t.userId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AuditLogsTableFilterComposer(
-            $db: $db,
-            $table: $db.auditLogs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<bool> userRolesRefs(
     Expression<bool> Function($$UserRolesTableFilterComposer f) f,
   ) {
@@ -12565,6 +13685,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$ModulePermissionsTableFilterComposer(
             $db: $db,
             $table: $db.modulePermissions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> auditLogsRefs(
+    Expression<bool> Function($$AuditLogsTableFilterComposer f) f,
+  ) {
+    final $$AuditLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.auditLogs,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AuditLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.auditLogs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12723,31 +13868,6 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  Expression<T> auditLogsRefs<T extends Object>(
-    Expression<T> Function($$AuditLogsTableAnnotationComposer a) f,
-  ) {
-    final $$AuditLogsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.auditLogs,
-      getReferencedColumn: (t) => t.userId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AuditLogsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.auditLogs,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<T> userRolesRefs<T extends Object>(
     Expression<T> Function($$UserRolesTableAnnotationComposer a) f,
   ) {
@@ -12799,6 +13919,31 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> auditLogsRefs<T extends Object>(
+    Expression<T> Function($$AuditLogsTableAnnotationComposer a) f,
+  ) {
+    final $$AuditLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.auditLogs,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AuditLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.auditLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> sesionLocalRefs<T extends Object>(
     Expression<T> Function($$SesionLocalTableAnnotationComposer a) f,
   ) {
@@ -12839,9 +13984,9 @@ class $$UsersTableTableManager
           (User, $$UsersTableReferences),
           User,
           PrefetchHooks Function({
-            bool auditLogsRefs,
             bool userRolesRefs,
             bool modulePermissionsRefs,
+            bool auditLogsRefs,
             bool sesionLocalRefs,
           })
         > {
@@ -12920,39 +14065,22 @@ class $$UsersTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
-                auditLogsRefs = false,
                 userRolesRefs = false,
                 modulePermissionsRefs = false,
+                auditLogsRefs = false,
                 sesionLocalRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
-                    if (auditLogsRefs) db.auditLogs,
                     if (userRolesRefs) db.userRoles,
                     if (modulePermissionsRefs) db.modulePermissions,
+                    if (auditLogsRefs) db.auditLogs,
                     if (sesionLocalRefs) db.sesionLocal,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
-                      if (auditLogsRefs)
-                        await $_getPrefetchedData<User, $UsersTable, AuditLog>(
-                          currentTable: table,
-                          referencedTable: $$UsersTableReferences
-                              ._auditLogsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$UsersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).auditLogsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
                       if (userRolesRefs)
                         await $_getPrefetchedData<User, $UsersTable, UserRole>(
                           currentTable: table,
@@ -12985,6 +14113,23 @@ class $$UsersTableTableManager
                                 table,
                                 p0,
                               ).modulePermissionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (auditLogsRefs)
+                        await $_getPrefetchedData<User, $UsersTable, AuditLog>(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._auditLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).auditLogsRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.userId == item.id,
@@ -13033,73 +14178,28 @@ typedef $$UsersTableProcessedTableManager =
       (User, $$UsersTableReferences),
       User,
       PrefetchHooks Function({
-        bool auditLogsRefs,
         bool userRolesRefs,
         bool modulePermissionsRefs,
+        bool auditLogsRefs,
         bool sesionLocalRefs,
       })
     >;
-typedef $$AuditLogsTableCreateCompanionBuilder =
-    AuditLogsCompanion Function({
+typedef $$SyncMetaTableCreateCompanionBuilder =
+    SyncMetaCompanion Function({
       Value<int> id,
-      Value<int?> userId,
-      Value<String?> actorName,
-      required String moduleName,
-      required String action,
-      Value<String?> entityType,
-      Value<int?> recordId,
-      Value<String?> recordLabel,
-      Value<String?> oldValue,
-      Value<String?> newValue,
-      Value<bool> sincronizado,
-      Value<String?> supabaseId,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<bool> applyingRemote,
+      Value<DateTime?> lastSyncAt,
     });
-typedef $$AuditLogsTableUpdateCompanionBuilder =
-    AuditLogsCompanion Function({
+typedef $$SyncMetaTableUpdateCompanionBuilder =
+    SyncMetaCompanion Function({
       Value<int> id,
-      Value<int?> userId,
-      Value<String?> actorName,
-      Value<String> moduleName,
-      Value<String> action,
-      Value<String?> entityType,
-      Value<int?> recordId,
-      Value<String?> recordLabel,
-      Value<String?> oldValue,
-      Value<String?> newValue,
-      Value<bool> sincronizado,
-      Value<String?> supabaseId,
-      Value<DateTime> createdAt,
-      Value<DateTime?> updatedAt,
+      Value<bool> applyingRemote,
+      Value<DateTime?> lastSyncAt,
     });
 
-final class $$AuditLogsTableReferences
-    extends BaseReferences<_$AppDatabase, $AuditLogsTable, AuditLog> {
-  $$AuditLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
-    $_aliasNameGenerator(db.auditLogs.userId, db.users.id),
-  );
-
-  $$UsersTableProcessedTableManager? get userId {
-    final $_column = $_itemColumn<int>('user_id');
-    if ($_column == null) return null;
-    final manager = $$UsersTableTableManager(
-      $_db,
-      $_db.users,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$AuditLogsTableFilterComposer
-    extends Composer<_$AppDatabase, $AuditLogsTable> {
-  $$AuditLogsTableFilterComposer({
+class $$SyncMetaTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncMetaTable> {
+  $$SyncMetaTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13111,93 +14211,20 @@ class $$AuditLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get actorName => $composableBuilder(
-    column: $table.actorName,
+  ColumnFilters<bool> get applyingRemote => $composableBuilder(
+    column: $table.applyingRemote,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get moduleName => $composableBuilder(
-    column: $table.moduleName,
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<String> get action => $composableBuilder(
-    column: $table.action,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get recordId => $composableBuilder(
-    column: $table.recordId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get recordLabel => $composableBuilder(
-    column: $table.recordLabel,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get oldValue => $composableBuilder(
-    column: $table.oldValue,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get newValue => $composableBuilder(
-    column: $table.newValue,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get sincronizado => $composableBuilder(
-    column: $table.sincronizado,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get supabaseId => $composableBuilder(
-    column: $table.supabaseId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$UsersTableFilterComposer get userId {
-    final $$UsersTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.userId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableFilterComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
-class $$AuditLogsTableOrderingComposer
-    extends Composer<_$AppDatabase, $AuditLogsTable> {
-  $$AuditLogsTableOrderingComposer({
+class $$SyncMetaTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncMetaTable> {
+  $$SyncMetaTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13209,93 +14236,20 @@ class $$AuditLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get actorName => $composableBuilder(
-    column: $table.actorName,
+  ColumnOrderings<bool> get applyingRemote => $composableBuilder(
+    column: $table.applyingRemote,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get moduleName => $composableBuilder(
-    column: $table.moduleName,
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<String> get action => $composableBuilder(
-    column: $table.action,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get recordId => $composableBuilder(
-    column: $table.recordId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get recordLabel => $composableBuilder(
-    column: $table.recordLabel,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get oldValue => $composableBuilder(
-    column: $table.oldValue,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get newValue => $composableBuilder(
-    column: $table.newValue,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get sincronizado => $composableBuilder(
-    column: $table.sincronizado,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get supabaseId => $composableBuilder(
-    column: $table.supabaseId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$UsersTableOrderingComposer get userId {
-    final $$UsersTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.userId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableOrderingComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
-class $$AuditLogsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $AuditLogsTable> {
-  $$AuditLogsTableAnnotationComposer({
+class $$SyncMetaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncMetaTable> {
+  $$SyncMetaTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13305,232 +14259,90 @@ class $$AuditLogsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get actorName =>
-      $composableBuilder(column: $table.actorName, builder: (column) => column);
-
-  GeneratedColumn<String> get moduleName => $composableBuilder(
-    column: $table.moduleName,
+  GeneratedColumn<bool> get applyingRemote => $composableBuilder(
+    column: $table.applyingRemote,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get action =>
-      $composableBuilder(column: $table.action, builder: (column) => column);
-
-  GeneratedColumn<String> get entityType => $composableBuilder(
-    column: $table.entityType,
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<int> get recordId =>
-      $composableBuilder(column: $table.recordId, builder: (column) => column);
-
-  GeneratedColumn<String> get recordLabel => $composableBuilder(
-    column: $table.recordLabel,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get oldValue =>
-      $composableBuilder(column: $table.oldValue, builder: (column) => column);
-
-  GeneratedColumn<String> get newValue =>
-      $composableBuilder(column: $table.newValue, builder: (column) => column);
-
-  GeneratedColumn<bool> get sincronizado => $composableBuilder(
-    column: $table.sincronizado,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get supabaseId => $composableBuilder(
-    column: $table.supabaseId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  $$UsersTableAnnotationComposer get userId {
-    final $$UsersTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.userId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UsersTableAnnotationComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
-class $$AuditLogsTableTableManager
+class $$SyncMetaTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $AuditLogsTable,
-          AuditLog,
-          $$AuditLogsTableFilterComposer,
-          $$AuditLogsTableOrderingComposer,
-          $$AuditLogsTableAnnotationComposer,
-          $$AuditLogsTableCreateCompanionBuilder,
-          $$AuditLogsTableUpdateCompanionBuilder,
-          (AuditLog, $$AuditLogsTableReferences),
-          AuditLog,
-          PrefetchHooks Function({bool userId})
+          $SyncMetaTable,
+          SyncMetaData,
+          $$SyncMetaTableFilterComposer,
+          $$SyncMetaTableOrderingComposer,
+          $$SyncMetaTableAnnotationComposer,
+          $$SyncMetaTableCreateCompanionBuilder,
+          $$SyncMetaTableUpdateCompanionBuilder,
+          (
+            SyncMetaData,
+            BaseReferences<_$AppDatabase, $SyncMetaTable, SyncMetaData>,
+          ),
+          SyncMetaData,
+          PrefetchHooks Function()
         > {
-  $$AuditLogsTableTableManager(_$AppDatabase db, $AuditLogsTable table)
+  $$SyncMetaTableTableManager(_$AppDatabase db, $SyncMetaTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$AuditLogsTableFilterComposer($db: db, $table: table),
+              $$SyncMetaTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$AuditLogsTableOrderingComposer($db: db, $table: table),
+              $$SyncMetaTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$AuditLogsTableAnnotationComposer($db: db, $table: table),
+              $$SyncMetaTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int?> userId = const Value.absent(),
-                Value<String?> actorName = const Value.absent(),
-                Value<String> moduleName = const Value.absent(),
-                Value<String> action = const Value.absent(),
-                Value<String?> entityType = const Value.absent(),
-                Value<int?> recordId = const Value.absent(),
-                Value<String?> recordLabel = const Value.absent(),
-                Value<String?> oldValue = const Value.absent(),
-                Value<String?> newValue = const Value.absent(),
-                Value<bool> sincronizado = const Value.absent(),
-                Value<String?> supabaseId = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
-              }) => AuditLogsCompanion(
+                Value<bool> applyingRemote = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+              }) => SyncMetaCompanion(
                 id: id,
-                userId: userId,
-                actorName: actorName,
-                moduleName: moduleName,
-                action: action,
-                entityType: entityType,
-                recordId: recordId,
-                recordLabel: recordLabel,
-                oldValue: oldValue,
-                newValue: newValue,
-                sincronizado: sincronizado,
-                supabaseId: supabaseId,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
+                applyingRemote: applyingRemote,
+                lastSyncAt: lastSyncAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int?> userId = const Value.absent(),
-                Value<String?> actorName = const Value.absent(),
-                required String moduleName,
-                required String action,
-                Value<String?> entityType = const Value.absent(),
-                Value<int?> recordId = const Value.absent(),
-                Value<String?> recordLabel = const Value.absent(),
-                Value<String?> oldValue = const Value.absent(),
-                Value<String?> newValue = const Value.absent(),
-                Value<bool> sincronizado = const Value.absent(),
-                Value<String?> supabaseId = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> updatedAt = const Value.absent(),
-              }) => AuditLogsCompanion.insert(
+                Value<bool> applyingRemote = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+              }) => SyncMetaCompanion.insert(
                 id: id,
-                userId: userId,
-                actorName: actorName,
-                moduleName: moduleName,
-                action: action,
-                entityType: entityType,
-                recordId: recordId,
-                recordLabel: recordLabel,
-                oldValue: oldValue,
-                newValue: newValue,
-                sincronizado: sincronizado,
-                supabaseId: supabaseId,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
+                applyingRemote: applyingRemote,
+                lastSyncAt: lastSyncAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$AuditLogsTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({userId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (userId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.userId,
-                                referencedTable: $$AuditLogsTableReferences
-                                    ._userIdTable(db),
-                                referencedColumn: $$AuditLogsTableReferences
-                                    ._userIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
 
-typedef $$AuditLogsTableProcessedTableManager =
+typedef $$SyncMetaTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $AuditLogsTable,
-      AuditLog,
-      $$AuditLogsTableFilterComposer,
-      $$AuditLogsTableOrderingComposer,
-      $$AuditLogsTableAnnotationComposer,
-      $$AuditLogsTableCreateCompanionBuilder,
-      $$AuditLogsTableUpdateCompanionBuilder,
-      (AuditLog, $$AuditLogsTableReferences),
-      AuditLog,
-      PrefetchHooks Function({bool userId})
+      $SyncMetaTable,
+      SyncMetaData,
+      $$SyncMetaTableFilterComposer,
+      $$SyncMetaTableOrderingComposer,
+      $$SyncMetaTableAnnotationComposer,
+      $$SyncMetaTableCreateCompanionBuilder,
+      $$SyncMetaTableUpdateCompanionBuilder,
+      (
+        SyncMetaData,
+        BaseReferences<_$AppDatabase, $SyncMetaTable, SyncMetaData>,
+      ),
+      SyncMetaData,
+      PrefetchHooks Function()
     >;
 typedef $$RolesTableCreateCompanionBuilder =
     RolesCompanion Function({
@@ -15148,6 +15960,7 @@ typedef $$CategoriesTableCreateCompanionBuilder =
       required String name,
       Value<String?> description,
       Value<String?> image,
+      Value<String?> imageKey,
       Value<bool> isActive,
       Value<bool> sincronizado,
       Value<String?> supabaseId,
@@ -15160,6 +15973,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> description,
       Value<String?> image,
+      Value<String?> imageKey,
       Value<bool> isActive,
       Value<bool> sincronizado,
       Value<String?> supabaseId,
@@ -15217,6 +16031,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageKey => $composableBuilder(
+    column: $table.imageKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15300,6 +16119,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get imageKey => $composableBuilder(
+    column: $table.imageKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -15348,6 +16172,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get image =>
       $composableBuilder(column: $table.image, builder: (column) => column);
+
+  GeneratedColumn<String> get imageKey =>
+      $composableBuilder(column: $table.imageKey, builder: (column) => column);
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
@@ -15426,6 +16253,7 @@ class $$CategoriesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> imageKey = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<bool> sincronizado = const Value.absent(),
                 Value<String?> supabaseId = const Value.absent(),
@@ -15436,6 +16264,7 @@ class $$CategoriesTableTableManager
                 name: name,
                 description: description,
                 image: image,
+                imageKey: imageKey,
                 isActive: isActive,
                 sincronizado: sincronizado,
                 supabaseId: supabaseId,
@@ -15448,6 +16277,7 @@ class $$CategoriesTableTableManager
                 required String name,
                 Value<String?> description = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> imageKey = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<bool> sincronizado = const Value.absent(),
                 Value<String?> supabaseId = const Value.absent(),
@@ -15458,6 +16288,7 @@ class $$CategoriesTableTableManager
                 name: name,
                 description: description,
                 image: image,
+                imageKey: imageKey,
                 isActive: isActive,
                 sincronizado: sincronizado,
                 supabaseId: supabaseId,
@@ -15527,6 +16358,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       required String name,
       Value<String?> description,
       Value<String?> image,
+      Value<String?> imageKey,
       required double priceA,
       required double priceB,
       Value<double?> productionCost,
@@ -15544,6 +16376,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> description,
       Value<String?> image,
+      Value<String?> imageKey,
       Value<double> priceA,
       Value<double> priceB,
       Value<double?> productionCost,
@@ -15646,6 +16479,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageKey => $composableBuilder(
+    column: $table.imageKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15797,6 +16635,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get imageKey => $composableBuilder(
+    column: $table.imageKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get priceA => $composableBuilder(
     column: $table.priceA,
     builder: (column) => ColumnOrderings(column),
@@ -15888,6 +16731,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get image =>
       $composableBuilder(column: $table.image, builder: (column) => column);
+
+  GeneratedColumn<String> get imageKey =>
+      $composableBuilder(column: $table.imageKey, builder: (column) => column);
 
   GeneratedColumn<double> get priceA =>
       $composableBuilder(column: $table.priceA, builder: (column) => column);
@@ -16033,6 +16879,7 @@ class $$ProductsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> imageKey = const Value.absent(),
                 Value<double> priceA = const Value.absent(),
                 Value<double> priceB = const Value.absent(),
                 Value<double?> productionCost = const Value.absent(),
@@ -16048,6 +16895,7 @@ class $$ProductsTableTableManager
                 name: name,
                 description: description,
                 image: image,
+                imageKey: imageKey,
                 priceA: priceA,
                 priceB: priceB,
                 productionCost: productionCost,
@@ -16065,6 +16913,7 @@ class $$ProductsTableTableManager
                 required String name,
                 Value<String?> description = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> imageKey = const Value.absent(),
                 required double priceA,
                 required double priceB,
                 Value<double?> productionCost = const Value.absent(),
@@ -16080,6 +16929,7 @@ class $$ProductsTableTableManager
                 name: name,
                 description: description,
                 image: image,
+                imageKey: imageKey,
                 priceA: priceA,
                 priceB: priceB,
                 productionCost: productionCost,
@@ -22195,6 +23045,499 @@ typedef $$PurchaseItemsTableProcessedTableManager =
       PurchaseItem,
       PrefetchHooks Function({bool purchaseId, bool materialId})
     >;
+typedef $$AuditLogsTableCreateCompanionBuilder =
+    AuditLogsCompanion Function({
+      Value<int> id,
+      Value<int?> userId,
+      Value<String?> actorName,
+      required String moduleName,
+      required String action,
+      Value<String?> entityType,
+      Value<int?> recordId,
+      Value<String?> recordLabel,
+      Value<String?> oldValue,
+      Value<String?> newValue,
+      Value<bool> sincronizado,
+      Value<String?> supabaseId,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+    });
+typedef $$AuditLogsTableUpdateCompanionBuilder =
+    AuditLogsCompanion Function({
+      Value<int> id,
+      Value<int?> userId,
+      Value<String?> actorName,
+      Value<String> moduleName,
+      Value<String> action,
+      Value<String?> entityType,
+      Value<int?> recordId,
+      Value<String?> recordLabel,
+      Value<String?> oldValue,
+      Value<String?> newValue,
+      Value<bool> sincronizado,
+      Value<String?> supabaseId,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+    });
+
+final class $$AuditLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $AuditLogsTable, AuditLog> {
+  $$AuditLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.auditLogs.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AuditLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $AuditLogsTable> {
+  $$AuditLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get moduleName => $composableBuilder(
+    column: $table.moduleName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordLabel => $composableBuilder(
+    column: $table.recordLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oldValue => $composableBuilder(
+    column: $table.oldValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newValue => $composableBuilder(
+    column: $table.newValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get supabaseId => $composableBuilder(
+    column: $table.supabaseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AuditLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AuditLogsTable> {
+  $$AuditLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get moduleName => $composableBuilder(
+    column: $table.moduleName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordLabel => $composableBuilder(
+    column: $table.recordLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oldValue => $composableBuilder(
+    column: $table.oldValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newValue => $composableBuilder(
+    column: $table.newValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get supabaseId => $composableBuilder(
+    column: $table.supabaseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AuditLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AuditLogsTable> {
+  $$AuditLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get actorName =>
+      $composableBuilder(column: $table.actorName, builder: (column) => column);
+
+  GeneratedColumn<String> get moduleName => $composableBuilder(
+    column: $table.moduleName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+
+  GeneratedColumn<String> get recordLabel => $composableBuilder(
+    column: $table.recordLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get oldValue =>
+      $composableBuilder(column: $table.oldValue, builder: (column) => column);
+
+  GeneratedColumn<String> get newValue =>
+      $composableBuilder(column: $table.newValue, builder: (column) => column);
+
+  GeneratedColumn<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get supabaseId => $composableBuilder(
+    column: $table.supabaseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AuditLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AuditLogsTable,
+          AuditLog,
+          $$AuditLogsTableFilterComposer,
+          $$AuditLogsTableOrderingComposer,
+          $$AuditLogsTableAnnotationComposer,
+          $$AuditLogsTableCreateCompanionBuilder,
+          $$AuditLogsTableUpdateCompanionBuilder,
+          (AuditLog, $$AuditLogsTableReferences),
+          AuditLog,
+          PrefetchHooks Function({bool userId})
+        > {
+  $$AuditLogsTableTableManager(_$AppDatabase db, $AuditLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AuditLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AuditLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AuditLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String?> actorName = const Value.absent(),
+                Value<String> moduleName = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String?> entityType = const Value.absent(),
+                Value<int?> recordId = const Value.absent(),
+                Value<String?> recordLabel = const Value.absent(),
+                Value<String?> oldValue = const Value.absent(),
+                Value<String?> newValue = const Value.absent(),
+                Value<bool> sincronizado = const Value.absent(),
+                Value<String?> supabaseId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => AuditLogsCompanion(
+                id: id,
+                userId: userId,
+                actorName: actorName,
+                moduleName: moduleName,
+                action: action,
+                entityType: entityType,
+                recordId: recordId,
+                recordLabel: recordLabel,
+                oldValue: oldValue,
+                newValue: newValue,
+                sincronizado: sincronizado,
+                supabaseId: supabaseId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String?> actorName = const Value.absent(),
+                required String moduleName,
+                required String action,
+                Value<String?> entityType = const Value.absent(),
+                Value<int?> recordId = const Value.absent(),
+                Value<String?> recordLabel = const Value.absent(),
+                Value<String?> oldValue = const Value.absent(),
+                Value<String?> newValue = const Value.absent(),
+                Value<bool> sincronizado = const Value.absent(),
+                Value<String?> supabaseId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => AuditLogsCompanion.insert(
+                id: id,
+                userId: userId,
+                actorName: actorName,
+                moduleName: moduleName,
+                action: action,
+                entityType: entityType,
+                recordId: recordId,
+                recordLabel: recordLabel,
+                oldValue: oldValue,
+                newValue: newValue,
+                sincronizado: sincronizado,
+                supabaseId: supabaseId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AuditLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable: $$AuditLogsTableReferences
+                                    ._userIdTable(db),
+                                referencedColumn: $$AuditLogsTableReferences
+                                    ._userIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AuditLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AuditLogsTable,
+      AuditLog,
+      $$AuditLogsTableFilterComposer,
+      $$AuditLogsTableOrderingComposer,
+      $$AuditLogsTableAnnotationComposer,
+      $$AuditLogsTableCreateCompanionBuilder,
+      $$AuditLogsTableUpdateCompanionBuilder,
+      (AuditLog, $$AuditLogsTableReferences),
+      AuditLog,
+      PrefetchHooks Function({bool userId})
+    >;
 typedef $$SesionLocalTableCreateCompanionBuilder =
     SesionLocalCompanion Function({
       Value<int> id,
@@ -22507,14 +23850,176 @@ typedef $$SesionLocalTableProcessedTableManager =
       SesionLocalData,
       PrefetchHooks Function({bool userId})
     >;
+typedef $$SyncCursorsTableCreateCompanionBuilder =
+    SyncCursorsCompanion Function({
+      required String entity,
+      required String syncedAt,
+      required String recordId,
+      Value<int> rowid,
+    });
+typedef $$SyncCursorsTableUpdateCompanionBuilder =
+    SyncCursorsCompanion Function({
+      Value<String> entity,
+      Value<String> syncedAt,
+      Value<String> recordId,
+      Value<int> rowid,
+    });
+
+class $$SyncCursorsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get entity => $composableBuilder(
+    column: $table.entity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncCursorsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entity => $composableBuilder(
+    column: $table.entity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordId => $composableBuilder(
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncCursorsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get entity =>
+      $composableBuilder(column: $table.entity, builder: (column) => column);
+
+  GeneratedColumn<String> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get recordId =>
+      $composableBuilder(column: $table.recordId, builder: (column) => column);
+}
+
+class $$SyncCursorsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncCursorsTable,
+          SyncCursor,
+          $$SyncCursorsTableFilterComposer,
+          $$SyncCursorsTableOrderingComposer,
+          $$SyncCursorsTableAnnotationComposer,
+          $$SyncCursorsTableCreateCompanionBuilder,
+          $$SyncCursorsTableUpdateCompanionBuilder,
+          (
+            SyncCursor,
+            BaseReferences<_$AppDatabase, $SyncCursorsTable, SyncCursor>,
+          ),
+          SyncCursor,
+          PrefetchHooks Function()
+        > {
+  $$SyncCursorsTableTableManager(_$AppDatabase db, $SyncCursorsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncCursorsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncCursorsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncCursorsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> entity = const Value.absent(),
+                Value<String> syncedAt = const Value.absent(),
+                Value<String> recordId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCursorsCompanion(
+                entity: entity,
+                syncedAt: syncedAt,
+                recordId: recordId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String entity,
+                required String syncedAt,
+                required String recordId,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCursorsCompanion.insert(
+                entity: entity,
+                syncedAt: syncedAt,
+                recordId: recordId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncCursorsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncCursorsTable,
+      SyncCursor,
+      $$SyncCursorsTableFilterComposer,
+      $$SyncCursorsTableOrderingComposer,
+      $$SyncCursorsTableAnnotationComposer,
+      $$SyncCursorsTableCreateCompanionBuilder,
+      $$SyncCursorsTableUpdateCompanionBuilder,
+      (
+        SyncCursor,
+        BaseReferences<_$AppDatabase, $SyncCursorsTable, SyncCursor>,
+      ),
+      SyncCursor,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$UsersTableTableManager get users =>
       $$UsersTableTableManager(_db, _db.users);
-  $$AuditLogsTableTableManager get auditLogs =>
-      $$AuditLogsTableTableManager(_db, _db.auditLogs);
+  $$SyncMetaTableTableManager get syncMeta =>
+      $$SyncMetaTableTableManager(_db, _db.syncMeta);
   $$RolesTableTableManager get roles =>
       $$RolesTableTableManager(_db, _db.roles);
   $$UserRolesTableTableManager get userRoles =>
@@ -22549,6 +24054,10 @@ class $AppDatabaseManager {
       $$PurchasesTableTableManager(_db, _db.purchases);
   $$PurchaseItemsTableTableManager get purchaseItems =>
       $$PurchaseItemsTableTableManager(_db, _db.purchaseItems);
+  $$AuditLogsTableTableManager get auditLogs =>
+      $$AuditLogsTableTableManager(_db, _db.auditLogs);
   $$SesionLocalTableTableManager get sesionLocal =>
       $$SesionLocalTableTableManager(_db, _db.sesionLocal);
+  $$SyncCursorsTableTableManager get syncCursors =>
+      $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }

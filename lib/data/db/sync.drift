@@ -1,0 +1,428 @@
+import 'app_database.dart';
+
+CREATE TRIGGER sync_stamp_users AFTER INSERT ON users
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE users SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_users AFTER UPDATE ON users
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.username IS NOT OLD.username
+    OR NEW.email IS NOT OLD.email
+    OR NEW.password_hash IS NOT OLD.password_hash
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.mfa_enabled IS NOT OLD.mfa_enabled
+    OR NEW.mfa_secret IS NOT OLD.mfa_secret
+    OR NEW.dark_mode IS NOT OLD.dark_mode
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE users SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_roles AFTER INSERT ON roles
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE roles SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_roles AFTER UPDATE ON roles
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE roles SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_user_roles AFTER INSERT ON user_roles
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE user_roles SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_user_roles AFTER UPDATE ON user_roles
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.user_id IS NOT OLD.user_id
+    OR NEW.role_id IS NOT OLD.role_id
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE user_roles SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_modules AFTER INSERT ON modules
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE modules SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_modules AFTER UPDATE ON modules
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE modules SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_module_permissions AFTER INSERT ON module_permissions
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE module_permissions SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_module_permissions AFTER UPDATE ON module_permissions
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.user_id IS NOT OLD.user_id
+    OR NEW.module_id IS NOT OLD.module_id
+    OR NEW.can_create IS NOT OLD.can_create
+    OR NEW.can_read IS NOT OLD.can_read
+    OR NEW.can_update IS NOT OLD.can_update
+    OR NEW.can_delete IS NOT OLD.can_delete
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE module_permissions SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_categories AFTER INSERT ON categories
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE categories SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_categories AFTER UPDATE ON categories
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.description IS NOT OLD.description
+    OR NEW.image IS NOT OLD.image
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE categories SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_products AFTER INSERT ON products
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE products SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_products AFTER UPDATE ON products
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.category_id IS NOT OLD.category_id
+    OR NEW.name IS NOT OLD.name
+    OR NEW.description IS NOT OLD.description
+    OR NEW.image IS NOT OLD.image
+    OR NEW.price_a IS NOT OLD.price_a
+    OR NEW.price_b IS NOT OLD.price_b
+    OR NEW.production_cost IS NOT OLD.production_cost
+    OR NEW.stock IS NOT OLD.stock
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE products SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_units AFTER INSERT ON units
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE units SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_units AFTER UPDATE ON units
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.type IS NOT OLD.type
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE units SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_materials AFTER INSERT ON materials
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE materials SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_materials AFTER UPDATE ON materials
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.description IS NOT OLD.description
+    OR NEW.unit_id IS NOT OLD.unit_id
+    OR NEW.stock IS NOT OLD.stock
+    OR NEW.price_per_unit IS NOT OLD.price_per_unit
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE materials SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_product_materials AFTER INSERT ON product_materials
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE product_materials SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_product_materials AFTER UPDATE ON product_materials
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.product_id IS NOT OLD.product_id
+    OR NEW.material_id IS NOT OLD.material_id
+    OR NEW.quantity_used IS NOT OLD.quantity_used
+    OR NEW.is_canceled IS NOT OLD.is_canceled
+    OR NEW.canceled_at IS NOT OLD.canceled_at
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE product_materials SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_locations AFTER INSERT ON locations
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE locations SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_locations AFTER UPDATE ON locations
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.city IS NOT OLD.city
+    OR NEW.country IS NOT OLD.country
+    OR NEW.description IS NOT OLD.description
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE locations SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_suppliers AFTER INSERT ON suppliers
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE suppliers SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_suppliers AFTER UPDATE ON suppliers
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.contact_info IS NOT OLD.contact_info
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE suppliers SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_clients AFTER INSERT ON clients
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE clients SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_clients AFTER UPDATE ON clients
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.contact_info IS NOT OLD.contact_info
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE clients SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_events AFTER INSERT ON events
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE events SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_events AFTER UPDATE ON events
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.name IS NOT OLD.name
+    OR NEW.location_id IS NOT OLD.location_id
+    OR NEW.start_date IS NOT OLD.start_date
+    OR NEW.end_date IS NOT OLD.end_date
+    OR NEW.notes IS NOT OLD.notes
+    OR NEW.is_active IS NOT OLD.is_active
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE events SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_sales AFTER INSERT ON sales
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE sales SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_sales AFTER UPDATE ON sales
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.client_id IS NOT OLD.client_id
+    OR NEW.location_id IS NOT OLD.location_id
+    OR NEW.event_id IS NOT OLD.event_id
+    OR NEW.total_amount IS NOT OLD.total_amount
+    OR NEW.discount IS NOT OLD.discount
+    OR NEW.final_amount IS NOT OLD.final_amount
+    OR NEW.date IS NOT OLD.date
+    OR NEW.notes IS NOT OLD.notes
+    OR NEW.is_canceled IS NOT OLD.is_canceled
+    OR NEW.canceled_at IS NOT OLD.canceled_at
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE sales SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_sale_items AFTER INSERT ON sale_items
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE sale_items SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_sale_items AFTER UPDATE ON sale_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.sale_id IS NOT OLD.sale_id
+    OR NEW.product_id IS NOT OLD.product_id
+    OR NEW.quantity IS NOT OLD.quantity
+    OR NEW.unit_price IS NOT OLD.unit_price
+    OR NEW.price_type IS NOT OLD.price_type
+    OR NEW.subtotal IS NOT OLD.subtotal
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE sale_items SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_purchases AFTER INSERT ON purchases
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE purchases SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_purchases AFTER UPDATE ON purchases
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.supplier_id IS NOT OLD.supplier_id
+    OR NEW.location_id IS NOT OLD.location_id
+    OR NEW.event_id IS NOT OLD.event_id
+    OR NEW.is_material IS NOT OLD.is_material
+    OR NEW.description IS NOT OLD.description
+    OR NEW.total_amount IS NOT OLD.total_amount
+    OR NEW.date IS NOT OLD.date
+    OR NEW.notes IS NOT OLD.notes
+    OR NEW.is_canceled IS NOT OLD.is_canceled
+    OR NEW.canceled_at IS NOT OLD.canceled_at
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE purchases SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_purchase_items AFTER INSERT ON purchase_items
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE purchase_items SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_touch_purchase_items AFTER UPDATE ON purchase_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.purchase_id IS NOT OLD.purchase_id
+    OR NEW.material_id IS NOT OLD.material_id
+    OR NEW.quantity IS NOT OLD.quantity
+    OR NEW.unit_price IS NOT OLD.unit_price
+    OR NEW.subtotal IS NOT OLD.subtotal
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE purchase_items SET sincronizado = 0,
+    updated_at = CASE WHEN OLD.sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(OLD.updated_at, 0)) END
+  WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_stamp_audit_logs AFTER INSERT ON audit_logs
+WHEN NEW.updated_at IS NULL
+BEGIN
+  UPDATE audit_logs SET updated_at = CAST(strftime('%s', 'now') AS INTEGER) WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER sync_parent_sale_items_insert AFTER INSERT ON sale_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+BEGIN
+  UPDATE sales SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id = NEW.sale_id;
+END;
+
+CREATE TRIGGER sync_parent_sale_items_delete AFTER DELETE ON sale_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+BEGIN
+  UPDATE sales SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id = OLD.sale_id;
+END;
+
+CREATE TRIGGER sync_parent_sale_items_update AFTER UPDATE ON sale_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.sale_id IS NOT OLD.sale_id
+    OR NEW.product_id IS NOT OLD.product_id
+    OR NEW.quantity IS NOT OLD.quantity
+    OR NEW.unit_price IS NOT OLD.unit_price
+    OR NEW.price_type IS NOT OLD.price_type
+    OR NEW.subtotal IS NOT OLD.subtotal
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE sales SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id IN (OLD.sale_id, NEW.sale_id);
+END;
+
+CREATE TRIGGER sync_parent_purchase_items_insert AFTER INSERT ON purchase_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+BEGIN
+  UPDATE purchases SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id = NEW.purchase_id;
+END;
+
+CREATE TRIGGER sync_parent_purchase_items_delete AFTER DELETE ON purchase_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+BEGIN
+  UPDATE purchases SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id = OLD.purchase_id;
+END;
+
+CREATE TRIGGER sync_parent_purchase_items_update AFTER UPDATE ON purchase_items
+WHEN (SELECT applying_remote FROM sync_meta WHERE id = 1) IS NOT 1
+  AND (NEW.purchase_id IS NOT OLD.purchase_id
+    OR NEW.material_id IS NOT OLD.material_id
+    OR NEW.quantity IS NOT OLD.quantity
+    OR NEW.unit_price IS NOT OLD.unit_price
+    OR NEW.subtotal IS NOT OLD.subtotal
+    OR NEW.created_at IS NOT OLD.created_at)
+BEGIN
+  UPDATE purchases SET sincronizado = 0,
+    updated_at = CASE WHEN sincronizado = 1 THEN MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0) + 1) ELSE MAX(CAST(strftime('%s', 'now') AS INTEGER), COALESCE(updated_at, 0)) END
+  WHERE id IN (OLD.purchase_id, NEW.purchase_id);
+END;

@@ -32,6 +32,9 @@ dependencies:
   sqlcipher_flutter_libs: ^0.6.8
   flutter_secure_storage: ^10.3.4
   sqlite3: ^2.9.4
+  supabase: ^2.16.5
+  connectivity_plus: ^7.3.2
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

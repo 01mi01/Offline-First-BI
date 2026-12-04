@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'config/app_localization.dart';
@@ -5,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'application/auth_provider.dart';
 import 'application/database_provider.dart';
 import 'application/image_storage_provider.dart';
+import 'application/sync_provider.dart';
 import 'application/theme_provider.dart';
 import 'theme/app_theme.dart';
 import 'presentation/pages/login_page.dart';
 import 'presentation/pages/splash_page.dart';
+import 'presentation/widgets/connection_pill.dart';
 import 'presentation/widgets/day_change_watcher.dart';
 import 'presentation/widgets/inactivity_watcher.dart';
 import 'presentation/widgets/theme_refresh.dart';
@@ -29,6 +33,7 @@ void main() async {
   } catch (_) {}
   await container.read(themeChoiceStoreProvider).load();
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
+  unawaited(container.read(syncControllerProvider.notifier).start());
 }
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
@@ -58,7 +63,11 @@ class MyApp extends ConsumerWidget {
         value: activeSystemOverlayStyle,
         child: InactivityWatcher(
           navigatorKey: appNavigatorKey,
-          child: DayChangeWatcher(child: child ?? const SizedBox.shrink()),
+          child: DayChangeWatcher(
+            child: ConnectionPillOverlay(
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
       locale: appLocale,

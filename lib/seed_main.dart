@@ -1,9 +1,13 @@
 // ignore_for_file: avoid_print
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'application/category_provider.dart';
 import 'application/database_provider.dart';
+import 'application/sync_provider.dart';
+import 'data/sync/global_ids.dart';
 import 'application/theme_provider.dart';
 import 'application/client_provider.dart';
 import 'application/event_provider.dart';
@@ -1012,6 +1016,9 @@ void main() async {
         .read(databaseProvider)
         .sensitiveData
         .runAsSystem(() => seedSampleData(container));
+    if (seeded) {
+      await assignGlobalIds(container.read(databaseProvider), seed: true);
+    }
     print(
       seeded
           ? 'SEED: datos de ejemplo cargados'
@@ -1022,4 +1029,5 @@ void main() async {
   }
   await container.read(themeChoiceStoreProvider).load();
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
+  unawaited(container.read(syncControllerProvider.notifier).start());
 }

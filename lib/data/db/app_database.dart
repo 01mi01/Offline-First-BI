@@ -13,6 +13,8 @@ import 'database_encryption.dart';
 import 'database_key_store.dart';
 import 'sensitive_data_guard.dart';
 import 'audit_log.dart';
+import '../sync/global_ids.dart';
+import '../sync/sync_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -90,6 +92,7 @@ class Categories extends Table {
   TextColumn get name => text().unique()();
   TextColumn get description => text().nullable()();
   TextColumn get image => text().nullable()();
+  TextColumn get imageKey => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get sincronizado => boolean().withDefault(const Constant(false))();
   TextColumn get supabaseId => text().nullable()();
@@ -103,6 +106,7 @@ class Products extends Table {
   TextColumn get name => text().unique()();
   TextColumn get description => text().nullable()();
   TextColumn get image => text().nullable()();
+  TextColumn get imageKey => text().nullable()();
   RealColumn get priceA => real()();
   RealColumn get priceB => real()();
   RealColumn get productionCost => real().nullable()();
@@ -308,10 +312,29 @@ class SesionLocal extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+class SyncMeta extends Table {
+  IntColumn get id => integer()();
+  BoolColumn get applyingRemote =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class SyncCursors extends Table {
+  TextColumn get entity => text()();
+  TextColumn get syncedAt => text()();
+  TextColumn get recordId => text()();
+
+  @override
+  Set<Column> get primaryKey => {entity};
+}
+
 // Base de datos
 
 @DriftDatabase(
-  include: {'audit.drift'},
+  include: {'audit.drift', 'sync.drift'},
   tables: [
     Users,
     Roles,
@@ -333,6 +356,8 @@ class SesionLocal extends Table {
     PurchaseItems,
     AuditLogs,
     SesionLocal,
+    SyncMeta,
+    SyncCursors,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -352,7 +377,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor) : sensitiveData = SensitiveDataGate();
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   // Nombre del proveedor por defecto: las compras sin proveedor elegido se
   // asignan a él (mismo patrón que la categoría "Sin categoría" de productos).
@@ -425,6 +450,7 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (Migrator m) async {
       await m.createAll();
       await _insertDatosIniciales();
+      await assignGlobalIds(this, seed: true);
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
@@ -611,7 +637,7 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(
           TableMigration(
             products,
-            newColumns: [products.priceA, products.priceB],
+            newColumns: [products.priceA, products.priceB, products.imageKey],
             columnTransformer: {
               products.priceA: const CustomExpression<double>('sale_price'),
               products.priceB: const CustomExpression<double>('sale_price'),
@@ -825,7 +851,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 18) {
         await _renameDuplicateProductNames();
-        await m.alterTable(TableMigration(products));
+        await m.alterTable(
+          TableMigration(products, newColumns: [products.imageKey]),
+        );
       }
       if (from < 19) {
         await customStatement('DROP TABLE IF EXISTS saved_reports');
@@ -859,6 +887,21 @@ class AppDatabase extends _$AppDatabase {
         await m.create(auditLogsUserCreated);
         await m.create(auditLogsModuleCreated);
         await m.create(auditLogsActionCreated);
+      }
+      if (from < 23) {
+        await m.addColumn(categories, categories.imageKey);
+        if (from >= 18) await m.addColumn(products, products.imageKey);
+        await m.createTable(syncMeta);
+        await m.createTable(syncCursors);
+        for (final trigger in allSchemaEntities.whereType<Trigger>()) {
+          if (trigger.entityName.startsWith('sync_')) await m.create(trigger);
+        }
+        for (final table in syncedTableNames) {
+          await customStatement(
+            'UPDATE "$table" SET updated_at = created_at '
+            'WHERE updated_at IS NULL',
+          );
+        }
       }
     },
     beforeOpen: (details) async {

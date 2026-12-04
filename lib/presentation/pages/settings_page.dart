@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/auth_provider.dart';
+import '../../application/sync_provider.dart';
 import '../../application/theme_provider.dart';
+import '../../config/date_formatters.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/app_group.dart';
 import '../widgets/screen_header.dart';
@@ -14,6 +16,12 @@ import 'users_page.dart';
 const String themeLightLabel = 'Claro';
 const String themeDarkLabel = 'Oscuro';
 const String themeSystemLabel = 'Seguir el tema del teléfono';
+const String syncSectionLabel = 'Sincronización';
+const String syncOnlineLabel = 'En línea';
+const String syncOfflineLabel = 'Sin conexión';
+const String syncLastLabel = 'Última sincronización';
+const String syncNeverLabel = 'Sin sincronizar';
+const String syncPendingLabel = 'Registros pendientes';
 
 Key themeOptionKey(ThemeMode mode) => Key('settings-theme-${mode.name}');
 
@@ -118,6 +126,7 @@ class SettingsPage extends ConsumerWidget {
                   ],
                 ),
                 const UsersSettingsEntry(),
+                const SyncSettingsSection(),
                 AppSection(
                   header: 'Apariencia',
                   dividerIndent: AppMetrics.dividerIndentWithTile,
@@ -180,6 +189,80 @@ class SettingsPage extends ConsumerWidget {
         color: color,
         iconColor: AppColors.onDark,
       ),
+      title: title,
+      trailingFlex: 3,
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: AppSpacing.s4),
+        child: Text(
+          value,
+          maxLines: 1,
+          textAlign: TextAlign.right,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.rowSubtitle(context),
+        ),
+      ),
+    );
+  }
+}
+
+class SyncSettingsSection extends ConsumerWidget {
+  const SyncSettingsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(syncControllerProvider);
+    final last = status.lastSyncAt;
+    return AppSection(
+      header: syncSectionLabel,
+      dividerIndent: AppMetrics.dividerIndentWithTile,
+      children: [
+        _SyncValueRow(
+          key: const ValueKey('settings-sync-state'),
+          icon: status.online
+              ? Icons.cloud_done_rounded
+              : Icons.cloud_off_rounded,
+          color: AppColors.cyan,
+          title: syncSectionLabel,
+          value: status.online ? syncOnlineLabel : syncOfflineLabel,
+        ),
+        _SyncValueRow(
+          key: const ValueKey('settings-sync-last'),
+          icon: Icons.schedule_rounded,
+          color: AppColors.blue,
+          title: syncLastLabel,
+          value: last == null ? syncNeverLabel : formatDateTime(last.toLocal()),
+        ),
+        if (status.pending > 0)
+          _SyncValueRow(
+            key: const ValueKey('settings-sync-pending'),
+            icon: Icons.cloud_upload_rounded,
+            color: AppColors.strongTile,
+            title: syncPendingLabel,
+            value: '${status.pending}',
+          ),
+      ],
+    );
+  }
+}
+
+class _SyncValueRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String value;
+
+  const _SyncValueRow({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppRow(
+      leading: AppTile(icon: icon, color: color, iconColor: AppColors.onDark),
       title: title,
       trailingFlex: 3,
       trailing: Padding(
