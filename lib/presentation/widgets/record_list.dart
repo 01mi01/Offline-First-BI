@@ -140,7 +140,7 @@ class RecordThumb extends StatelessWidget {
     width: size,
     height: size,
     color: imagePlaceholderColor,
-    child: Icon(icon, color: AppColors.cyanDark, size: size * 0.45),
+    child: Icon(icon, color: onSoftFillOf(AppColors.cyanDark), size: size * 0.45),
   );
 
   @override

@@ -64,6 +64,7 @@ ButtonStyle _pickerButtonStyle({
 DatePickerThemeData get _appDatePickerTheme => DatePickerThemeData(
   backgroundColor: AppColors.surface,
   surfaceTintColor: Colors.transparent,
+  headerForegroundColor: AppColors.isDark ? AppColors.textPrimary : null,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
   ),

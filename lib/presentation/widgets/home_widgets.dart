@@ -304,14 +304,14 @@ class HomeChangePill extends StatelessWidget {
         switch (change.trend) {
           HomeTrend.up => (
             AppColors.successSoft,
-            AppColors.successDark,
-            AppColors.successDark,
+            AppColors.onSuccessSoft,
+            AppColors.onSuccessSoft,
             Icons.arrow_upward_rounded,
           ),
           HomeTrend.down => (
             AppColors.errorSoft,
-            AppColors.error,
-            AppColors.error,
+            AppColors.onErrorSoft,
+            AppColors.onErrorSoft,
             Icons.arrow_downward_rounded,
           ),
           HomeTrend.flat => (
@@ -679,7 +679,7 @@ class _CanceledPill extends StatelessWidget {
         'Cancelada',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppColors.error,
+          color: AppColors.onErrorSoft,
         ),
       ),
     );

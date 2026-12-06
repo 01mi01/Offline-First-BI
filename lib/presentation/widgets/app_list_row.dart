@@ -74,7 +74,7 @@ class AppListRow extends StatelessWidget {
                 size: AppExtent.e44,
                 iconSize: AppIconSize.s22,
                 color: iconBackground ?? softFillOf(iconColor),
-                iconColor: iconColor,
+                iconColor: onSoftFillOf(iconColor),
               ),
               const SizedBox(width: AppSpacing.s12),
               Expanded(

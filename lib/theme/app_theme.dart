@@ -44,6 +44,12 @@ class AppLightColors {
   static final accentTint = cyanDark.withValues(alpha: AppOpacity.a14);
   static final switchTrackOn = cyanDark.withValues(alpha: AppOpacity.a50);
   static const otherSlice = textMuted;
+  static final offlinePill = textPrimary.withValues(alpha: AppOpacity.a92);
+  static const onOfflinePill = background;
+  static final scrim = textPrimary.withValues(alpha: AppOpacity.a50);
+  static const onSuccessSoft = successDark;
+  static const onErrorSoft = error;
+  static const onBlueSoft = blue;
 
   static const chartColor1 = cyanDark;
   static const chartColor2 = Color(0xFF15305F);
@@ -53,54 +59,60 @@ class AppLightColors {
 }
 
 class AppDarkColors {
-  static const cyan = Color(0xFFE3FF6B);
-  static const cyanDark = Color(0xFFCFFF04);
-  static const cyanSoft = Color(0xFF1F2618);
-  static const navy = Color(0xFFEEF2EA);
-  static const blue = Color(0xFF8AA4FF);
+  static const cyan = Color(0xFF4E6E00);
+  static const cyanDark = Color(0xFF699300);
+  static const cyanSoft = Color(0xFF506C1F);
+  static const navy = Color(0xFFD4DCE9);
+  static const blue = Color(0xFF347FB3);
 
-  static const background = Color(0xFF0F1210);
-  static const surface = Color(0xFF1A1F1C);
-  static const neutralButton = Color(0xFF2A302C);
+  static const background = Color(0xFF100F12);
+  static const surface = Color(0xFF17171A);
+  static const neutralButton = Color(0xFF232529);
   static const track = neutralButton;
 
   static const textPrimary = navy;
-  static const textSecondary = Color(0xFFA6B0A9);
-  static const textSecondaryDark = Color(0xFFD3DAD4);
-  static const textMuted = Color(0xFF808A83);
+  static const textSecondary = Color(0xFF71829A);
+  static const textSecondaryDark = Color(0xFFC0CEDD);
+  static const textMuted = Color(0xFF424C5C);
 
-  static const onCyan = Color(0xFF111511);
+  static const onCyan = onDark;
   static const onDark = Color(0xFFFFFFFF);
 
-  static const border = Color(0xFF323A35);
-  static const separator = Color(0xFF282E2A);
-  static const chevron = Color(0xFF6F7A73);
-  static const cyanDeep = Color(0xFFA9D600);
+  static const border = Color(0xFF1F2528);
+  static const separator = Color(0xFF272B30);
+  static const chevron = Color(0xFF444D5A);
+  static const cyanDeep = Color(0xFF547600);
 
   static const pressedOverlay = Color(0x29000000);
   static const shadow = Color(0x40000000);
   static const shadowNeutral = Color(0x52000000);
 
-  static const error = Color(0xFFFF3B3B);
-  static const errorSoft = Color(0xFF551A1E);
-  static const success = Color(0xFF00F59B);
-  static const successDark = Color(0xFF5CFFC0);
-  static const successSoft = Color(0xFF06331F);
-  static const blueSoft = Color(0xFF1D2A35);
-  static const menuSurface = Color(0xFF272D29);
-  static const switchThumbOff = Color(0xFF8C968F);
+  static const error = Color(0xFFDD386D);
+  static const errorSoft = Color(0xFFB62C59);
+  static const success = Color(0xFF00C3CC);
+  static const successDark = Color(0xFF007379);
+  static const successSoft = Color(0xFF236D71);
+  static const blueSoft = Color(0xFF296893);
+  static const menuSurface = Color(0xFF1E1D20);
+  static const switchThumbOff = Color(0xFF5B6265);
   static const splashBackground = background;
-  static const segmentThumb = Color(0xFF3B433E);
-  static const strongTile = Color(0xFF34557A);
+  static const segmentThumb = Color(0xFF3A3D41);
+  static const strongTile = Color(0xFF2C508C);
   static const accentTint = cyanSoft;
-  static const switchTrackOn = Color(0xFF9CC800);
+  static final switchTrackOn = cyanDark.withValues(alpha: AppOpacity.a50);
   static const otherSlice = textMuted;
+  static const offlinePill = strongTile;
+  static const onOfflinePill = onDark;
+  static final scrim = background.withValues(alpha: AppOpacity.a70);
+  static const onSuccessSoft = onDark;
+  static const onErrorSoft = onDark;
+  static const onBlueSoft = onDark;
 
   static const chartColor1 = cyanDark;
-  static const chartColor2 = Color(0xFF00E5FF);
-  static const chartColor3 = Color(0xFFFF9F0A);
-  static const chartColor4 = Color(0xFF2F6BFF);
-  static const chartColor5 = Color(0xFFC04DFF);
+  static const chartColor2 = Color(0xFFC8D8F2);
+  static const chartColor3 = Color(0xFF007A80);
+  static const chartColor4 = cyanDeep;
+  static const chartColor5 = blue;
 }
 
 class AppColors {
@@ -182,6 +194,17 @@ class AppColors {
       _dark ? AppDarkColors.switchTrackOn : AppLightColors.switchTrackOn;
   static Color get otherSlice =>
       _dark ? AppDarkColors.otherSlice : AppLightColors.otherSlice;
+  static Color get offlinePill =>
+      _dark ? AppDarkColors.offlinePill : AppLightColors.offlinePill;
+  static Color get onOfflinePill =>
+      _dark ? AppDarkColors.onOfflinePill : AppLightColors.onOfflinePill;
+  static Color get scrim => _dark ? AppDarkColors.scrim : AppLightColors.scrim;
+  static Color get onSuccessSoft =>
+      _dark ? AppDarkColors.onSuccessSoft : AppLightColors.onSuccessSoft;
+  static Color get onErrorSoft =>
+      _dark ? AppDarkColors.onErrorSoft : AppLightColors.onErrorSoft;
+  static Color get onBlueSoft =>
+      _dark ? AppDarkColors.onBlueSoft : AppLightColors.onBlueSoft;
   static Color get chartColor1 =>
       _dark ? AppDarkColors.chartColor1 : AppLightColors.chartColor1;
   static Color get chartColor2 =>
@@ -203,9 +226,30 @@ Color chartColorAt(int index) => [
 ][index % 5];
 
 Color softFillOf(Color color) {
+  if (AppColors.isDark) return _darkSoftFillOf(color);
   if (color == AppColors.cyanDark) return AppColors.accentTint;
   return color.withValues(alpha: AppOpacity.a14);
 }
+
+Color _darkSoftFillOf(Color color) {
+  if (color == AppColors.cyanDark ||
+      color == AppColors.cyan ||
+      color == AppColors.cyanDeep) {
+    return AppColors.accentTint;
+  }
+  if (color == AppColors.error) return AppColors.errorSoft;
+  if (color == AppColors.blue) return AppColors.blueSoft;
+  if (color == AppColors.success || color == AppColors.successDark) {
+    return AppColors.successSoft;
+  }
+  if (color == AppColors.chartColor2) return AppColors.strongTile;
+  return Color.alphaBlend(
+    color.withValues(alpha: AppOpacity.a50),
+    AppColors.surface,
+  );
+}
+
+Color onSoftFillOf(Color color) => AppColors.isDark ? AppColors.onDark : color;
 
 Color onColorOf(Color fill) {
   if (fill == AppColors.cyan) return AppColors.onCyan;
@@ -715,8 +759,15 @@ final darkTheme = ThemeData(
     behavior: SnackBarBehavior.floating,
     shape: AppSnackBar.shape,
     insetPadding: AppSnackBar.insets,
-    backgroundColor: AppDarkColors.menuSurface,
-    contentTextStyle: TextStyle(color: AppDarkColors.textPrimary),
-    actionTextColor: AppDarkColors.cyanDark,
+    backgroundColor: AppDarkColors.strongTile,
+    contentTextStyle: TextStyle(color: AppDarkColors.onDark),
+    actionTextColor: AppDarkColors.onDark,
+  ),
+  tooltipTheme: const TooltipThemeData(
+    decoration: BoxDecoration(
+      color: AppDarkColors.strongTile,
+      borderRadius: BorderRadius.all(Radius.circular(AppSmallRadius.r5)),
+    ),
+    textStyle: TextStyle(color: AppDarkColors.onDark),
   ),
 );

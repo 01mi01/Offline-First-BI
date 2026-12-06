@@ -86,7 +86,7 @@ class OfflinePill extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: const StadiumBorder(),
-          color: AppColors.textPrimary.withValues(alpha: AppOpacity.a92),
+          color: AppColors.offlinePill,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -99,7 +99,7 @@ class OfflinePill extends StatelessWidget {
               Icon(
                 Icons.cloud_off_rounded,
                 size: AppIconSize.s16,
-                color: AppColors.background,
+                color: AppColors.onOfflinePill,
               ),
               const SizedBox(width: AppSpacing.s6),
               Text(
@@ -107,7 +107,7 @@ class OfflinePill extends StatelessWidget {
                 style: base.copyWith(
                   fontSize: AppMetrics.filterLabelSize,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.background,
+                  color: AppColors.onOfflinePill,
                   height: AppLineHeight.tight,
                   decoration: TextDecoration.none,
                 ),

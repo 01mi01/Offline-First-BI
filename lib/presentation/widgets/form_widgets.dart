@@ -368,7 +368,7 @@ class AppPhotoSlot extends StatelessWidget {
     color: imagePlaceholderColor,
     child: Icon(
       Icons.add_a_photo_rounded,
-      color: AppColors.cyanDark,
+      color: onSoftFillOf(AppColors.cyanDark),
       size: AppIconSize.s32,
     ),
   );

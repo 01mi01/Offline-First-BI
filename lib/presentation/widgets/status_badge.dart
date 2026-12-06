@@ -25,7 +25,7 @@ class StatusBadge extends StatelessWidget {
       _neutral = false;
 
   static Color textColor(bool positive) =>
-      positive ? AppColors.successDark : AppColors.error;
+      positive ? AppColors.onSuccessSoft : AppColors.onErrorSoft;
 
   static Color backgroundColor(bool positive) =>
       positive ? AppColors.successSoft : AppColors.errorSoft;
@@ -45,7 +45,7 @@ class StatusBadge extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w600,
-          color: _neutral ? AppColors.blue : textColor(positive),
+          color: _neutral ? AppColors.onBlueSoft : textColor(positive),
         ),
       ),
     );

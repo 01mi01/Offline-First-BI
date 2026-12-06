@@ -25,7 +25,7 @@ class FlatTile extends StatelessWidget {
   Widget _placeholder() => Container(
     color: imagePlaceholderColor,
     child: Center(
-      child: Icon(icon, color: AppColors.cyanDark, size: AppIconSize.s40),
+      child: Icon(icon, color: onSoftFillOf(AppColors.cyanDark), size: AppIconSize.s40),
     ),
   );
 
@@ -108,7 +108,7 @@ Future<void> showCatalogPopup(
 }) {
   return showDialog<void>(
     context: context,
-    barrierColor: AppColors.textPrimary.withValues(alpha: AppOpacity.a50),
+    barrierColor: AppColors.scrim,
     builder: (_) => _CatalogPopup(
       title: title,
       icon: icon,
@@ -138,7 +138,7 @@ class _CatalogPopup extends StatelessWidget {
     width: double.infinity,
     height: AppExtent.e260,
     color: imagePlaceholderColor,
-    child: Icon(icon, color: AppColors.cyanDark, size: AppIconSize.s60),
+    child: Icon(icon, color: onSoftFillOf(AppColors.cyanDark), size: AppIconSize.s60),
   );
 
   @override

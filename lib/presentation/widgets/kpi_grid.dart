@@ -76,7 +76,7 @@ class _KpiCard extends StatelessWidget {
               size: AppMetrics.presetHeight,
               iconSize: AppIconSize.s20,
               color: kpi.background ?? softFillOf(kpi.color),
-              iconColor: kpi.color,
+              iconColor: onSoftFillOf(kpi.color),
             ),
             const SizedBox(height: AppSpacing.s12),
             Text(
