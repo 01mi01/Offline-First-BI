@@ -181,9 +181,7 @@ class _EventDialogState extends ConsumerState<EventDialog>
             locationId: _selectedLocationId,
             startDate: _startDate!,
             endDate: _endDate,
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: optionalText(_notesController.text),
             isActive: _isActive,
           );
     } on AccessDeniedException catch (e) {

@@ -263,14 +263,10 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
             locationId: _selectedLocationId,
             eventId: _selectedEventId,
             isMaterial: _isMaterial,
-            description: _descriptionController.text.trim().isEmpty
-                ? null
-                : _descriptionController.text.trim(),
+            description: optionalText(_descriptionController.text),
             totalAmount: total,
             date: _dateChanged ? _date : appNow(),
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: optionalText(_notesController.text),
             items: _isMaterial ? _materialItems : [],
           );
     } else {
@@ -282,14 +278,10 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
             locationId: _selectedLocationId,
             eventId: _selectedEventId,
             isMaterial: _isMaterial,
-            description: _descriptionController.text.trim().isEmpty
-                ? null
-                : _descriptionController.text.trim(),
+            description: optionalText(_descriptionController.text),
             totalAmount: total,
             date: _date,
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: optionalText(_notesController.text),
             newItems: _isMaterial ? _materialItems : [],
           );
     }

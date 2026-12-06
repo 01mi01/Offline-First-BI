@@ -27,6 +27,7 @@ class SyncEngine {
   static const int pageSize = 200;
   static const int batchSize = 100;
   static const Duration frameBudget = Duration(milliseconds: 8);
+  static const String missingImagesFile = '.missing_images';
 
   final AppDatabase db;
   final CloudGateway cloud;
@@ -759,20 +760,46 @@ class SyncEngine {
     return '$value ($suffix)';
   }
 
+  Future<File> _missingImagesFile() async =>
+      File(p.join((await imagesDirectory()).path, missingImagesFile));
+
+  Future<Set<String>> missingImageKeys() async {
+    try {
+      final file = await _missingImagesFile();
+      if (!await file.exists()) return {};
+      final decoded = jsonDecode(await file.readAsString());
+      return {for (final key in decoded as List) key as String};
+    } catch (_) {
+      return {};
+    }
+  }
+
   Future<void> _downloadMissingImages() async {
+    final missing = await missingImageKeys();
+    var changed = false;
     for (final spec in syncTables.where((t) => t.hasImage)) {
       final rows = await _rows(
         'SELECT image, image_key FROM "${spec.name}" '
         'WHERE image IS NOT NULL AND image_key IS NOT NULL',
       );
       for (final row in rows) {
+        final key = row['image_key'] as String;
+        if (missing.contains(key)) continue;
         final file = File(row['image'] as String);
         if (await file.exists()) continue;
-        final bytes = await cloud.downloadImage(row['image_key'] as String);
-        if (bytes == null) continue;
+        final bytes = await cloud.downloadImage(key);
+        if (bytes == null) {
+          missing.add(key);
+          changed = true;
+          continue;
+        }
         await file.parent.create(recursive: true);
         await file.writeAsBytes(bytes, flush: true);
       }
     }
+    if (!changed) return;
+    final file = await _missingImagesFile();
+    await file.parent.create(recursive: true);
+    await file.writeAsString(jsonEncode(missing.toList()..sort()), flush: true);
   }
 }

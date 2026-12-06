@@ -25,6 +25,11 @@ String? validateOptionalText(String? value) {
   return null;
 }
 
+String? optionalText(String? value) {
+  final text = value?.trim() ?? '';
+  return text.isEmpty ? null : text;
+}
+
 String comparableName(String name) =>
     normalizeForSearch(name).replaceAll(RegExp(r'\s+'), ' ');
 

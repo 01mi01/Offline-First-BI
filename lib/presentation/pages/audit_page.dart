@@ -95,6 +95,7 @@ class _AuditListBody extends ConsumerWidget {
 
     return ScreenScaffold.slivers(
       title: auditTitle,
+      syncRefresh: true,
       actions: const [ProfileButton()],
       slivers: [
         SliverToBoxAdapter(child: FilterArea(fields: fields)),

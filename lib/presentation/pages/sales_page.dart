@@ -82,6 +82,7 @@ class SalesListBody extends ConsumerWidget {
 
     return ScreenScaffold.slivers(
       title: 'Ventas',
+      syncRefresh: true,
       actions: const [ProfileButton()],
       floatingActionButton: canCreate
           ? FlatFab(

@@ -145,7 +145,7 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog>
         .save(
           id: widget.category?.id,
           name: _nameController.text.trim(),
-          description: _descController.text.trim(),
+          description: optionalText(_descController.text),
           image: _imagePath,
           isActive: _isActive,
         );

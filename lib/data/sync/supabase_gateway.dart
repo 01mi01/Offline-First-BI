@@ -55,7 +55,11 @@ class SupabaseGateway implements CloudGateway {
     } on AuthRetryableFetchException catch (e) {
       throw CloudUnavailableException(e);
     } on AuthException catch (e) {
-      throw CloudRejectedException(e.message, code: e.code);
+      throw CloudRejectedException(
+        e.message,
+        code: e.code ?? e.statusCode,
+        auth: true,
+      );
     } on PostgrestException catch (e) {
       throw CloudRejectedException(e.message, code: e.code);
     } on StorageException catch (e) {

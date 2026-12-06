@@ -317,9 +317,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
             discount: discount,
             finalAmount: _total,
             date: _dateChanged ? _date : appNow(),
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: optionalText(_notesController.text),
             items: items,
           );
     } else {
@@ -334,9 +332,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
             discount: discount,
             finalAmount: _total,
             date: _date,
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: optionalText(_notesController.text),
             newItems: items,
           );
     }

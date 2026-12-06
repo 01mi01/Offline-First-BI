@@ -12,6 +12,9 @@ class FakeCloud implements CloudGateway {
   int pulledRows = 0;
   int? failAfterCalls;
   bool offline = false;
+  CloudRejectedException? rejectWith;
+  Future<void> Function()? beforePull;
+  final List<String> downloadRequests = [];
 
   Map<String, Map<String, Object?>> table(String name) =>
       tables.putIfAbsent(name, () => {});
@@ -20,6 +23,8 @@ class FakeCloud implements CloudGateway {
 
   void _request() {
     if (offline) throw const CloudUnavailableException('offline');
+    final reject = rejectWith;
+    if (reject != null) throw reject;
     calls++;
     final limit = failAfterCalls;
     if (limit != null && calls > limit) {
@@ -159,6 +164,7 @@ class FakeCloud implements CloudGateway {
     String? itemsTable,
     required int limit,
   }) async {
+    await beforePull?.call();
     _request();
     final spec = _spec(table);
     final sorted = this.table(table).values.toList()
@@ -204,6 +210,7 @@ class FakeCloud implements CloudGateway {
   @override
   Future<Uint8List?> downloadImage(String key) async {
     _request();
+    downloadRequests.add(key);
     return images[key];
   }
 }

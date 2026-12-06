@@ -62,16 +62,17 @@ class UserManagementNotifier extends StateNotifier<UserManagementState> {
 
   bool get _isAdmin => currentUser()?.isAdmin ?? false;
 
-  Future<void> load() async {
+  Future<void> load({bool silent = false}) async {
     if (!_isAdmin) {
       state = UserManagementState(error: adminOnlyMessage);
       return;
     }
-    state = state.copyWith(isLoading: true, error: null);
+    if (!silent) state = state.copyWith(isLoading: true, error: null);
     try {
       final users = await repository.getAll();
       state = state.copyWith(users: users, isLoading: false);
     } catch (e) {
+      if (silent) return;
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }

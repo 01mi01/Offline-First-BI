@@ -23,6 +23,7 @@ import '../widgets/record_list.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 import '../widgets/module_gate.dart';
 import '../../application/module_permission_provider.dart';
 import '../../models/access_control.dart';
@@ -163,41 +164,44 @@ class _EventsTab extends ConsumerWidget {
             fields: fields,
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.events.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'eventos',
-                      icon: Icons.event_rounded,
-                      actionLabel: access.canCreate(AppModule.eventos)
-                          ? 'Nuevo evento'
-                          : null,
-                      onAction: access.canCreate(AppModule.eventos)
-                          ? () => _showDialog(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : AppGroupListView(
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final event = visible[index];
-                      final location = locations
-                          .where((l) => l.id == event.locationId)
-                          .firstOrNull;
-                      return _EventRow(
-                        event: event,
-                        location: location,
-                        onEdit: access.canEditOrDeactivate(AppModule.eventos)
-                            ? () => _showDialog(context, event)
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.events.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'eventos',
+                        icon: Icons.event_rounded,
+                        actionLabel: access.canCreate(AppModule.eventos)
+                            ? 'Nuevo evento'
                             : null,
-                      );
-                    },
-                  ),
+                        onAction: access.canCreate(AppModule.eventos)
+                            ? () => _showDialog(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final event = visible[index];
+                        final location = locations
+                            .where((l) => l.id == event.locationId)
+                            .firstOrNull;
+                        return _EventRow(
+                          event: event,
+                          location: location,
+                          onEdit: access.canEditOrDeactivate(AppModule.eventos)
+                              ? () => _showDialog(context, event)
+                              : null,
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),
@@ -291,37 +295,40 @@ class _LocationsTab extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.locations.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'ubicaciones',
-                      icon: Icons.place_rounded,
-                      actionLabel: access.canCreate(AppModule.ubicaciones)
-                          ? 'Nueva ubicación'
-                          : null,
-                      onAction: access.canCreate(AppModule.ubicaciones)
-                          ? () => _showDialog(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : AppGroupListView(
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final loc = visible[index];
-                      return _LocationRow(
-                        location: loc,
-                        onEdit: access.canEditOrDeactivate(AppModule.ubicaciones)
-                            ? () => _showDialog(context, loc)
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.locations.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'ubicaciones',
+                        icon: Icons.place_rounded,
+                        actionLabel: access.canCreate(AppModule.ubicaciones)
+                            ? 'Nueva ubicación'
                             : null,
-                      );
-                    },
-                  ),
+                        onAction: access.canCreate(AppModule.ubicaciones)
+                            ? () => _showDialog(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final loc = visible[index];
+                        return _LocationRow(
+                          location: loc,
+                          onEdit: access.canEditOrDeactivate(AppModule.ubicaciones)
+                              ? () => _showDialog(context, loc)
+                              : null,
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

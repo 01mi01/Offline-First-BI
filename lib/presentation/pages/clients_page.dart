@@ -19,6 +19,7 @@ import '../widgets/flat_list.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 
 class ClientsPage extends ConsumerWidget {
   const ClientsPage({super.key});
@@ -81,51 +82,54 @@ class ClientsListBody extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.clients.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'clientes',
-                      icon: Icons.person_rounded,
-                      actionLabel: access.canCreate(AppModule.clientes)
-                          ? 'Nuevo cliente'
-                          : null,
-                      onAction: access.canCreate(AppModule.clientes)
-                          ? () => _showDialog(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : AppGroupListView(
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final c = visible[index];
-                      final protected = c.isDefault
-                          ? DefaultRecords.protectedClientMessage
-                          : null;
-                      return ContactRow(
-                        name: c.name,
-                        contactInfo: c.contactInfo,
-                        isActive: c.isActive,
-                        protectedMessage: protected,
-                        onTap: () => showContactDetail(
-                          context,
-                          title: 'Detalle del cliente',
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.clients.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'clientes',
+                        icon: Icons.person_rounded,
+                        actionLabel: access.canCreate(AppModule.clientes)
+                            ? 'Nuevo cliente'
+                            : null,
+                        onAction: access.canCreate(AppModule.clientes)
+                            ? () => _showDialog(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final c = visible[index];
+                        final protected = c.isDefault
+                            ? DefaultRecords.protectedClientMessage
+                            : null;
+                        return ContactRow(
                           name: c.name,
                           contactInfo: c.contactInfo,
                           isActive: c.isActive,
                           protectedMessage: protected,
-                          onEdit: access.canEditOrDeactivate(AppModule.clientes)
-                              ? () => _showDialog(context, c)
-                              : null,
-                        ),
-                      );
-                    },
-                  ),
+                          onTap: () => showContactDetail(
+                            context,
+                            title: 'Detalle del cliente',
+                            name: c.name,
+                            contactInfo: c.contactInfo,
+                            isActive: c.isActive,
+                            protectedMessage: protected,
+                            onEdit: access.canEditOrDeactivate(AppModule.clientes)
+                                ? () => _showDialog(context, c)
+                                : null,
+                          ),
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

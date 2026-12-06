@@ -16,6 +16,7 @@ import '../widgets/app_sheet.dart';
 import '../widgets/app_style.dart';
 import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/form_style.dart';
 import '../widgets/record_detail.dart';
@@ -60,31 +61,35 @@ class UsersListBody extends ConsumerWidget {
         heroTag: 'users_list_body_fab',
         onPressed: () => showUserForm(context),
       ),
-      body: state.isLoading && state.users.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : state.error != null && state.users.isEmpty
-          ? AppEmptyState.hint(
-              icon: Icons.error_outline_rounded,
-              text: state.error!,
-            )
-          : AppGroupListView(
-              itemCount: state.users.length,
-              itemBuilder: (context, index) {
-                final user = state.users[index];
-                final self = user.id == currentId;
-                return RecordRow(
-                  key: ValueKey('user_row_${user.id}'),
-                  title: user.username,
-                  titleSuffix: self ? '(sesión actual)' : null,
-                  details: [
-                    RecordLine(user.email, maxLines: 1),
-                    RecordLine(user.appRole.label, maxLines: 1),
-                  ],
-                  pill: user.isActive ? null : userStatusBadge(user),
-                  onTap: () => showUserDetail(context, user.id),
-                );
-              },
-            ),
+      body: SyncRefresh(
+        child: state.isLoading && state.users.isEmpty
+            ? const RefreshFill(child: CircularProgressIndicator())
+            : state.error != null && state.users.isEmpty
+            ? RefreshFill(
+                child: AppEmptyState.hint(
+                  icon: Icons.error_outline_rounded,
+                  text: state.error!,
+                ),
+              )
+            : AppGroupListView(
+                itemCount: state.users.length,
+                itemBuilder: (context, index) {
+                  final user = state.users[index];
+                  final self = user.id == currentId;
+                  return RecordRow(
+                    key: ValueKey('user_row_${user.id}'),
+                    title: user.username,
+                    titleSuffix: self ? '(sesión actual)' : null,
+                    details: [
+                      RecordLine(user.email, maxLines: 1),
+                      RecordLine(user.appRole.label, maxLines: 1),
+                    ],
+                    pill: user.isActive ? null : userStatusBadge(user),
+                    onTap: () => showUserDetail(context, user.id),
+                  );
+                },
+              ),
+      ),
     );
   }
 }

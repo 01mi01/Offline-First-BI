@@ -486,6 +486,7 @@ class AppMotion {
   static const Duration expand = Duration(milliseconds: 200);
   static const Duration reveal = Duration(milliseconds: 300);
   static const Duration offlineNotice = Duration(milliseconds: 800);
+  static const Duration syncProblemNotice = Duration(minutes: 3);
   static const double quarterTurn = 0.25;
 }
 

@@ -11,17 +11,32 @@ import '../widgets/app_style.dart';
 import 'login_page.dart';
 import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/app_avatar.dart';
+import '../widgets/sync_refresh.dart';
 import 'users_page.dart';
 
 const String themeLightLabel = 'Claro';
 const String themeDarkLabel = 'Oscuro';
 const String themeSystemLabel = 'Seguir el tema del teléfono';
 const String syncSectionLabel = 'Sincronización';
+const String syncStateLabel = 'Estado';
 const String syncOnlineLabel = 'En línea';
+const String syncSyncingLabel = 'Sincronizando…';
 const String syncOfflineLabel = 'Sin conexión';
-const String syncLastLabel = 'Última sincronización';
+const String syncFailedLabel = 'No se pudo sincronizar';
+const String syncLastLabel = 'Última';
 const String syncNeverLabel = 'Sin sincronizar';
-const String syncPendingLabel = 'Registros pendientes';
+const String syncPendingLabel = 'Cambios por enviar';
+const String syncNowLabel = 'Sincronizar ahora';
+const String syncRetryLabel = 'Reintentar';
+
+String syncProblemReason(SyncProblem problem) => switch (problem) {
+  SyncProblem.access => 'La nube no aceptó la cuenta de sincronización.',
+  SyncProblem.permission => 'La nube no permitió guardar o leer los datos.',
+  SyncProblem.rejected => 'La nube rechazó algunos datos enviados.',
+  SyncProblem.conflict =>
+    'Algunos cambios chocan con datos de otro dispositivo.',
+  SyncProblem.unexpected => 'Ocurrió un error inesperado al sincronizar.',
+};
 
 Key themeOptionKey(ThemeMode mode) => Key('settings-theme-${mode.name}');
 
@@ -212,18 +227,38 @@ class SyncSettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(syncControllerProvider);
     final last = status.lastSyncAt;
+    final problem = status.problem;
+    final problemAt = status.problemAt;
+    final (IconData icon, Color color, String value) = !status.online
+        ? (Icons.cloud_off_rounded, AppColors.strongTile, syncOfflineLabel)
+        : status.syncing
+        ? (Icons.sync_rounded, AppColors.blue, syncSyncingLabel)
+        : problem != null
+        ? (Icons.sync_problem_rounded, AppColors.error, syncFailedLabel)
+        : (Icons.cloud_done_rounded, AppColors.cyan, syncOnlineLabel);
     return AppSection(
       header: syncSectionLabel,
       dividerIndent: AppMetrics.dividerIndentWithTile,
       children: [
-        _SyncValueRow(
-          key: const ValueKey('settings-sync-state'),
-          icon: status.online
-              ? Icons.cloud_done_rounded
-              : Icons.cloud_off_rounded,
-          color: AppColors.cyan,
-          title: syncSectionLabel,
-          value: status.online ? syncOnlineLabel : syncOfflineLabel,
+        Column(
+          children: [
+            _SyncValueRow(
+              key: const ValueKey('settings-sync-state'),
+              icon: icon,
+              color: color,
+              title: syncStateLabel,
+              value: value,
+              valueColor: value == syncFailedLabel ? AppColors.error : null,
+            ),
+            if (problem != null)
+              _SyncProblemNote(
+                key: const ValueKey('settings-sync-problem'),
+                reason: syncProblemReason(problem),
+                time: problemAt == null
+                    ? null
+                    : 'Último intento: ${formatDateTime(problemAt.toLocal())}',
+              ),
+          ],
         ),
         _SyncValueRow(
           key: const ValueKey('settings-sync-last'),
@@ -239,6 +274,26 @@ class SyncSettingsSection extends ConsumerWidget {
           title: syncPendingLabel,
           value: '${status.pending}',
         ),
+        AppRow(
+          key: const ValueKey('settings-sync-now'),
+          leading: AppTile(
+            icon: Icons.sync_rounded,
+            color: AppColors.cyanDark,
+            iconColor: AppColors.onDark,
+          ),
+          title: problem != null ? syncRetryLabel : syncNowLabel,
+          titleColor: AppColors.cyanDark,
+          onTap: status.syncing ? null : () => runManualSync(context, ref),
+          trailing: SizedBox.square(
+            dimension: AppIconSize.s18,
+            child: status.syncing
+                ? CircularProgressIndicator(
+                    strokeWidth: AppStroke.medium,
+                    color: AppColors.cyanDark,
+                  )
+                : null,
+          ),
+        ),
       ],
     );
   }
@@ -249,6 +304,7 @@ class _SyncValueRow extends StatelessWidget {
   final Color color;
   final String title;
   final String value;
+  final Color? valueColor;
 
   const _SyncValueRow({
     super.key,
@@ -256,6 +312,7 @@ class _SyncValueRow extends StatelessWidget {
     required this.color,
     required this.title,
     required this.value,
+    this.valueColor,
   });
 
   @override
@@ -272,12 +329,45 @@ class _SyncValueRow extends StatelessWidget {
           padding: const EdgeInsets.only(right: AppSpacing.s4),
           child: Text(
             value,
-            maxLines: 1,
+            maxLines: 2,
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
-            style: AppText.rowSubtitle(context),
+            style: AppText.rowSubtitle(context, color: valueColor),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SyncProblemNote extends StatelessWidget {
+  final String reason;
+  final String? time;
+
+  const _SyncProblemNote({super.key, required this.reason, this.time});
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = time;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16 + AppMetrics.tileSize + AppSpacing.s12,
+        0,
+        AppSpacing.s16,
+        AppSpacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            reason,
+            style: AppText.rowSubtitle(context, color: AppColors.textPrimary),
+          ),
+          if (detail != null) ...[
+            const SizedBox(height: AppSpacing.s2),
+            Text(detail, style: AppText.rowSubtitle(context)),
+          ],
+        ],
       ),
     );
   }

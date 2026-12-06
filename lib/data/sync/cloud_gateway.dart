@@ -12,11 +12,17 @@ class CloudUnavailableException implements Exception {
 class CloudRejectedException implements Exception {
   final String? code;
   final String message;
+  final bool auth;
 
-  const CloudRejectedException(this.message, {this.code});
+  const CloudRejectedException(this.message, {this.code, this.auth = false});
 
   bool get isDataConflict =>
       code != null && (code!.startsWith('23') || code!.startsWith('22'));
+
+  bool get isAccessDenied =>
+      auth || code == 'PGRST301' || code == 'PGRST302' || code == '401';
+
+  bool get isPermissionDenied => code == '42501' || code == '403';
 
   @override
   String toString() => 'CloudRejectedException($code): $message';

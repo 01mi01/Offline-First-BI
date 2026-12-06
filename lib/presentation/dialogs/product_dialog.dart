@@ -167,7 +167,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
           id: widget.product?.id,
           categoryId: _selectedCategoryId,
           name: _nameController.text.trim(),
-          description: _descController.text.trim(),
+          description: optionalText(_descController.text),
           image: _imagePath,
           priceA: priceA,
           priceB: priceB,

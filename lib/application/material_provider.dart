@@ -44,12 +44,13 @@ class MaterialNotifier extends StateNotifier<MaterialState> {
     load();
   }
 
-  Future<void> load() async {
-    state = state.copyWith(isLoading: true, error: null);
+  Future<void> load({bool silent = false}) async {
+    if (!silent) state = state.copyWith(isLoading: true, error: null);
     try {
       final data = await repository.getAllIncludingInactive();
       state = state.copyWith(materials: data, isLoading: false);
     } catch (e) {
+      if (silent) return;
       state = state.copyWith(error: e.toString(), isLoading: false);
     }
   }

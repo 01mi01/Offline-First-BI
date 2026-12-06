@@ -128,9 +128,7 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
             id: widget.location?.id,
             city: _cityController.text.trim(),
             country: _countryController.text.trim(),
-            description: _descController.text.trim().isEmpty
-                ? null
-                : _descController.text.trim(),
+            description: optionalText(_descController.text),
             isActive: _isActive,
             from: widget.from,
           );

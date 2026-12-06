@@ -19,6 +19,7 @@ import '../widgets/flat_list.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 
 class SuppliersPage extends ConsumerWidget {
   const SuppliersPage({super.key});
@@ -81,51 +82,54 @@ class SuppliersListBody extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.suppliers.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'proveedores',
-                      icon: Icons.local_shipping_rounded,
-                      actionLabel: access.canCreate(AppModule.proveedores)
-                          ? 'Nuevo proveedor'
-                          : null,
-                      onAction: access.canCreate(AppModule.proveedores)
-                          ? () => _showDialog(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : AppGroupListView(
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final s = visible[index];
-                      final protected = s.isDefault
-                          ? DefaultRecords.protectedSupplierMessage
-                          : null;
-                      return ContactRow(
-                        name: s.name,
-                        contactInfo: s.contactInfo,
-                        isActive: s.isActive,
-                        protectedMessage: protected,
-                        onTap: () => showContactDetail(
-                          context,
-                          title: 'Detalle del proveedor',
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.suppliers.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'proveedores',
+                        icon: Icons.local_shipping_rounded,
+                        actionLabel: access.canCreate(AppModule.proveedores)
+                            ? 'Nuevo proveedor'
+                            : null,
+                        onAction: access.canCreate(AppModule.proveedores)
+                            ? () => _showDialog(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final s = visible[index];
+                        final protected = s.isDefault
+                            ? DefaultRecords.protectedSupplierMessage
+                            : null;
+                        return ContactRow(
                           name: s.name,
                           contactInfo: s.contactInfo,
                           isActive: s.isActive,
                           protectedMessage: protected,
-                          onEdit: access.canEditOrDeactivate(AppModule.proveedores)
-                              ? () => _showDialog(context, s)
-                              : null,
-                        ),
-                      );
-                    },
-                  ),
+                          onTap: () => showContactDetail(
+                            context,
+                            title: 'Detalle del proveedor',
+                            name: s.name,
+                            contactInfo: s.contactInfo,
+                            isActive: s.isActive,
+                            protectedMessage: protected,
+                            onEdit: access.canEditOrDeactivate(AppModule.proveedores)
+                                ? () => _showDialog(context, s)
+                                : null,
+                          ),
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

@@ -183,7 +183,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
           .save(
             id: widget.material?.id,
             name: _nameController.text.trim(),
-            description: _descController.text.trim(),
+            description: optionalText(_descController.text),
             unitId: _selectedUnitId!,
             stock: stock,
             pricePerUnit: pricePerUnit,

@@ -99,6 +99,7 @@ class PurchasesListBody extends ConsumerWidget {
 
     return ScreenScaffold.slivers(
       title: 'Compras',
+      syncRefresh: true,
       actions: const [ProfileButton()],
       floatingActionButton: canCreate
           ? FlatFab(

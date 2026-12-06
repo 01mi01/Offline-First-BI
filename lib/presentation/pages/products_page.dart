@@ -26,6 +26,7 @@ import '../../config/rounding.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 
 class ProductsPage extends ConsumerStatefulWidget {
   const ProductsPage({super.key});
@@ -110,28 +111,31 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.products.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'productos',
-                      icon: Icons.inventory_2_rounded,
-                      actionLabel: access.canCreate(AppModule.inventario)
-                          ? 'Nuevo producto'
-                          : null,
-                      onAction: access.canCreate(AppModule.inventario)
-                          ? () => _showForm(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : _isGrid
-                ? _GridView(products: visible, priceDisplay: priceDisplay)
-                : _ListViewWidget(products: visible, priceDisplay: priceDisplay),
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.products.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'productos',
+                        icon: Icons.inventory_2_rounded,
+                        actionLabel: access.canCreate(AppModule.inventario)
+                            ? 'Nuevo producto'
+                            : null,
+                        onAction: access.canCreate(AppModule.inventario)
+                            ? () => _showForm(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : _isGrid
+                  ? _GridView(products: visible, priceDisplay: priceDisplay)
+                  : _ListViewWidget(products: visible, priceDisplay: priceDisplay),
+            ),
           ),
         ],
       ),

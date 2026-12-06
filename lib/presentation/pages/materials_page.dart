@@ -38,6 +38,7 @@ import '../widgets/filter_panel.dart';
 import '../../application/form_validation.dart';
 import '../widgets/app_style.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 import '../widgets/picker_options.dart';
 
 class MaterialsPage extends ConsumerWidget {
@@ -111,42 +112,45 @@ class MaterialsListTab extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.materials.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'materiales',
-                      icon: Icons.palette_rounded,
-                      actionLabel: access.canCreate(AppModule.materiales)
-                          ? 'Nuevo material'
-                          : null,
-                      onAction: access.canCreate(AppModule.materiales)
-                          ? () => _showDialog(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : AppGroupListView(
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final m = visible[index];
-                      final unit = units
-                          .where((u) => u.id == m.unitId)
-                          .firstOrNull;
-                      return _MaterialRow(
-                        material: m,
-                        unitName: unit?.name,
-                        unitType: unit?.type,
-                        onEdit: access.canEditOrDeactivate(AppModule.materiales)
-                            ? () => _showDialog(context, m)
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.materials.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'materiales',
+                        icon: Icons.palette_rounded,
+                        actionLabel: access.canCreate(AppModule.materiales)
+                            ? 'Nuevo material'
                             : null,
-                      );
-                    },
-                  ),
+                        onAction: access.canCreate(AppModule.materiales)
+                            ? () => _showDialog(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final m = visible[index];
+                        final unit = units
+                            .where((u) => u.id == m.unitId)
+                            .firstOrNull;
+                        return _MaterialRow(
+                          material: m,
+                          unitName: unit?.name,
+                          unitType: unit?.type,
+                          onEdit: access.canEditOrDeactivate(AppModule.materiales)
+                              ? () => _showDialog(context, m)
+                              : null,
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),
@@ -174,17 +178,64 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
   bool _loading = false;
   bool _searching = false;
 
-  Future<void> _loadUsageLog(int productId) async {
-    setState(() => _loading = true);
+  Future<void> _loadUsageLog(int productId, {bool silent = false}) async {
+    if (!silent) setState(() => _loading = true);
     final log = await ref
         .read(materialProvider.notifier)
         .getMaterialsForProduct(productId);
-    if (mounted) {
+    if (mounted && (!silent || _selectedProductId == productId)) {
       setState(() {
         _usageLog = log;
         _loading = false;
       });
     }
+  }
+
+  Widget _usageBody() {
+    if (_selectedProductId == null) {
+      return const RefreshFill(
+        child: AppEmptyState.hint(
+          icon: Icons.palette_rounded,
+          text:
+              'Seleccionar un producto para ver el registro de uso de materiales.',
+        ),
+      );
+    }
+    if (_loading) {
+      return const RefreshFill(child: CircularProgressIndicator());
+    }
+    if (_usageLog.isEmpty) {
+      return RefreshFill(
+        child: AppEmptyState.list(
+          plural: 'usos de materiales',
+          icon: Icons.history_rounded,
+        ),
+      );
+    }
+    return AppGroupListView(
+      itemCount: _usageLog.length,
+      itemBuilder: (context, index) {
+        final entry = _usageLog[index];
+        return RecordRow(
+          title: entry.materialName,
+          titleColor: entry.isCanceled
+              ? AppColors.textSecondary
+              : AppColors.textPrimary,
+          details: [
+            RecordLine(
+              'Cantidad: ${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)}',
+            ),
+            RecordLine(
+              'Bs. ${fixed2(entry.pricePerUnit)} / ${unitDisplayName(entry.materialUnitName)}',
+            ),
+          ],
+          pill: entry.isCanceled
+              ? const StatusBadge.canceled(label: 'Cancelado')
+              : null,
+          onTap: () => _showUsageDetail(entry),
+        );
+      },
+    );
   }
 
   void _showRegisterSheet() {
@@ -249,6 +300,10 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(materialProvider.select((s) => s.materials), (_, _) {
+      final productId = _selectedProductId;
+      if (productId != null) _loadUsageLog(productId, silent: true);
+    });
     final products = ref
         .watch(productProvider)
         .products
@@ -304,53 +359,9 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
 
           if (_searching)
             const Spacer()
-          else if (_selectedProductId == null)
-            const Expanded(
-              child: Center(
-                child: AppEmptyState.hint(
-                  icon: Icons.palette_rounded,
-                  text:
-                      'Seleccionar un producto para ver el registro de uso de materiales.',
-                ),
-              ),
-            )
-          else if (_loading)
-            const Expanded(child: Center(child: CircularProgressIndicator()))
-          else if (_usageLog.isEmpty)
-            Expanded(
-              child: Center(
-                child: AppEmptyState.list(
-                  plural: 'usos de materiales',
-                  icon: Icons.history_rounded,
-                ),
-              ),
-            )
           else
             Expanded(
-              child: AppGroupListView(
-                itemCount: _usageLog.length,
-                itemBuilder: (context, index) {
-                  final entry = _usageLog[index];
-                  return RecordRow(
-                    title: entry.materialName,
-                    titleColor: entry.isCanceled
-                        ? AppColors.textSecondary
-                        : AppColors.textPrimary,
-                    details: [
-                      RecordLine(
-                        'Cantidad: ${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)}',
-                      ),
-                      RecordLine(
-                        'Bs. ${fixed2(entry.pricePerUnit)} / ${unitDisplayName(entry.materialUnitName)}',
-                      ),
-                    ],
-                    pill: entry.isCanceled
-                        ? const StatusBadge.canceled(label: 'Cancelado')
-                        : null,
-                    onTap: () => _showUsageDetail(entry),
-                  );
-                },
-              ),
+              child: SyncRefresh(child: _usageBody()),
             ),
         ],
       ),

@@ -106,9 +106,7 @@ class _ClientDialogState extends ConsumerState<ClientDialog>
         .saveWithId(
           id: widget.client?.id,
           name: _nameController.text.trim(),
-          contactInfo: _contactController.text.trim().isEmpty
-              ? null
-              : _contactController.text.trim(),
+          contactInfo: optionalText(_contactController.text),
           isActive: _isActive,
           from: widget.from,
         );

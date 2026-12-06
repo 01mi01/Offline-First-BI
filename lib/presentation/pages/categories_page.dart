@@ -21,6 +21,7 @@ import '../dialogs/category_dialog.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/sync_refresh.dart';
 
 class CategoriesPage extends ConsumerStatefulWidget {
   const CategoriesPage({super.key});
@@ -80,28 +81,31 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
             ],
           ),
           Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.categories.isEmpty
-                ? Center(
-                    child: AppEmptyState.list(
-                      plural: 'categorías',
-                      icon: Icons.category_rounded,
-                      actionLabel: access.canCreate(AppModule.inventario)
-                          ? 'Nueva categoría'
-                          : null,
-                      onAction: access.canCreate(AppModule.inventario)
-                          ? () => _showForm(context, null)
-                          : null,
-                    ),
-                  )
-                : visible.isEmpty
-                ? const SingleChildScrollView(
-                    child: AppEmptyState.noMatch(),
-                  )
-                : _isGrid
-                ? _GridView(categories: visible)
-                : _ListViewWidget(categories: visible),
+            child: SyncRefresh(
+              child: state.isLoading
+                  ? const RefreshFill(child: CircularProgressIndicator())
+                  : state.categories.isEmpty
+                  ? RefreshFill(
+                      child: AppEmptyState.list(
+                        plural: 'categorías',
+                        icon: Icons.category_rounded,
+                        actionLabel: access.canCreate(AppModule.inventario)
+                            ? 'Nueva categoría'
+                            : null,
+                        onAction: access.canCreate(AppModule.inventario)
+                            ? () => _showForm(context, null)
+                            : null,
+                      ),
+                    )
+                  : visible.isEmpty
+                  ? const RefreshFill(
+                      center: false,
+                      child: AppEmptyState.noMatch(),
+                    )
+                  : _isGrid
+                  ? _GridView(categories: visible)
+                  : _ListViewWidget(categories: visible),
+            ),
           ),
         ],
       ),

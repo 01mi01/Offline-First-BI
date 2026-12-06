@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'app_sheet.dart' show SheetActionBar;
 import 'app_style.dart';
+import 'sync_refresh.dart';
 
 TextStyle? screenTitleStyle(BuildContext context) =>
     Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -97,6 +98,7 @@ class ScreenScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   final Widget? bottomBar;
   final VoidCallback? onBack;
+  final bool syncRefresh;
 
   const ScreenScaffold({
     super.key,
@@ -108,7 +110,8 @@ class ScreenScaffold extends StatelessWidget {
     this.bottomBar,
     this.onBack,
   }) : slivers = null,
-       floatingActionButton = null;
+       floatingActionButton = null,
+       syncRefresh = false;
 
   const ScreenScaffold.slivers({
     super.key,
@@ -117,6 +120,7 @@ class ScreenScaffold extends StatelessWidget {
     this.actions = const [],
     this.floatingActionButton,
     this.bottomBar,
+    this.syncRefresh = false,
   }) : body = null,
        bottom = null,
        showBack = null,
@@ -124,10 +128,15 @@ class ScreenScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = slivers != null
-        ? CustomScrollView(
+    final scroll = slivers == null
+        ? null
+        : CustomScrollView(
             slivers: [SliverToBoxAdapter(child: ScreenTitle(title)), ...slivers!],
-          )
+          );
+    final content = scroll != null
+        ? syncRefresh
+              ? SyncRefresh(child: scroll)
+              : scroll
         : NestedScrollView(
             headerSliverBuilder: (context, _) => [
               SliverToBoxAdapter(
