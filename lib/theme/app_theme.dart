@@ -366,6 +366,7 @@ class AppButtons {
 }
 
 class AppMetrics {
+  static const double rowValueMaxWidthFactor = 0.5;
   static const double groupRadius = 14;
   static const double sheetRadius = 28;
   static const double sheetTopGap = 24;
@@ -440,6 +441,7 @@ class AppSplash {
 class AppMotion {
   static const Duration expand = Duration(milliseconds: 200);
   static const Duration reveal = Duration(milliseconds: 300);
+  static const Duration offlineNotice = Duration(milliseconds: 800);
   static const double quarterTurn = 0.25;
 }
 

@@ -399,33 +399,55 @@ class PurchaseRepository {
       }
       if (blocked.isNotEmpty) return editBlockedMessage(blocked);
 
-      for (final oldItem in oldItems) {
-        final material = await (database.select(
-          database.materials,
-        )..where((m) => m.id.equals(oldItem.materialId))).getSingleOrNull();
-        if (material != null) {
-          await database.auditedStockUpdate('materials', oldItem.materialId, () async {
-            await (database.update(
-              database.materials,
-            )..where((m) => m.id.equals(oldItem.materialId))).write(
-              MaterialsCompanion(
-                stock: Value(
-                  await roundForUnit(
-                    database,
-                    material.unitId,
-                    material.stock - oldItem.quantity,
-                  ),
-                ),
-                updatedAt: Value(appNow()),
-              ),
-            );
-          });
+      final kept = <int>{};
+      final added = <PurchaseItemsCompanion>[];
+      final newPrice = <int, double>{};
+      if (isMaterial) {
+        for (final item in newItems) {
+          final materialId = item['materialId'] as int;
+          final quantity = await roundForMaterial(
+            database,
+            materialId,
+            item['quantity'] as double,
+          );
+          final unitPrice = round2(item['unitPrice'] as double);
+          final subtotal = round2(quantity * unitPrice);
+          final later = await _hasLaterPurchaseOf(
+            materialId,
+            excludingPurchaseId: purchaseId,
+            date: date,
+          );
+          if (!later && !_isFutureDated(date)) newPrice[materialId] = unitPrice;
+          final same = oldItems.where(
+            (o) =>
+                !kept.contains(o.id) &&
+                o.materialId == materialId &&
+                o.quantity == quantity &&
+                o.unitPrice == unitPrice &&
+                o.subtotal == subtotal,
+          ).firstOrNull;
+          if (same != null) {
+            kept.add(same.id);
+            continue;
+          }
+          added.add(
+            PurchaseItemsCompanion.insert(
+              purchaseId: purchaseId,
+              materialId: materialId,
+              quantity: quantity,
+              unitPrice: unitPrice,
+              subtotal: subtotal,
+            ),
+          );
         }
       }
 
-      await (database.delete(
-        database.purchaseItems,
-      )..where((pi) => pi.purchaseId.equals(purchaseId))).go();
+      for (final oldItem in oldItems) {
+        if (kept.contains(oldItem.id)) continue;
+        await (database.delete(
+          database.purchaseItems,
+        )..where((pi) => pi.id.equals(oldItem.id))).go();
+      }
 
       await (database.update(
         database.purchases,
@@ -443,59 +465,40 @@ class PurchaseRepository {
         ),
       );
 
-      if (isMaterial) {
-        for (final item in newItems) {
-          final materialId = item['materialId'] as int;
-          final quantity = await roundForMaterial(
-            database,
-            materialId,
-            item['quantity'] as double,
-          );
-          final unitPrice = round2(item['unitPrice'] as double);
+      for (final item in added) {
+        await database.into(database.purchaseItems).insert(item);
+      }
 
-          await database
-              .into(database.purchaseItems)
-              .insert(
-                PurchaseItemsCompanion.insert(
-                  purchaseId: purchaseId,
-                  materialId: materialId,
-                  quantity: quantity,
-                  unitPrice: unitPrice,
-                  subtotal: round2(quantity * unitPrice),
-                ),
+      for (final materialId in {...stockChange.keys, ...newPrice.keys}) {
+        final material = await (database.select(
+          database.materials,
+        )..where((m) => m.id.equals(materialId))).getSingleOrNull();
+        if (material == null) continue;
+        final change = stockChange[materialId] ?? 0;
+        final stock = change == 0
+            ? material.stock
+            : await roundForUnit(
+                database,
+                material.unitId,
+                material.stock + change,
               );
-
-          final later = await _hasLaterPurchaseOf(
-            materialId,
-            excludingPurchaseId: purchaseId,
-            date: date,
-          );
-          final material = await (database.select(
+        final price = newPrice[materialId];
+        final stockChanged = stock != material.stock;
+        final priceChanged = price != null && price != material.pricePerUnit;
+        if (!stockChanged && !priceChanged) continue;
+        await database.auditedStockUpdate('materials', materialId, () async {
+          await (database.update(
             database.materials,
-          )..where((m) => m.id.equals(materialId))).getSingleOrNull();
-
-          if (material != null) {
-            await database.auditedStockUpdate('materials', materialId, () async {
-              await (database.update(
-                database.materials,
-              )..where((m) => m.id.equals(materialId))).write(
-                MaterialsCompanion(
-                  stock: Value(
-                    await roundForUnit(
-                      database,
-                      material.unitId,
-                      material.stock + quantity,
-                    ),
-                  ),
-                  pricePerUnit: later || _isFutureDated(date)
-                      ? const Value.absent()
-                      : Value(unitPrice),
-                  updatedAt: Value(appNow()),
-                ),
-              );
-            });
-          }
-        }
+          )..where((m) => m.id.equals(materialId))).write(
+            MaterialsCompanion(
+              stock: stockChanged ? Value(stock) : const Value.absent(),
+              pricePerUnit: priceChanged
+                  ? Value(price)
+                  : const Value.absent(),
+              updatedAt: Value(appNow()),
+            ),
+          );
+        });
       }
       await database.recordChange(
         module: AuditModule.compras,

@@ -141,6 +141,19 @@ void main() {
 
   test('S3-HU16-04 a connection lost in the middle of a sync keeps the '
       'records pending and sends them later without losing changes', () async {
+    await a.engine.run();
+    await a.db
+        .into(a.db.locations)
+        .insert(
+          LocationsCompanion.insert(
+            city: 'La Paz',
+            country: 'Bolivia',
+            description: const Value('Calacoto'),
+          ),
+        );
+    await a.db
+        .into(a.db.suppliers)
+        .insert(SuppliersCompanion.insert(name: 'Parker Thread Co.'));
     for (final name in ['Daniel Anderson', 'Laura Thompson', 'Robert Clark']) {
       await saveClient(a, name);
     }

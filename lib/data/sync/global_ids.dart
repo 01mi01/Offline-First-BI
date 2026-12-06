@@ -35,6 +35,21 @@ String fixedGlobalId(String key) {
 
 String seedGlobalId(String table, int id) => fixedGlobalId('seed/$table/$id');
 
+const int seedUpdatedAt = 946684800;
+
+bool isSeedVersion(Object? updatedAt) =>
+    updatedAt is int && updatedAt <= seedUpdatedAt;
+
+Future<void> markSeedVersion(AppDatabase db) async {
+  for (final table in syncedTableNames) {
+    if (table == 'audit_logs') continue;
+    await db.customStatement(
+      'UPDATE "$table" SET updated_at = ? WHERE sincronizado = 0',
+      [seedUpdatedAt],
+    );
+  }
+}
+
 Future<Map<int, String>> globalIdsOf(AppDatabase db, String table) async {
   final rows = await db
       .customSelect(
@@ -114,6 +129,7 @@ Future<int> assignGlobalIds(AppDatabase db, {bool seed = false}) {
         final items = table.items;
         if (items != null) await assign(items.table);
       }
+      if (seed) await markSeedVersion(db);
       return assigned;
     }),
   );

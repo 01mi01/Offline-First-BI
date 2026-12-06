@@ -11,6 +11,32 @@ as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'sync_client')::boolean, false)
 $$;
 
+create table if not exists private.sync_clock (
+  id boolean primary key default true check (id),
+  last_stamp timestamptz not null
+);
+
+insert into private.sync_clock (id, last_stamp)
+values (true, clock_timestamp())
+on conflict (id) do nothing;
+
+revoke all on private.sync_clock from public, anon, authenticated;
+
+create or replace function private.next_sync_stamp()
+returns timestamptz
+language sql
+security definer
+set search_path = ''
+as $$
+  update private.sync_clock
+  set last_stamp = greatest(clock_timestamp(), last_stamp + interval '1 microsecond')
+  where id
+  returning last_stamp;
+$$;
+
+revoke all on function private.next_sync_stamp() from public, anon;
+grant execute on function private.next_sync_stamp() to authenticated;
+
 create or replace function private.sync_guard()
 returns trigger
 language plpgsql
@@ -32,7 +58,7 @@ begin
       );
     end if;
   end if;
-  new.synced_at := clock_timestamp();
+  new.synced_at := private.next_sync_stamp();
   return new;
 end
 $$;
@@ -54,7 +80,7 @@ set search_path = ''
 as $$
 begin
   new.updated_at := date_trunc('second', coalesce(new.updated_at, now()));
-  new.synced_at := clock_timestamp();
+  new.synced_at := private.next_sync_stamp();
   return new;
 end
 $$;
@@ -66,7 +92,7 @@ set search_path = ''
 as $$
 begin
   execute format(
-    'update public.%I set synced_at = clock_timestamp() where id = $1',
+    'update public.%I set synced_at = private.next_sync_stamp() where id = $1',
     tg_argv[0]
   ) using (to_jsonb(new) ->> tg_argv[1])::uuid;
   return null;

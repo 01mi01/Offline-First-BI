@@ -26,8 +26,7 @@ class _Unresolved implements Exception {
 class SyncEngine {
   static const int pageSize = 200;
   static const int batchSize = 100;
-  static const Duration overlap = Duration(minutes: 1);
-  static const String _zeroId = '00000000-0000-0000-0000-000000000000';
+  static const Duration frameBudget = Duration(milliseconds: 8);
 
   final AppDatabase db;
   final CloudGateway cloud;
@@ -49,6 +48,7 @@ class SyncEngine {
     _skipped = 0;
     await assignGlobalIds(db);
     await cloud.connect();
+    if (await _hasPendingSeed()) await _pull();
     await _push();
     await _pull();
     await _downloadMissingImages();
@@ -58,6 +58,19 @@ class SyncEngine {
 
   static int _nowSeconds() =>
       DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
+
+  Future<bool> _hasPendingSeed() async {
+    for (final table in syncedTableNames) {
+      if (table == 'audit_logs') continue;
+      final rows = await _rows(
+        'SELECT 1 FROM "$table" WHERE sincronizado = 0 AND updated_at <= ? '
+        'LIMIT 1',
+        [seedUpdatedAt],
+      );
+      if (rows.isNotEmpty) return true;
+    }
+    return false;
+  }
 
   Map<String, Object> _columns(String table) => {
     for (final column
@@ -250,7 +263,12 @@ class SyncEngine {
   ) async {
     if (sent.isEmpty) return;
     await db.transaction(() async {
+      final budget = Stopwatch()..start();
       for (final entry in sent.entries) {
+        if (budget.elapsed > frameBudget) {
+          await Future<void>.delayed(Duration.zero);
+          budget.reset();
+        }
         final current = await _rows(
           'SELECT * FROM "${spec.name}" WHERE id = ?',
           [entry.key],
@@ -393,11 +411,10 @@ class SyncEngine {
       [table],
     );
     if (rows.isEmpty) return null;
-    final from = DateTime.parse(rows.first['synced_at'] as String)
-        .subtract(overlap)
-        .toUtc()
-        .toIso8601String();
-    return CloudCursor(from, _zeroId);
+    return CloudCursor(
+      _normalized(rows.first['synced_at']),
+      rows.first['record_id'] as String,
+    );
   }
 
   static String _normalized(Object? syncedAt) =>
@@ -449,7 +466,12 @@ class SyncEngine {
         for (final table in refTables) table: await _localIds(table),
       };
       var processed = 0;
+      final budget = Stopwatch()..start();
       for (final remote in page) {
+        if (budget.elapsed > frameBudget) {
+          await Future<void>.delayed(Duration.zero);
+          budget.reset();
+        }
         final outcome = await _applyRow(spec, remote, reverse, directory);
         if (outcome == _Outcome.unresolved) break;
         if (outcome == _Outcome.applied) _pulled++;
@@ -582,7 +604,7 @@ class SyncEngine {
       final pending = local['sincronizado'] == 0;
       final localUpdated = local['updated_at'] as int? ?? 0;
       final wins = pending
-          ? remoteUpdated > localUpdated
+          ? remoteUpdated > localUpdated || isSeedVersion(localUpdated)
           : remoteUpdated >= localUpdated;
       if (!wins) return _Outcome.unchanged;
       final localId = local['id'] as int;

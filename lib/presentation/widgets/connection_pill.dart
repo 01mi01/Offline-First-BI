@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,14 +9,51 @@ import '../../theme/app_theme.dart';
 const String offlineLabel = 'Sin conexión';
 const Key offlinePillKey = ValueKey('offline-pill');
 
-class ConnectionPillOverlay extends ConsumerWidget {
+class ConnectionPillOverlay extends ConsumerStatefulWidget {
   final Widget child;
 
   const ConnectionPillOverlay({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(syncControllerProvider.select((s) => s.online));
+  ConsumerState<ConnectionPillOverlay> createState() =>
+      _ConnectionPillOverlayState();
+}
+
+class _ConnectionPillOverlayState extends ConsumerState<ConnectionPillOverlay> {
+  Timer? _showTimer;
+  late bool _online;
+
+  @override
+  void initState() {
+    super.initState();
+    _online = ref.read(syncControllerProvider).online;
+  }
+
+  @override
+  void dispose() {
+    _showTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onStatus(bool online) {
+    _showTimer?.cancel();
+    if (online) {
+      if (!_online) setState(() => _online = true);
+      return;
+    }
+    _showTimer = Timer(AppMotion.offlineNotice, () {
+      if (mounted) setState(() => _online = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<bool>(
+      syncControllerProvider.select((s) => s.online),
+      (_, online) => _onStatus(online),
+    );
+    final online = _online;
+    final child = widget.child;
     return Stack(
       children: [
         child,

@@ -13,6 +13,7 @@ import '../../application/purchase_provider.dart';
 import '../../application/report_provider.dart';
 import '../../application/sale_provider.dart';
 import '../../application/supplier_provider.dart';
+import '../../application/sync_provider.dart';
 import '../../application/today_provider.dart';
 import '../../config/app_clock.dart';
 import '../../models/bi_config.dart';
@@ -83,6 +84,18 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<bool>(syncControllerProvider.select((s) => s.syncing), (
+      previous,
+      syncing,
+    ) {
+      if (previous != true || syncing) return;
+      if (ref.read(saleProvider).error != null) {
+        ref.read(saleProvider.notifier).load();
+      }
+      if (ref.read(purchaseProvider).error != null) {
+        ref.read(purchaseProvider.notifier).load();
+      }
+    });
     final user = ref.watch(authProvider).user;
     final readable = ref.watch(readableModulesProvider).valueOrNull;
     final access = HomeAccess.from(readable ?? const []);

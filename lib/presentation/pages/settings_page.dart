@@ -232,14 +232,13 @@ class SyncSettingsSection extends ConsumerWidget {
           title: syncLastLabel,
           value: last == null ? syncNeverLabel : formatDateTime(last.toLocal()),
         ),
-        if (status.pending > 0)
-          _SyncValueRow(
-            key: const ValueKey('settings-sync-pending'),
-            icon: Icons.cloud_upload_rounded,
-            color: AppColors.strongTile,
-            title: syncPendingLabel,
-            value: '${status.pending}',
-          ),
+        _SyncValueRow(
+          key: const ValueKey('settings-sync-pending'),
+          icon: Icons.cloud_upload_rounded,
+          color: AppColors.strongTile,
+          title: syncPendingLabel,
+          value: '${status.pending}',
+        ),
       ],
     );
   }
@@ -264,15 +263,20 @@ class _SyncValueRow extends StatelessWidget {
     return AppRow(
       leading: AppTile(icon: icon, color: color, iconColor: AppColors.onDark),
       title: title,
-      trailingFlex: 3,
-      trailing: Padding(
-        padding: const EdgeInsets.only(right: AppSpacing.s4),
-        child: Text(
-          value,
-          maxLines: 1,
-          textAlign: TextAlign.right,
-          overflow: TextOverflow.ellipsis,
-          style: AppText.rowSubtitle(context),
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width *
+              AppMetrics.rowValueMaxWidthFactor,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.s4),
+          child: Text(
+            value,
+            maxLines: 1,
+            textAlign: TextAlign.right,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.rowSubtitle(context),
+          ),
         ),
       ),
     );

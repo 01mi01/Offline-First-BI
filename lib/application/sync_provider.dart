@@ -10,6 +10,7 @@ import '../data/sync/supabase_gateway.dart';
 import '../data/sync/sync_engine.dart';
 import '../data/sync/sync_tables.dart';
 import 'audit_provider.dart';
+import 'auth_provider.dart';
 import 'category_provider.dart';
 import 'client_provider.dart';
 import 'database_provider.dart';
@@ -102,6 +103,7 @@ class SyncController extends StateNotifier<SyncStatus> {
   final SyncEngine? engine;
   final NetworkMonitor? network;
   final void Function()? onPulled;
+  final bool Function()? canReload;
   final Duration changeDelay;
   final Duration retryDelay;
 
@@ -110,6 +112,7 @@ class SyncController extends StateNotifier<SyncStatus> {
     this.engine,
     this.network,
     this.onPulled,
+    this.canReload,
     this.changeDelay = defaultChangeDelay,
     this.retryDelay = defaultRetryDelay,
   }) : super(const SyncStatus());
@@ -120,6 +123,8 @@ class SyncController extends StateNotifier<SyncStatus> {
   Timer? _retryTimer;
   bool _running = false;
   bool _again = false;
+  bool _reloadPending = false;
+  int _networkEpoch = 0;
   bool _started = false;
 
   Future<void> start() async {
@@ -153,8 +158,14 @@ class SyncController extends StateNotifier<SyncStatus> {
 
   void _onNetwork(bool connected) {
     if (!mounted) return;
-    state = state.copyWith(network: connected);
-    if (connected) unawaited(syncNow());
+    _networkEpoch++;
+    state = connected
+        ? state.copyWith(network: true, reachable: true)
+        : state.copyWith(network: false);
+    if (connected) {
+      _retryTimer?.cancel();
+      unawaited(syncNow());
+    }
   }
 
   void _onLocalChange() {
@@ -176,20 +187,28 @@ class SyncController extends StateNotifier<SyncStatus> {
     if (!state.network) return;
     _running = true;
     _retryTimer?.cancel();
+    final networkEpochAtStart = _networkEpoch;
     state = state.copyWith(syncing: true);
     try {
       final report = await engine.run();
       if (mounted) state = state.copyWith(reachable: true);
-      if (report.pulled > 0) onPulled?.call();
+      if (report.pulled > 0) _reloadPending = true;
     } on CloudUnavailableException {
+      _reloadPending = true;
       if (mounted) {
-        state = state.copyWith(reachable: false);
+        if (networkEpochAtStart == _networkEpoch) {
+          state = state.copyWith(reachable: false);
+        } else {
+          _again = true;
+        }
         _retryTimer = Timer(retryDelay, () => unawaited(syncNow()));
       }
     } catch (_) {
+      _reloadPending = true;
       if (mounted) state = state.copyWith(reachable: true);
     } finally {
       _running = false;
+      reloadIfPending();
       if (mounted) state = state.copyWith(syncing: false);
       await refreshLocal();
       if (_again && mounted) {
@@ -197,6 +216,19 @@ class SyncController extends StateNotifier<SyncStatus> {
         unawaited(syncNow());
       }
     }
+  }
+
+  void reloadIfPending() {
+    if (!_reloadPending || !mounted) return;
+    if (!(canReload?.call() ?? true)) return;
+    _reloadPending = false;
+    onPulled?.call();
+  }
+
+  void sessionOpened() {
+    if (!mounted) return;
+    _reloadPending = true;
+    if (!_running) reloadIfPending();
   }
 
   @override
@@ -273,7 +305,7 @@ final syncControllerProvider =
       final db = ref.watch(databaseProvider);
       final cloud = ref.watch(cloudGatewayProvider);
       final images = ref.watch(imageStorageProvider);
-      return SyncController(
+      final controller = SyncController(
         db: db,
         engine: cloud == null
             ? null
@@ -284,5 +316,13 @@ final syncControllerProvider =
               ),
         network: ref.watch(networkMonitorProvider),
         onPulled: () => reloadSyncedData(ref),
+        canReload: () => db.sensitiveData.sessionActive,
       );
+      ref.listen<int?>(authProvider.select((s) => s.user?.id), (
+        previous,
+        next,
+      ) {
+        if (next != null && next != previous) controller.sessionOpened();
+      });
+      return controller;
     });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import 'focus_utils.dart';
 
 class AppMenuOption<T> {
   final T value;
@@ -87,7 +88,15 @@ class AppMenuButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!matchWidth) return _menu(null);
-    return LayoutBuilder(builder: (context, constraints) => _menu(constraints));
+    return Listener(
+      onPointerDown: (_) {
+        if (enabled) dismissKeyboard();
+      },
+      child: matchWidth
+          ? LayoutBuilder(
+              builder: (context, constraints) => _menu(constraints),
+            )
+          : _menu(null),
+    );
   }
 }

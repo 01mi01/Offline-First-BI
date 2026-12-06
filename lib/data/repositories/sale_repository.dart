@@ -296,27 +296,51 @@ class SaleRepository {
         database.saleItems,
       )..where((si) => si.saleId.equals(saleId))).get();
 
+      final stockChange = <int, int>{};
       for (final oldItem in oldItems) {
-        final product = await (database.select(
-          database.products,
-        )..where((p) => p.id.equals(oldItem.productId))).getSingleOrNull();
-        if (product != null) {
-          await database.auditedStockUpdate('products', oldItem.productId, () async {
-            await (database.update(
-              database.products,
-            )..where((p) => p.id.equals(oldItem.productId))).write(
-              ProductsCompanion(
-                stock: Value(product.stock + oldItem.quantity),
-                updatedAt: Value(appNow()),
-              ),
-            );
-          });
+        stockChange[oldItem.productId] =
+            (stockChange[oldItem.productId] ?? 0) + oldItem.quantity;
+      }
+      final kept = <int>{};
+      final added = <SaleItemsCompanion>[];
+      for (final item in newItems) {
+        final productId = item['productId'] as int;
+        final quantity = item['quantity'] as int;
+        final unitPrice = round2(item['unitPrice'] as double);
+        final priceType = item['priceType'] as String? ?? 'A';
+        final subtotal = round2(quantity * unitPrice);
+        stockChange[productId] = (stockChange[productId] ?? 0) - quantity;
+        final same = oldItems.where(
+          (o) =>
+              !kept.contains(o.id) &&
+              o.productId == productId &&
+              o.quantity == quantity &&
+              o.unitPrice == unitPrice &&
+              o.priceType == priceType &&
+              o.subtotal == subtotal,
+        ).firstOrNull;
+        if (same != null) {
+          kept.add(same.id);
+          continue;
         }
+        added.add(
+          SaleItemsCompanion.insert(
+            saleId: saleId,
+            productId: productId,
+            quantity: quantity,
+            unitPrice: unitPrice,
+            priceType: Value(priceType),
+            subtotal: subtotal,
+          ),
+        );
       }
 
-      await (database.delete(
-        database.saleItems,
-      )..where((si) => si.saleId.equals(saleId))).go();
+      for (final oldItem in oldItems) {
+        if (kept.contains(oldItem.id)) continue;
+        await (database.delete(
+          database.saleItems,
+        )..where((si) => si.id.equals(oldItem.id))).go();
+      }
 
       final resolvedClientId = clientId ?? await _defaultClientId();
       await (database.update(
@@ -335,42 +359,29 @@ class SaleRepository {
         ),
       );
 
-      for (final item in newItems) {
-        final productId = item['productId'] as int;
-        final quantity = item['quantity'] as int;
-        final unitPrice = round2(item['unitPrice'] as double);
-        final priceType = item['priceType'] as String? ?? 'A';
+      for (final item in added) {
+        await database.into(database.saleItems).insert(item);
+      }
 
-        await database
-            .into(database.saleItems)
-            .insert(
-              SaleItemsCompanion.insert(
-                saleId: saleId,
-                productId: productId,
-                quantity: quantity,
-                unitPrice: unitPrice,
-                priceType: Value(priceType),
-                subtotal: round2(quantity * unitPrice),
-              ),
-            );
-
+      for (final entry in stockChange.entries) {
+        if (entry.value == 0) continue;
         final product = await (database.select(
           database.products,
-        )..where((p) => p.id.equals(productId))).getSingleOrNull();
-
-        if (product != null) {
-          final newStock = product.stock - quantity;
-          await database.auditedStockUpdate('products', productId, () async {
-            await (database.update(
-              database.products,
-            )..where((p) => p.id.equals(productId))).write(
-              ProductsCompanion(
-                stock: Value(newStock < 0 ? 0 : newStock),
-                updatedAt: Value(appNow()),
-              ),
-            );
-          });
-        }
+        )..where((p) => p.id.equals(entry.key))).getSingleOrNull();
+        if (product == null) continue;
+        final raw = product.stock + entry.value;
+        final newStock = raw < 0 ? 0 : raw;
+        if (newStock == product.stock) continue;
+        await database.auditedStockUpdate('products', entry.key, () async {
+          await (database.update(
+            database.products,
+          )..where((p) => p.id.equals(entry.key))).write(
+            ProductsCompanion(
+              stock: Value(newStock),
+              updatedAt: Value(appNow()),
+            ),
+          );
+        });
       }
       await database.recordChange(
         module: AuditModule.ventas,

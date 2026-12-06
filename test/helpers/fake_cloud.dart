@@ -9,6 +9,7 @@ class FakeCloud implements CloudGateway {
   final Map<String, Uint8List> images = {};
   DateTime clock = DateTime.utc(2026, 1, 1);
   int calls = 0;
+  int pulledRows = 0;
   int? failAfterCalls;
   bool offline = false;
 
@@ -190,6 +191,7 @@ class FakeCloud implements CloudGateway {
       result.add(copy);
       if (result.length == limit) break;
     }
+    pulledRows += result.length;
     return result;
   }
 
