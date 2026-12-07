@@ -6,6 +6,7 @@ import '../../config/rounding.dart';
 import '../../theme/app_theme.dart';
 import 'form_style.dart';
 import 'form_widgets.dart';
+import 'decimal_input.dart';
 
 const String priceInfoMessage =
     'Se puede ingresar el precio por unidad o el total pagado, el otro se '
@@ -113,7 +114,7 @@ class LinkedPriceFields extends StatelessWidget {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: controller.price,
             keyboardType: TextInputType.number,
-            inputFormatters: [_decimalFormatter],
+            inputFormatters: [decimalCommaFormatter, _decimalFormatter],
             decoration: InputDecoration(labelText: labelText, hintText: '0.00'),
             onChanged: (_) {
               controller.priceTyped();
@@ -133,7 +134,7 @@ class LinkedPriceFields extends StatelessWidget {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: controller.total,
             keyboardType: TextInputType.number,
-            inputFormatters: [_decimalFormatter],
+            inputFormatters: [decimalCommaFormatter, _decimalFormatter],
             decoration: InputDecoration(labelText: labelText, hintText: '0.00'),
             onChanged: (_) {
               controller.totalTyped();

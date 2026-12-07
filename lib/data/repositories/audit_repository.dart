@@ -183,7 +183,7 @@ class AuditRepository {
     if (!database.auditing) return;
     await database.recordAudit(
       module: AuditModule.businessIntelligence,
-      action: AuditAction.create,
+      action: AuditAction.generate,
       entity: 'bi_report',
       after: await _biReportSummary(config),
     );

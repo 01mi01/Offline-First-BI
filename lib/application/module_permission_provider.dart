@@ -114,7 +114,7 @@ class EmployeePermissionsService {
     final permissions = await repository.getPermissions(userId);
     return {
       for (final module in AppModule.configurable)
-        module: permissions[module] ?? PermissionSet.none,
+        module: (permissions[module] ?? PermissionSet.none).normalized,
     };
   }
 

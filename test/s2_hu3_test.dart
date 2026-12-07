@@ -465,9 +465,9 @@ void main() {
         'quick-add from ventas, compras and eventos without the other modules',
         () async {
           await employeeWith({
-            AppModule.ventas: const PermissionSet(create: true),
-            AppModule.compras: const PermissionSet(create: true),
-            AppModule.eventos: const PermissionSet(create: true),
+            AppModule.ventas: const PermissionSet(read: true, create: true),
+            AppModule.compras: const PermissionSet(read: true, create: true),
+            AppModule.eventos: const PermissionSet(read: true, create: true),
           });
           final client = await c
               .read(clientProvider.notifier)

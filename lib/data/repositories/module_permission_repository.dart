@@ -68,7 +68,7 @@ class ModulePermissionRepository {
         if (!module.commercial) continue;
         final moduleId = moduleIds[module.dbName];
         if (moduleId == null) continue;
-        final p = entry.value;
+        final p = entry.value.normalized;
         final companion = ModulePermissionsCompanion(
           canRead: Value(p.read),
           canCreate: module.readOnly ? const Value.absent() : Value(p.create),

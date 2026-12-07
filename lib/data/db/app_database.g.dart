@@ -12841,6 +12841,285 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursor> {
   }
 }
 
+class $LoginAttemptsTable extends LoginAttempts
+    with TableInfo<$LoginAttemptsTable, LoginAttempt> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LoginAttemptsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passwordFailuresMeta = const VerificationMeta(
+    'passwordFailures',
+  );
+  @override
+  late final GeneratedColumn<int> passwordFailures = GeneratedColumn<int>(
+    'password_failures',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _codeFailuresMeta = const VerificationMeta(
+    'codeFailures',
+  );
+  @override
+  late final GeneratedColumn<int> codeFailures = GeneratedColumn<int>(
+    'code_failures',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    username,
+    passwordFailures,
+    codeFailures,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'login_attempts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LoginAttempt> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    if (data.containsKey('password_failures')) {
+      context.handle(
+        _passwordFailuresMeta,
+        passwordFailures.isAcceptableOrUnknown(
+          data['password_failures']!,
+          _passwordFailuresMeta,
+        ),
+      );
+    }
+    if (data.containsKey('code_failures')) {
+      context.handle(
+        _codeFailuresMeta,
+        codeFailures.isAcceptableOrUnknown(
+          data['code_failures']!,
+          _codeFailuresMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {username};
+  @override
+  LoginAttempt map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LoginAttempt(
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      passwordFailures: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}password_failures'],
+      )!,
+      codeFailures: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}code_failures'],
+      )!,
+    );
+  }
+
+  @override
+  $LoginAttemptsTable createAlias(String alias) {
+    return $LoginAttemptsTable(attachedDatabase, alias);
+  }
+}
+
+class LoginAttempt extends DataClass implements Insertable<LoginAttempt> {
+  final String username;
+  final int passwordFailures;
+  final int codeFailures;
+  const LoginAttempt({
+    required this.username,
+    required this.passwordFailures,
+    required this.codeFailures,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['username'] = Variable<String>(username);
+    map['password_failures'] = Variable<int>(passwordFailures);
+    map['code_failures'] = Variable<int>(codeFailures);
+    return map;
+  }
+
+  LoginAttemptsCompanion toCompanion(bool nullToAbsent) {
+    return LoginAttemptsCompanion(
+      username: Value(username),
+      passwordFailures: Value(passwordFailures),
+      codeFailures: Value(codeFailures),
+    );
+  }
+
+  factory LoginAttempt.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LoginAttempt(
+      username: serializer.fromJson<String>(json['username']),
+      passwordFailures: serializer.fromJson<int>(json['passwordFailures']),
+      codeFailures: serializer.fromJson<int>(json['codeFailures']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'username': serializer.toJson<String>(username),
+      'passwordFailures': serializer.toJson<int>(passwordFailures),
+      'codeFailures': serializer.toJson<int>(codeFailures),
+    };
+  }
+
+  LoginAttempt copyWith({
+    String? username,
+    int? passwordFailures,
+    int? codeFailures,
+  }) => LoginAttempt(
+    username: username ?? this.username,
+    passwordFailures: passwordFailures ?? this.passwordFailures,
+    codeFailures: codeFailures ?? this.codeFailures,
+  );
+  LoginAttempt copyWithCompanion(LoginAttemptsCompanion data) {
+    return LoginAttempt(
+      username: data.username.present ? data.username.value : this.username,
+      passwordFailures: data.passwordFailures.present
+          ? data.passwordFailures.value
+          : this.passwordFailures,
+      codeFailures: data.codeFailures.present
+          ? data.codeFailures.value
+          : this.codeFailures,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoginAttempt(')
+          ..write('username: $username, ')
+          ..write('passwordFailures: $passwordFailures, ')
+          ..write('codeFailures: $codeFailures')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(username, passwordFailures, codeFailures);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LoginAttempt &&
+          other.username == this.username &&
+          other.passwordFailures == this.passwordFailures &&
+          other.codeFailures == this.codeFailures);
+}
+
+class LoginAttemptsCompanion extends UpdateCompanion<LoginAttempt> {
+  final Value<String> username;
+  final Value<int> passwordFailures;
+  final Value<int> codeFailures;
+  final Value<int> rowid;
+  const LoginAttemptsCompanion({
+    this.username = const Value.absent(),
+    this.passwordFailures = const Value.absent(),
+    this.codeFailures = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LoginAttemptsCompanion.insert({
+    required String username,
+    this.passwordFailures = const Value.absent(),
+    this.codeFailures = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : username = Value(username);
+  static Insertable<LoginAttempt> custom({
+    Expression<String>? username,
+    Expression<int>? passwordFailures,
+    Expression<int>? codeFailures,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (username != null) 'username': username,
+      if (passwordFailures != null) 'password_failures': passwordFailures,
+      if (codeFailures != null) 'code_failures': codeFailures,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LoginAttemptsCompanion copyWith({
+    Value<String>? username,
+    Value<int>? passwordFailures,
+    Value<int>? codeFailures,
+    Value<int>? rowid,
+  }) {
+    return LoginAttemptsCompanion(
+      username: username ?? this.username,
+      passwordFailures: passwordFailures ?? this.passwordFailures,
+      codeFailures: codeFailures ?? this.codeFailures,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (passwordFailures.present) {
+      map['password_failures'] = Variable<int>(passwordFailures.value);
+    }
+    if (codeFailures.present) {
+      map['code_failures'] = Variable<int>(codeFailures.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoginAttemptsCompanion(')
+          ..write('username: $username, ')
+          ..write('passwordFailures: $passwordFailures, ')
+          ..write('codeFailures: $codeFailures, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13041,6 +13320,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SesionLocalTable sesionLocal = $SesionLocalTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
+  late final $LoginAttemptsTable loginAttempts = $LoginAttemptsTable(this);
   late final Index auditLogsCreatedAt = Index(
     'audit_logs_created_at',
     'CREATE INDEX audit_logs_created_at ON audit_logs (created_at)',
@@ -13135,6 +13415,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncParentPurchaseItemsUpdate,
     sesionLocal,
     syncCursors,
+    loginAttempts,
     auditLogsCreatedAt,
     auditLogsUserCreated,
     auditLogsModuleCreated,
@@ -24012,6 +24293,172 @@ typedef $$SyncCursorsTableProcessedTableManager =
       SyncCursor,
       PrefetchHooks Function()
     >;
+typedef $$LoginAttemptsTableCreateCompanionBuilder =
+    LoginAttemptsCompanion Function({
+      required String username,
+      Value<int> passwordFailures,
+      Value<int> codeFailures,
+      Value<int> rowid,
+    });
+typedef $$LoginAttemptsTableUpdateCompanionBuilder =
+    LoginAttemptsCompanion Function({
+      Value<String> username,
+      Value<int> passwordFailures,
+      Value<int> codeFailures,
+      Value<int> rowid,
+    });
+
+class $$LoginAttemptsTableFilterComposer
+    extends Composer<_$AppDatabase, $LoginAttemptsTable> {
+  $$LoginAttemptsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get passwordFailures => $composableBuilder(
+    column: $table.passwordFailures,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get codeFailures => $composableBuilder(
+    column: $table.codeFailures,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LoginAttemptsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LoginAttemptsTable> {
+  $$LoginAttemptsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get passwordFailures => $composableBuilder(
+    column: $table.passwordFailures,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get codeFailures => $composableBuilder(
+    column: $table.codeFailures,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LoginAttemptsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LoginAttemptsTable> {
+  $$LoginAttemptsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<int> get passwordFailures => $composableBuilder(
+    column: $table.passwordFailures,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get codeFailures => $composableBuilder(
+    column: $table.codeFailures,
+    builder: (column) => column,
+  );
+}
+
+class $$LoginAttemptsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LoginAttemptsTable,
+          LoginAttempt,
+          $$LoginAttemptsTableFilterComposer,
+          $$LoginAttemptsTableOrderingComposer,
+          $$LoginAttemptsTableAnnotationComposer,
+          $$LoginAttemptsTableCreateCompanionBuilder,
+          $$LoginAttemptsTableUpdateCompanionBuilder,
+          (
+            LoginAttempt,
+            BaseReferences<_$AppDatabase, $LoginAttemptsTable, LoginAttempt>,
+          ),
+          LoginAttempt,
+          PrefetchHooks Function()
+        > {
+  $$LoginAttemptsTableTableManager(_$AppDatabase db, $LoginAttemptsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LoginAttemptsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LoginAttemptsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LoginAttemptsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> username = const Value.absent(),
+                Value<int> passwordFailures = const Value.absent(),
+                Value<int> codeFailures = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LoginAttemptsCompanion(
+                username: username,
+                passwordFailures: passwordFailures,
+                codeFailures: codeFailures,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String username,
+                Value<int> passwordFailures = const Value.absent(),
+                Value<int> codeFailures = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LoginAttemptsCompanion.insert(
+                username: username,
+                passwordFailures: passwordFailures,
+                codeFailures: codeFailures,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LoginAttemptsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LoginAttemptsTable,
+      LoginAttempt,
+      $$LoginAttemptsTableFilterComposer,
+      $$LoginAttemptsTableOrderingComposer,
+      $$LoginAttemptsTableAnnotationComposer,
+      $$LoginAttemptsTableCreateCompanionBuilder,
+      $$LoginAttemptsTableUpdateCompanionBuilder,
+      (
+        LoginAttempt,
+        BaseReferences<_$AppDatabase, $LoginAttemptsTable, LoginAttempt>,
+      ),
+      LoginAttempt,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -24060,4 +24507,6 @@ class $AppDatabaseManager {
       $$SesionLocalTableTableManager(_db, _db.sesionLocal);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
+  $$LoginAttemptsTableTableManager get loginAttempts =>
+      $$LoginAttemptsTableTableManager(_db, _db.loginAttempts);
 }

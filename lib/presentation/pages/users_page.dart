@@ -241,7 +241,8 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
     ];
 
     return AppSheetScaffold(
-      title: 'Detalle del usuario',
+      title: 'Usuario',
+      subtitle: user.username,
       expand: false,
       actions: Column(
         mainAxisSize: MainAxisSize.min,

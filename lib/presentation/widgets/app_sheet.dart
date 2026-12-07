@@ -6,6 +6,7 @@ import 'app_style.dart';
 import 'form_sheet_route.dart';
 import 'form_style.dart';
 import 'form_widgets.dart';
+import 'focus_utils.dart';
 
 WidgetBuilder _sheetBuilder(
   MediaQueryData media,
@@ -47,6 +48,7 @@ Future<T?> showAppSheet<T>(
   required WidgetBuilder builder,
   double? heightFactor,
 }) {
+  dismissKeyboard();
   final media = MediaQuery.of(context);
   final maxHeight = media.size.height - media.padding.top - AppMetrics.sheetTopGap;
   return showModalBottomSheet<T>(
@@ -67,6 +69,7 @@ Future<T?> showFormSheet<T>(
   required WidgetBuilder builder,
   double? heightFactor,
 }) {
+  dismissKeyboard();
   final media = MediaQuery.of(context);
   final maxHeight = media.size.height - media.padding.top - AppMetrics.sheetTopGap;
   final navigator = Navigator.of(context);
@@ -90,6 +93,7 @@ Future<T?> showFormSheet<T>(
 
 class AppSheetScaffold extends StatelessWidget {
   final String title;
+  final String? subtitle;
   final Key? titleKey;
   final Widget child;
   final Widget? actions;
@@ -98,6 +102,7 @@ class AppSheetScaffold extends StatelessWidget {
   const AppSheetScaffold({
     super.key,
     required this.title,
+    this.subtitle,
     this.titleKey,
     required this.child,
     this.actions,
@@ -110,22 +115,39 @@ class AppSheetScaffold extends StatelessWidget {
     return Column(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       children: [
-        SizedBox(
-          height: AppMetrics.minTap + AppSpacing.s8,
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppMetrics.minTap + AppSpacing.s8,
+          ),
           child: Padding(
-            padding: const EdgeInsets.only(
+            padding: EdgeInsets.only(
               top: AppSpacing.s8,
               left: AppSpacing.s16,
               right: AppSpacing.s16,
+              bottom: subtitle == null ? 0 : AppSpacing.s8,
             ),
             child: Center(
-              child: Text(
-                title,
-                key: titleKey,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.navTitle(context),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    key: titleKey,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.navTitle(context),
+                  ),
+                  if (subtitle case final detail?)
+                    Text(
+                      detail,
+                      key: const ValueKey('sheet-subtitle'),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.rowSubtitle(context),
+                    ),
+                ],
               ),
             ),
           ),
@@ -205,7 +227,7 @@ class LockedFormNotice extends StatelessWidget {
         left: AppSpacing.s4,
         bottom: AppSpacing.s16,
       ),
-      child: Text(text, style: AppText.footnote(context)),
+      child: InfoNote(text),
     );
   }
 }

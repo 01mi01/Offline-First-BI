@@ -361,7 +361,8 @@ class _EventRow extends StatelessWidget {
     showAppSheet<void>(
       context,
       builder: (_) => RecordDetailSheet(
-        title: 'Detalle del evento',
+        title: 'Evento',
+        subtitle: event.name,
         onEdit: onEdit,
         children: [
           RecordHeadline(
@@ -413,7 +414,8 @@ class _LocationRow extends StatelessWidget {
     showAppSheet<void>(
       context,
       builder: (_) => RecordDetailSheet(
-        title: 'Detalle de la ubicación',
+        title: 'Ubicación',
+        subtitle: locationLabel(location),
         onEdit: onEdit,
         children: [
           RecordHeadline(

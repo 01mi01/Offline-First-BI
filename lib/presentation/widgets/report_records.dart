@@ -91,7 +91,8 @@ class _ReportSaleDetailState extends ConsumerState<_ReportSaleDetail> {
     final row = widget.row;
     final lines = _lines;
     return RecordDetailSheet(
-      title: 'Detalle de venta',
+      title: 'Venta',
+      subtitle: formatDateTime(row.sale.date),
       children: [
         AppBigTotal(label: 'Total', value: 'Bs. ${fixed2(row.netAmount)}'),
         AppSection(
@@ -198,7 +199,8 @@ class _ReportPurchaseDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final purchase = row.purchase;
     return RecordDetailSheet(
-      title: 'Detalle de compra',
+      title: 'Compra',
+      subtitle: formatDateTime(purchase.date),
       children: [
         AppBigTotal(
           label: 'Total',

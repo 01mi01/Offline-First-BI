@@ -313,8 +313,8 @@ class UserRepository {
       final user = await (database.select(
         database.users,
       )..where((u) => u.id.equals(id))).getSingle();
-      failedAttempts?.reset(user.username);
-      failedCodeAttempts?.reset(user.username);
+      await failedAttempts?.reset(user.username);
+      await failedCodeAttempts?.reset(user.username);
     }
   }
 

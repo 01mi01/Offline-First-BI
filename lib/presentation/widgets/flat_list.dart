@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'record_list.dart' show imagePlaceholderColor;
+import 'focus_utils.dart';
 
 class FlatTile extends StatelessWidget {
   final String? imagePath;
@@ -106,6 +107,7 @@ Future<void> showCatalogPopup(
   String? description,
   List<String> lines = const [],
 }) {
+  dismissKeyboard();
   return showDialog<void>(
     context: context,
     barrierColor: AppColors.scrim,

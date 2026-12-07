@@ -53,6 +53,7 @@ void showContactDetail(
     context,
     builder: (_) => RecordDetailSheet(
       title: title,
+      subtitle: name,
       onEdit: protectedMessage == null ? onEdit : null,
       children: [
         RecordHeadline(

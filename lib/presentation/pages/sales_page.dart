@@ -268,7 +268,8 @@ class _SaleReceiptSheetState extends ConsumerState<_SaleReceiptSheet> {
         : eventLabel(event);
 
     return RecordDetailSheet(
-      title: 'Recibo de venta',
+      title: 'Venta',
+      subtitle: formatDateTime(sale.date),
       onEdit: widget.onEdit,
       children: [
           AppBigTotal(

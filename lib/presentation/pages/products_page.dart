@@ -347,7 +347,8 @@ class _ProductDetailSheetState extends ConsumerState<_ProductDetailSheet> {
     final display = widget.priceDisplay;
     String bs(double v) => 'Bs. ${fixed2(v)}';
     return RecordDetailSheet(
-      title: 'Detalle del producto',
+      title: 'Producto',
+      subtitle: p.name,
       onEdit: widget.onEdit,
       children: [
         RecordHeadline(

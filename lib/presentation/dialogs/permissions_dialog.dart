@@ -31,12 +31,12 @@ String permissionSummary(AppModule module, PermissionSet permission) {
       if (permission.allows(action)) action,
   ];
   if (granted.isEmpty) return permissionNoAccessLabel;
-  if (module.readOnly) return ModuleAction.read.label;
+  if (module.readOnly) return ModuleAction.read.labelFor(module);
   if (granted.length == module.actions.length) return permissionFullAccessLabel;
   if (granted.length == 1 && granted.single == ModuleAction.read) {
     return permissionReadOnlyLabel;
   }
-  return granted.map((action) => action.label).join(', ');
+  return granted.map((action) => action.labelFor(module)).join(', ');
 }
 
 class PermissionsDialog extends ConsumerStatefulWidget {
@@ -82,7 +82,7 @@ class _PermissionsDialogState extends ConsumerState<PermissionsDialog>
   void _toggle(AppModule module, ModuleAction action, bool value) {
     setState(() {
       _error = null;
-      _current![module] = _current![module]!.withAction(action, value);
+      _current![module] = _current![module]!.withLinkedAction(action, value);
     });
   }
 
@@ -133,10 +133,7 @@ class _PermissionsDialogState extends ConsumerState<PermissionsDialog>
               AppSpacing.s16,
               AppSpacing.s16,
             ),
-            child: Text(
-              permissionsNextLoginNotice,
-              style: AppText.footnote(context),
-            ),
+            child: const InfoNote(permissionsNextLoginNotice),
           ),
           if (current == null)
             const Padding(
@@ -242,7 +239,7 @@ class _ModulePermissionTile extends StatelessWidget {
                       ),
                       _PermissionSwitchRow(
                         key: permissionSwitchKey(module, action),
-                        label: action.label,
+                        label: action.labelFor(module),
                         value: permission.allows(action),
                         onChanged: (value) => onChanged(action, value),
                       ),

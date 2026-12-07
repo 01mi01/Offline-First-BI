@@ -184,7 +184,7 @@ List<Widget> _valueRows(Map<String, Object?> values) => [
             ? (entry.value as Map).entries
                   .map(
                     (e) =>
-                        '${auditFieldLabel('${e.key}')}: '
+                        '${auditNestedFieldLabel(entry.key, '${e.key}')}: '
                         '${auditValueText('${e.key}', e.value)}',
                   )
                   .join(' · ')
@@ -211,6 +211,18 @@ String _plain(Object? value) =>
 
 String _changeText(String key, Object? before, Object? after) {
   if (before is List || after is List) return 'Modificado';
+  if (before is Map || after is Map) {
+    final from = before is Map ? before : const {};
+    final to = after is Map ? after : const {};
+    final parts = [
+      for (final field in {...from.keys, ...to.keys})
+        if (_plain(from[field]) != _plain(to[field]))
+          '${auditNestedFieldLabel(key, '$field')}: '
+              '${auditValueText('$field', from[field])} → '
+              '${auditValueText('$field', to[field])}',
+    ];
+    return parts.isEmpty ? 'Modificado' : parts.join(' · ');
+  }
   final from = auditValueText(key, before);
   final to = auditValueText(key, after);
   return from == to ? 'Modificado' : '$from → $to';
@@ -234,7 +246,8 @@ class AuditDetailSheet extends StatelessWidget {
     ];
 
     return AppSheetScaffold(
-      title: 'Detalle del registro',
+      title: 'Registro de auditoría',
+      subtitle: formatDateTime(entry.createdAt),
       actions: AppActionButton(
         label: 'Cerrar',
         kind: AppButtonKind.neutral,

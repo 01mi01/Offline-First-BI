@@ -6,12 +6,14 @@ import 'app_style.dart';
 
 class RecordDetailSheet extends StatelessWidget {
   final String title;
+  final String? subtitle;
   final List<Widget> children;
   final VoidCallback? onEdit;
 
   const RecordDetailSheet({
     super.key,
     required this.title,
+    this.subtitle,
     required this.children,
     this.onEdit,
   });
@@ -20,6 +22,7 @@ class RecordDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSheetScaffold(
       title: title,
+      subtitle: subtitle,
       expand: false,
       actions: Column(
         mainAxisSize: MainAxisSize.min,

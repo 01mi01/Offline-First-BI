@@ -44,6 +44,7 @@ import '../widgets/single_flight.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/picker_options.dart';
+import '../widgets/decimal_input.dart';
 
 class PurchaseDialog extends ConsumerStatefulWidget {
   final PurchaseModel? purchase;
@@ -545,7 +546,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          inputFormatters: [_amountFormatter()],
+                          inputFormatters: [decimalCommaFormatter, _amountFormatter()],
                           validator: _validateTotal,
                           decoration: InputDecoration(
                             hintText: '0.00',
@@ -599,7 +600,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          inputFormatters: [_amountFormatter()],
+                          inputFormatters: [decimalCommaFormatter, _amountFormatter()],
                           decoration: const InputDecoration(hintText: '0.00'),
                           validator: _validateTotal,
                         ),
@@ -936,6 +937,7 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                     ),
                     decoration: const InputDecoration(hintText: '0'),
                     inputFormatters: [
+                      decimalCommaFormatter,
                       TextInputFormatter.withFunction((oldValue, newValue) {
                         if (newValue.text.isEmpty) return newValue;
                         if (newValue.text == '0') return newValue;

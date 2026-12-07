@@ -125,7 +125,8 @@ void _showDetail(BuildContext context, CategoryModel category) {
   showAppSheet<void>(
     context,
     builder: (_) => RecordDetailSheet(
-      title: 'Detalle de la categoría',
+      title: 'Categoría',
+      subtitle: category.name,
       onEdit:
           category.isDefault ||
               !readAccess(context).canEditOrDeactivate(AppModule.inventario)

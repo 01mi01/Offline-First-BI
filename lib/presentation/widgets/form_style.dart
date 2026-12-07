@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import 'app_style.dart';
 
 OutlineInputBorder appInputBorder(Color color, [double width = AppStroke.hairline]) =>
     OutlineInputBorder(
@@ -84,6 +85,45 @@ class FormHelperText extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+      ),
+    );
+  }
+}
+
+const Key infoNoteIconKey = ValueKey('info-note-icon');
+
+class InfoNote extends StatelessWidget {
+  final String message;
+  final bool centered;
+
+  const InfoNote(this.message, {super.key, this.centered = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        mainAxisSize: centered ? MainAxisSize.min : MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s2),
+            child: Icon(
+              Icons.info_outline_rounded,
+              key: infoNoteIconKey,
+              size: AppIconSize.s18,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s8),
+          Flexible(
+            child: Text(
+              message,
+              textAlign: centered ? TextAlign.center : TextAlign.start,
+              style: AppText.rowSubtitle(context),
+            ),
+          ),
+        ],
       ),
     );
   }

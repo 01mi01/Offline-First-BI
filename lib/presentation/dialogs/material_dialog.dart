@@ -22,6 +22,7 @@ import '../widgets/app_sheet.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/linked_price_fields.dart';
 import '../widgets/unit_quantity_input.dart';
+import '../widgets/decimal_input.dart';
 
 const String autoPurchaseHint =
     'Al guardar se registrará una compra por el stock agregado';
@@ -303,6 +304,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
             controller: _stockController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
+              decimalCommaFormatter,
               FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
             ],
             decoration: InputDecoration(
@@ -334,6 +336,7 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
               controller: _quantityController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
+                decimalCommaFormatter,
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
               ],
               decoration: const InputDecoration(

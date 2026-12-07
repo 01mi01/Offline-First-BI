@@ -17,6 +17,7 @@ const double _cardRadius = AppSpacing.s28;
 const Duration _motion = Duration(milliseconds: 300);
 const String codeLengthMessage = 'El código tiene 6 dígitos.';
 const String twoFactorTitle = 'Verificación en dos pasos';
+const String loginCardTitle = 'Empiric';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -143,7 +144,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             const SizedBox(height: AppSpacing.s32),
                             Text(
                               authState.twoFactor == null
-                                  ? 'Iniciar sesión'
+                                  ? loginCardTitle
                                   : twoFactorTitle,
                               style: Theme.of(context).textTheme.headlineSmall
                                   ?.copyWith(
@@ -261,6 +262,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
         child: authState.error == null
             ? const SizedBox(width: double.infinity)
+            : authState.error == inactivityLogoutMessage
+            ? Padding(
+                key: ValueKey(authState.error),
+                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                child: Center(
+                  child: InfoNote(authState.error!, centered: true),
+                ),
+              )
             : _ErrorText(
                 key: ValueKey(authState.error),
                 message: authState.error!,

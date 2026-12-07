@@ -312,6 +312,15 @@ class SesionLocal extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+class LoginAttempts extends Table {
+  TextColumn get username => text()();
+  IntColumn get passwordFailures => integer().withDefault(const Constant(0))();
+  IntColumn get codeFailures => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {username};
+}
+
 class SyncMeta extends Table {
   IntColumn get id => integer()();
   BoolColumn get applyingRemote =>
@@ -358,6 +367,7 @@ class SyncCursors extends Table {
     SesionLocal,
     SyncMeta,
     SyncCursors,
+    LoginAttempts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -377,7 +387,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor) : sensitiveData = SensitiveDataGate();
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   // Nombre del proveedor por defecto: las compras sin proveedor elegido se
   // asignan a él (mismo patrón que la categoría "Sin categoría" de productos).
@@ -902,6 +912,9 @@ class AppDatabase extends _$AppDatabase {
             'WHERE updated_at IS NULL',
           );
         }
+      }
+      if (from < 24) {
+        await m.createTable(loginAttempts);
       }
     },
     beforeOpen: (details) async {

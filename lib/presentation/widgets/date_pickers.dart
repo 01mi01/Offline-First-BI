@@ -86,6 +86,7 @@ Future<DateTime?> showAppDatePicker(
   required DateTime firstDate,
   required DateTime lastDate,
 }) {
+  dismissKeyboard();
   return showDatePicker(
     context: context,
     initialDate: initialDate,

@@ -38,6 +38,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/picker_options.dart';
 import '../widgets/status_badge.dart';
 import '../../application/record_search.dart';
+import '../widgets/decimal_input.dart';
 
 class SaleDialog extends ConsumerStatefulWidget {
   final SaleModel? sale;
@@ -631,6 +632,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                   ),
                   decoration: const InputDecoration(hintText: '0.00'),
                   inputFormatters: [
+                    decimalCommaFormatter,
                     FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
                     TextInputFormatter.withFunction((oldValue, newValue) {
                       if (newValue.text.isEmpty) return newValue;

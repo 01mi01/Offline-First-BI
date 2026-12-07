@@ -285,7 +285,7 @@ void main() {
       );
       await tester.tap(find.text('Inicio de sesión · Usuario: $adminName'));
       await tester.pumpAndSettle();
-      expect(find.text('Detalle del registro'), findsOneWidget);
+      expect(find.text('Registro de auditoría'), findsOneWidget);
       expect(find.text('Valores posteriores'), findsOneWidget);
       expect(find.text(adminName), findsWidgets);
       expect(find.text('Editar'), findsNothing);

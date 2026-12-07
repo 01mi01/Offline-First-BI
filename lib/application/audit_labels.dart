@@ -1,6 +1,7 @@
 import '../config/date_formatters.dart';
 import '../config/rounding.dart';
 import '../data/db/audit_log.dart';
+import '../models/access_control.dart';
 import '../models/app_role.dart';
 
 const Map<String, String> auditActionLabels = {
@@ -25,6 +26,7 @@ const Map<String, String> auditActionLabels = {
   AuditAction.twoFactorEnable: 'Activación de dos pasos',
   AuditAction.twoFactorDisable: 'Desactivación de dos pasos',
   AuditAction.export: 'Exportación',
+  AuditAction.generate: 'Generación',
 };
 
 const Map<String, String> auditModuleLabels = {
@@ -268,6 +270,12 @@ String auditEntityLabel(String? entity) =>
 
 String auditFieldLabel(String field) =>
     auditFieldLabels[field] ?? auditModuleNameLabels[field] ?? field;
+
+String auditNestedFieldLabel(String parent, String field) =>
+    field == 'can_delete' &&
+        AppModule.fromDbName(parent)?.cancelsRecords == true
+    ? cancelActionLabel
+    : auditFieldLabel(field);
 
 String auditValueText(String field, Object? value) {
   if (field == 'image') {

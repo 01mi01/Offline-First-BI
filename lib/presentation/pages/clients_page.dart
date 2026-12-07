@@ -117,7 +117,7 @@ class ClientsListBody extends ConsumerWidget {
                           protectedMessage: protected,
                           onTap: () => showContactDetail(
                             context,
-                            title: 'Detalle del cliente',
+                            title: 'Cliente',
                             name: c.name,
                             contactInfo: c.contactInfo,
                             isActive: c.isActive,

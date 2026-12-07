@@ -5,7 +5,7 @@ import '../models/user_model.dart';
 import 'database_provider.dart';
 
 const String blockedUserMessage =
-    'Este usuario está bloqueado. Debe comunicarse con el administrador.';
+    'Usuario bloqueado. Contactar al administrador para desbloquearlo.';
 
 const String inactivityLogoutMessage = 'La sesión se cerró por inactividad.';
 
@@ -14,12 +14,22 @@ const String dataUnavailableMessage =
 
 const String wrongCodeMessage = 'El código de verificación es incorrecto.';
 
+final attemptStoreProvider = Provider<AttemptStore?>(
+  (ref) => DatabaseAttemptStore(ref.watch(databaseProvider)),
+);
+
 final failedLoginAttemptsProvider = Provider<FailedLoginAttempts>(
-  (ref) => FailedLoginAttempts(),
+  (ref) => FailedLoginAttempts(
+    store: ref.watch(attemptStoreProvider),
+    kind: AttemptKind.password,
+  ),
 );
 
 final failedCodeAttemptsProvider = Provider<FailedLoginAttempts>(
-  (ref) => FailedLoginAttempts(),
+  (ref) => FailedLoginAttempts(
+    store: ref.watch(attemptStoreProvider),
+    kind: AttemptKind.code,
+  ),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

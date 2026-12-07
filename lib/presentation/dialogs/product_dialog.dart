@@ -23,6 +23,7 @@ import '../widgets/app_sheet.dart';
 import '../widgets/form_style.dart';
 import '../widgets/form_widgets.dart';
 import '../../models/default_records.dart';
+import '../widgets/decimal_input.dart';
 
 class ProductDialog extends ConsumerStatefulWidget {
   final ProductModel? product;
@@ -333,6 +334,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: _priceAController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [decimalCommaFormatter],
             decoration: const InputDecoration(hintText: '0.00'),
             validator: (v) => _validatePrice(v, _priceBController),
             onChanged: (_) => _onPriceChanged(_priceBKey),
@@ -346,6 +348,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: _priceBController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [decimalCommaFormatter],
             decoration: const InputDecoration(hintText: '0.00'),
             validator: (v) => _validatePrice(v, _priceAController),
             onChanged: (_) => _onPriceChanged(_priceAKey),
@@ -359,6 +362,7 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: _costController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [decimalCommaFormatter],
             decoration: const InputDecoration(hintText: '0.00'),
             validator: _validateCost,
           ),

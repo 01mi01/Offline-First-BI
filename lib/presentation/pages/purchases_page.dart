@@ -299,7 +299,8 @@ class _PurchaseDetailSheetState extends ConsumerState<_PurchaseDetailSheet> {
         : eventLabel(event);
 
     return RecordDetailSheet(
-      title: 'Detalle de compra',
+      title: 'Compra',
+      subtitle: formatDateTime(purchase.date),
       onEdit: widget.onEdit,
       children: [
           AppBigTotal(

@@ -10,6 +10,8 @@ import '../../application/product_provider.dart';
 import '../../application/report_filter_summary.dart';
 import '../../application/report_provider.dart';
 import '../../application/supplier_provider.dart';
+import '../../config/app_clock.dart';
+import '../../config/date_formatters.dart';
 import '../../config/rounding.dart';
 import '../../data/services/export_storage.dart';
 import '../../models/access_control.dart';
@@ -25,6 +27,7 @@ import '../widgets/module_gate.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/report_records.dart';
 import '../widgets/screen_header.dart';
+import '../widgets/form_style.dart';
 
 enum ReportType { sales, purchases }
 
@@ -279,6 +282,20 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
   }
 }
 
+String exportFormatLabel(String fileName) {
+  final lower = fileName.toLowerCase();
+  if (lower.endsWith('.pdf')) return 'PDF';
+  if (lower.endsWith('.xlsx')) return 'Excel';
+  final dot = lower.lastIndexOf('.');
+  return dot < 0 ? '' : lower.substring(dot + 1).toUpperCase();
+}
+
+String exportReadableTitle(ExportSaved outcome, DateTime savedAt) {
+  final format = exportFormatLabel(outcome.fileName);
+  final base = '${outcome.title} · ${formatDate(savedAt)}';
+  return format.isEmpty ? base : '$base ($format)';
+}
+
 class ExportSavedSheet extends ConsumerStatefulWidget {
   final ExportSaved outcome;
 
@@ -356,14 +373,27 @@ class _ExportSavedSheetState extends ConsumerState<ExportSavedSheet> {
                   color: AppColors.cyanDark,
                   iconColor: AppColors.onDark,
                 ),
-                title: outcome.fileName,
-                titleWidget: MiddleEllipsisText(
-                  outcome.fileName,
-                  style: AppText.rowTitle(context),
-                ),
-                subtitle: Text(
-                  outcome.folder,
-                  style: AppText.rowSubtitle(context),
+                title: exportReadableTitle(outcome, appNow()),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      outcome.fileName,
+                      key: const ValueKey('export-saved-file-name'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.rowSubtitle(context),
+                    ),
+                    Text(
+                      outcome.folder,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.rowSubtitle(
+                        context,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -383,12 +413,14 @@ class _ExportSavedSheetState extends ConsumerState<ExportSavedSheet> {
                 AppSpacing.s32,
                 AppSpacing.s8,
               ),
-              child: Text(
-                message,
-                style: AppText.footnote(context).copyWith(
-                  color: _isError ? AppColors.error : null,
-                ),
-              ),
+              child: _isError
+                  ? Text(
+                      message,
+                      style: AppText.footnote(
+                        context,
+                      ).copyWith(color: AppColors.error),
+                    )
+                  : InfoNote(message),
             ),
         ],
       ),

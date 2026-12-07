@@ -9,6 +9,7 @@ import 'app_controls.dart';
 import 'filter_panel.dart' show PresetPill;
 import 'form_widgets.dart';
 import 'app_style.dart';
+import 'decimal_input.dart';
 
 const String unitTypeContenedor = 'contenedor';
 const String unitTypeMedida = 'medida';
@@ -190,7 +191,10 @@ class _WholeNumberQuantityFieldState extends State<WholeNumberQuantityField> {
           decimal: false,
           signed: false,
         ),
-        inputFormatters: [WholeNumberInputFormatter(onRejected: _onRejected)],
+        inputFormatters: [
+          decimalCommaFormatter,
+          WholeNumberInputFormatter(onRejected: _onRejected),
+        ],
         onChanged: (_) {
           if (_rejectedDecimal) setState(() => _rejectedDecimal = false);
         },

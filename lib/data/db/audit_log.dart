@@ -27,6 +27,7 @@ abstract final class AuditAction {
   static const themeUpdate = 'theme_update';
   static const biSettingsUpdate = 'bi_settings_update';
   static const export = 'export';
+  static const generate = 'generate';
 
   static const all = [
     create,
@@ -50,6 +51,7 @@ abstract final class AuditAction {
     themeUpdate,
     biSettingsUpdate,
     export,
+    generate,
   ];
 }
 

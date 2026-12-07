@@ -40,6 +40,7 @@ import '../widgets/app_style.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/sync_refresh.dart';
 import '../widgets/picker_options.dart';
+import '../widgets/decimal_input.dart';
 
 class MaterialsPage extends ConsumerWidget {
   const MaterialsPage({super.key});
@@ -265,7 +266,8 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
     showAppSheet<void>(
       context,
       builder: (_) => RecordDetailSheet(
-        title: 'Detalle del registro de uso',
+        title: 'Registro de uso',
+        subtitle: entry.materialName,
         onEdit:
             entry.isCanceled ||
                 !ref
@@ -585,6 +587,7 @@ class _RegisterUsageSheetState extends ConsumerState<_RegisterUsageSheet>
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: _quantityController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [decimalCommaFormatter],
               decoration: const InputDecoration(hintText: '0'),
               validator: (v) {
                 final error = validateDecimal(
@@ -827,6 +830,7 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: _quantityController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [decimalCommaFormatter],
               decoration: InputDecoration(
                 hintText: '0',
                 helperText:
@@ -878,7 +882,8 @@ class _MaterialRow extends StatelessWidget {
     showAppSheet<void>(
       context,
       builder: (_) => RecordDetailSheet(
-        title: 'Detalle del material',
+        title: 'Material',
+        subtitle: material.name,
         onEdit: onEdit,
         children: [
           RecordHeadline(

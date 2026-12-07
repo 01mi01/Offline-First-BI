@@ -91,7 +91,7 @@ class AuthRepository {
         return null;
       }
 
-      failedAttempts.reset(user.username);
+      await failedAttempts.reset(user.username);
 
       if (user.mfaEnabled && user.mfaSecret != null) {
         _challenges[user.username] = TwoFactorChallenge(
@@ -180,7 +180,7 @@ class AuthRepository {
         return null;
       }
       if (verifyTotp(user.mfaSecret!, code, appNow())) {
-        failedCodeAttempts.reset(user.username);
+        await failedCodeAttempts.reset(user.username);
         return await _startSession(user);
       }
       await _recordFailure(user.id, user.username, 'wrong_code');
@@ -194,7 +194,7 @@ class AuthRepository {
   Future<void> _registerFailure(User user) async {
     final model = await _buildUserModel(user);
     if (model == null || model.appRole == AppRole.administrador) return;
-    final count = failedAttempts.registerFailure(user.username);
+    final count = await failedAttempts.registerFailure(user.username);
     if (count < maxFailedLoginAttempts) return;
     await _block(user, 'password');
   }
@@ -202,7 +202,7 @@ class AuthRepository {
   Future<void> _registerCodeFailure(User user) async {
     final model = await _buildUserModel(user);
     if (model == null || model.appRole == AppRole.administrador) return;
-    final count = failedCodeAttempts.registerFailure(user.username);
+    final count = await failedCodeAttempts.registerFailure(user.username);
     if (count < maxFailedLoginAttempts) return;
     await _block(user, 'verification_code');
   }

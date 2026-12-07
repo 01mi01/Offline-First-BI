@@ -117,7 +117,7 @@ class SuppliersListBody extends ConsumerWidget {
                           protectedMessage: protected,
                           onTap: () => showContactDetail(
                             context,
-                            title: 'Detalle del proveedor',
+                            title: 'Proveedor',
                             name: s.name,
                             contactInfo: s.contactInfo,
                             isActive: s.isActive,

@@ -36,6 +36,9 @@ enum AppModule {
 
   List<ModuleAction> get actions =>
       readOnly ? const [ModuleAction.read] : ModuleAction.values;
+
+  bool get cancelsRecords =>
+      this == AppModule.ventas || this == AppModule.compras;
 }
 
 enum ModuleAction {
@@ -47,7 +50,14 @@ enum ModuleAction {
   final String label;
 
   const ModuleAction(this.label);
+
+  String labelFor(AppModule module) =>
+      this == ModuleAction.deactivate && module.cancelsRecords
+      ? cancelActionLabel
+      : label;
 }
+
+const String cancelActionLabel = 'Cancelación';
 
 class PermissionSet {
   final bool create;
@@ -85,6 +95,14 @@ class PermissionSet {
         update: action == ModuleAction.update ? value : update,
         deactivate: action == ModuleAction.deactivate ? value : deactivate,
       );
+
+  PermissionSet withLinkedAction(ModuleAction action, bool value) {
+    if (action == ModuleAction.read && !value) return PermissionSet.none;
+    final next = withAction(action, value);
+    return value ? next.withAction(ModuleAction.read, true) : next;
+  }
+
+  PermissionSet get normalized => read ? this : PermissionSet.none;
 
   @override
   bool operator ==(Object other) =>

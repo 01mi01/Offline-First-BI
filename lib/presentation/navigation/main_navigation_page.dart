@@ -8,6 +8,7 @@ import 'inventario_tab_page.dart';
 import 'nav_resolver.dart';
 import 'reportes_bi_tab_page.dart';
 import 'ventas_compras_tab_page.dart';
+import '../widgets/focus_utils.dart';
 
 String labelForGroup(NavGroupId group, [List<String>? readableModules]) {
   if (readableModules != null) return navTabLabel(group, readableModules);
@@ -161,6 +162,7 @@ class MainBottomBar extends StatelessWidget {
   }
 
   void _showOverflowSheet(BuildContext context, List<NavGroupId> overflowGroups) {
+    dismissKeyboard();
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface,

@@ -19,7 +19,5 @@ List<UnitModel> selectableUnitsFor(
 
 
 String unitDisplayName(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return trimmed;
-  return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+  return name.trim().toLowerCase();
 }
