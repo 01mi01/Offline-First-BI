@@ -279,13 +279,13 @@ void main() {
       expect(entry(auditTitle), findsOneWidget);
       await tester.tap(entry(auditTitle));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Inicio de sesión · Usuario: $adminName'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Inicio de sesión · Usuario: $adminName'));
+      final loginRow = find.textContaining('Inicio de sesión · ');
+      expect(loginRow, findsOneWidget);
+      await tester.tap(loginRow);
       await tester.pumpAndSettle();
       expect(find.text('Registro de auditoría'), findsOneWidget);
+      await tester.tap(find.text('Ver valores completos'));
+      await tester.pumpAndSettle();
       expect(find.text('Valores posteriores'), findsOneWidget);
       expect(find.text(adminName), findsWidgets);
       expect(find.text('Editar'), findsNothing);

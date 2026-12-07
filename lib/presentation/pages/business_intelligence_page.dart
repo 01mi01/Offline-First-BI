@@ -24,7 +24,14 @@ import '../widgets/bi_insight_widgets.dart';
 import '../widgets/bi_sales_widgets.dart';
 
 class BusinessIntelligencePage extends ConsumerStatefulWidget {
-  const BusinessIntelligencePage({super.key});
+  final String title;
+  final Widget? header;
+
+  const BusinessIntelligencePage({
+    super.key,
+    this.title = 'Business Intelligence',
+    this.header,
+  });
 
   @override
   ConsumerState<BusinessIntelligencePage> createState() =>
@@ -81,8 +88,9 @@ class _BusinessIntelligencePageState
         if (!didPop) setState(() => _showDashboard = false);
       },
       child: ScreenScaffold(
-        title: 'Business Intelligence',
+        title: _showDashboard ? 'Business Intelligence' : widget.title,
         actions: const [ProfileButton()],
+        bottom: _showDashboard ? null : widget.header,
         showBack: _showDashboard ? true : null,
         onBack: _showDashboard
             ? () => setState(() => _showDashboard = false)
@@ -132,6 +140,7 @@ class _BusinessIntelligencePageState
             showExpenses: showExpenses,
           );
         case BiIndicator.periodComparison:
+          if (config.query.filters.startDate == null) return null;
           return BiPeriodComparisonSection(
             comparison: report.periodComparison,
             chartType: type,
@@ -328,10 +337,11 @@ class _BusinessIntelligencePageState
     final sections = <Widget>[
       for (final indicator in BiIndicator.values)
         if (config.indicators.contains(indicator))
-          KeyedSubtree(
-            key: ValueKey('bi-section-${indicator.name}'),
-            child: sectionFor(indicator)!,
-          ),
+          if (sectionFor(indicator) case final section?)
+            KeyedSubtree(
+              key: ValueKey('bi-section-${indicator.name}'),
+              child: section,
+            ),
     ];
 
     return ListView(

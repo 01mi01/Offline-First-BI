@@ -26,27 +26,17 @@ import '../../config/quantity_format.dart';
 import '../../config/rounding.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/record_detail.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/transaction_rows.dart';
 import '../../application/report_provider.dart' show purchaseItemsMapProvider;
 import '../widgets/status_badge.dart';
 import '../widgets/profile_button.dart';
-import '../widgets/catalog_filter_bar.dart';
+
 import '../widgets/filter_panel.dart';
-import '../widgets/catalog_filter_bar.dart' show RecordTimeSwitcher;
+import '../widgets/sync_refresh.dart';
 import '../../application/record_search.dart';
 import '../widgets/app_controls.dart' show AppSearchBar;
 import '../widgets/empty_state.dart';
-
-class PurchasesPage extends StatelessWidget {
-  const PurchasesPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ModuleGate(
-    modules: [AppModule.compras],
-    title: 'Compras',
-    child: PurchasesListBody(),
-  );
-}
 
 class PurchasesListBody extends ConsumerWidget {
   const PurchasesListBody({super.key});
@@ -79,6 +69,17 @@ class PurchasesListBody extends ConsumerWidget {
         'Sin proveedor';
 
     final fields = <FilterField>[
+      FilterDropdown<RecordTimeFilter>(
+        label: 'Mostrar',
+        options: const [
+          FilterOption(RecordTimeFilter.current, 'Compras actuales'),
+          FilterOption(RecordTimeFilter.all, 'Todas'),
+        ],
+        current: timeFilter,
+        defaultValue: RecordTimeFilter.current,
+        onApply: (value) =>
+            ref.read(purchaseTimeFilterProvider.notifier).state = value,
+      ),
       FilterDropdown<PurchaseKind>(
         label: 'Tipo de operación',
         options: [
@@ -97,63 +98,38 @@ class PurchasesListBody extends ConsumerWidget {
       ),
     ];
 
-    return ScreenScaffold.slivers(
-      title: 'Compras',
-      syncRefresh: true,
-      actions: const [ProfileButton()],
+    return AppListBody(
       floatingActionButton: canCreate
           ? FlatFab(
               heroTag: 'purchases_list_fab',
               onPressed: () => showPurchaseForm(context),
             )
           : null,
-      slivers: [
-        if (state.isLoading)
-          const SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (state.purchases.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
+      filter: state.isLoading || state.purchases.isEmpty
+          ? null
+          : FilterArea(
+              search: AppSearchBar(
+                initialText: query,
+                hintText: 'Buscar por material o proveedor',
+                onChanged: (value) =>
+                    ref.read(purchaseListQueryProvider.notifier).state = value,
+              ),
+              fields: fields,
+            ),
+      child: state.isLoading
+          ? const RefreshFill(child: CircularProgressIndicator())
+          : state.purchases.isEmpty
+          ? RefreshFill(
               child: AppEmptyState.list(
                 plural: 'compras',
                 icon: Icons.shopping_bag_rounded,
                 actionLabel: canCreate ? 'Nueva compra' : null,
                 onAction: canCreate ? () => showPurchaseForm(context) : null,
               ),
-            ),
-          )
-        else ...[
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                RecordTimeSwitcher(
-                  value: timeFilter,
-                  currentLabel: 'Compras actuales',
-                  onChanged: (value) =>
-                      ref.read(purchaseTimeFilterProvider.notifier).state = value,
-                ),
-                FilterArea(
-                  search: AppSearchBar(
-                    initialText: query,
-                    hintText: 'Buscar por material o proveedor',
-                    onChanged: (value) =>
-                        ref.read(purchaseListQueryProvider.notifier).state =
-                            value,
-                  ),
-                  fields: fields,
-                ),
-              ],
-            ),
-          ),
-          if (visible.isEmpty)
-            const SliverToBoxAdapter(
-              child: AppEmptyState.noMatch(),
             )
-          else
-            AppSliverGroup(
+          : visible.isEmpty
+          ? const RefreshFill(center: false, child: AppEmptyState.noMatch())
+          : AppGroupListView(
               itemCount: visible.length,
               itemBuilder: (context, index) {
                 final purchase = visible[index];
@@ -168,15 +144,23 @@ class PurchasesListBody extends ConsumerWidget {
                 );
               },
             ),
-        ],
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: AppFlat.listWithFab.bottom + MediaQuery.paddingOf(context).bottom,
-          ),
-        ),
-      ],
     );
   }
+}
+
+class PurchasesPage extends StatelessWidget {
+  const PurchasesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ModuleGate(
+    modules: [AppModule.compras],
+    title: 'Compras',
+    child: ScreenScaffold(
+      title: 'Compras',
+      actions: [ProfileButton()],
+      body: PurchasesListBody(),
+    ),
+  );
 }
 
 void showPurchaseForm(BuildContext context, [PurchaseModel? purchase]) {
@@ -197,9 +181,12 @@ void showPurchaseDetail(
     builder: (_) => _PurchaseDetailSheet(
       purchase: purchase,
       supplierName: supplierName,
+      canCancel:
+          !purchase.isCanceled &&
+          readAccess(context).canDeactivate(AppModule.compras),
       onEdit:
           purchase.isCanceled ||
-              !readAccess(context).canEditOrDeactivate(AppModule.compras)
+              !readAccess(context).canUpdate(AppModule.compras)
           ? null
           : () => showPurchaseForm(context, purchase),
     ),
@@ -237,11 +224,13 @@ class _PurchaseDetailSheet extends ConsumerStatefulWidget {
   final PurchaseModel purchase;
   final String supplierName;
   final VoidCallback? onEdit;
+  final bool canCancel;
 
   const _PurchaseDetailSheet({
     required this.purchase,
     required this.supplierName,
     required this.onEdit,
+    required this.canCancel,
   });
 
   @override
@@ -298,10 +287,25 @@ class _PurchaseDetailSheetState extends ConsumerState<_PurchaseDetailSheet> {
         ? ''
         : eventLabel(event);
 
+    final notifier = ref.read(purchaseProvider.notifier);
     return RecordDetailSheet(
       title: 'Compra',
       subtitle: formatDateTime(purchase.date),
       onEdit: widget.onEdit,
+      actions: [
+        if (widget.canCancel)
+          DetailAction(
+            label: 'Cancelar la compra',
+            precheck: () => notifier.cancelBlockedReason(purchase.id),
+            confirm: (context) => confirmCancellation(
+              context,
+              title: '¿Cancelar la compra?',
+              message: 'Se cancelará la compra pero se mantendrá el registro.',
+              confirmLabel: 'Cancelar compra',
+            ),
+            run: () => notifier.cancelPurchase(purchase.id),
+          ),
+      ],
       children: [
           AppBigTotal(
             label: 'Total',

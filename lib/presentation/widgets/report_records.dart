@@ -32,12 +32,7 @@ class ReportSaleRowTile extends ConsumerWidget {
       productNames: names,
       clientName: row.clientName,
       date: row.sale.date,
-      discount: row.discountAmount,
       amount: row.netAmount,
-      extraLines: [
-        if (row.locationName != null) row.locationName!,
-        if (row.eventName != null) row.eventName!,
-      ],
       onTap: () => showAppSheet<void>(
         context,
         builder: (_) => _ReportSaleDetail(row: row),
@@ -64,7 +59,8 @@ class _ReportSaleDetailState extends ConsumerState<_ReportSaleDetail> {
     final lines = widget.row.lines;
     if (lines != null) {
       _lines = [
-        for (final l in lines) _Line(l.item.productName, _saleDetail(l.item), l.netAmount),
+        for (final l in lines)
+          _Line(l.item.productName, _saleDetail(l.item), l.subtotal),
       ];
     } else {
       _load();
@@ -175,10 +171,6 @@ class ReportPurchaseRowTile extends StatelessWidget {
       supplierName: row.supplierName,
       date: purchase.date,
       amount: purchase.totalAmount,
-      extraLines: [
-        if (row.locationName != null) row.locationName!,
-        if (row.eventName != null) row.eventName!,
-      ],
       onTap: () => showAppSheet<void>(
         context,
         builder: (_) => _ReportPurchaseDetail(row: row),

@@ -130,7 +130,10 @@ Future<void> tapUserRow(WidgetTester tester, String username) async {
 Finder sheetAction(String label) {
   final button = find.widgetWithText(ElevatedButton, label);
   if (button.evaluate().isNotEmpty) return button.last;
-  return find.byKey(ValueKey('user_action_$label'));
+  final keyed = find.byKey(ValueKey('user_action_$label'));
+  if (keyed.evaluate().isNotEmpty) return keyed;
+  final tip = find.byTooltip(label);
+  return tip.evaluate().isEmpty ? keyed : tip.last;
 }
 
 Future<void> tapSheetButton(WidgetTester tester, String label) async {

@@ -228,6 +228,9 @@ class AppStepper extends StatelessWidget {
   final VoidCallback? onPlus;
   final Key? minusKey;
   final Key? plusKey;
+  final String? value;
+  final bool minusRemoves;
+  final String removeTooltip;
 
   const AppStepper({
     super.key,
@@ -235,6 +238,9 @@ class AppStepper extends StatelessWidget {
     required this.onPlus,
     this.minusKey,
     this.plusKey,
+    this.value,
+    this.minusRemoves = false,
+    this.removeTooltip = 'Quitar producto',
   });
 
   @override
@@ -252,11 +258,31 @@ class AppStepper extends StatelessWidget {
             children: [
               _StepperButton(
                 key: minusKey,
-                icon: Icons.remove_rounded,
-                tooltip: 'Quitar uno',
+                icon: minusRemoves
+                    ? Icons.delete_outline_rounded
+                    : Icons.remove_rounded,
+                tooltip: minusRemoves ? removeTooltip : 'Quitar uno',
                 onTap: onMinus,
               ),
-              Container(width: AppStroke.hairline, height: AppSpacing.s16, color: AppColors.separator),
+              if (value case final text?)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: AppSpacing.s24),
+                  child: Text(
+                    text,
+                    key: const ValueKey('stepper-value'),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    style: AppText.rowTitle(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                )
+              else
+                Container(
+                  width: AppStroke.hairline,
+                  height: AppSpacing.s16,
+                  color: AppColors.separator,
+                ),
               _StepperButton(
                 key: plusKey,
                 icon: Icons.add_rounded,

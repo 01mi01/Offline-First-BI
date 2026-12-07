@@ -23,6 +23,7 @@ import '../widgets/linked_price_fields.dart'
         priceInfoMessage;
 import '../widgets/unit_quantity_input.dart';
 import '../../application/location_provider.dart';
+import '../../application/location_options.dart' show locationLabel;
 import '../../application/event_provider.dart';
 import '../widgets/focus_utils.dart';
 import '../widgets/app_controls.dart';
@@ -33,15 +34,14 @@ import '../widgets/form_widgets.dart';
 import '../widgets/searchable_picker.dart';
 import '../widgets/transaction_date_field.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/app_group.dart';
 import '../widgets/app_style.dart';
 import '../../models/default_records.dart';
 import '../../config/app_clock.dart';
 import '../../config/rounding.dart';
-import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
-import '../widgets/app_buttons.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/picker_options.dart';
 import '../widgets/decimal_input.dart';
@@ -71,6 +71,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   String? _error;
   bool _totalOverridden = false;
   late DateTime _date = widget.purchase?.date ?? appNow();
+  bool _detailsOpen = false;
   bool _dateChanged = false;
 
   @override
@@ -238,8 +239,29 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   String? _validateTotal(String? value) =>
       validateAmountField(value, required: !_isMaterial);
 
+  String _detailsSummary() {
+    final location = ref
+        .read(locationProvider)
+        .locations
+        .where((l) => l.id == _selectedLocationId)
+        .firstOrNull;
+    final event = ref
+        .read(eventProvider)
+        .events
+        .where((e) => e.id == _selectedEventId)
+        .firstOrNull;
+    return [
+      if (location != null) locationLabel(location),
+      if (event != null) event.name,
+      formatDate(_date),
+    ].join(' · ');
+  }
+
   Future<void> _save() async {
     final valid = validateForm();
+    if (!valid && validateOptionalText(_notesController.text) != null) {
+      setState(() => _detailsOpen = true);
+    }
     if ((_isMaterial && _materialItems.isEmpty) || !valid) return;
 
     var total = round2(double.tryParse(_totalController.text.trim()) ?? 0);
@@ -293,33 +315,6 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
     } else {
       Navigator.pop(context);
     }
-  }
-
-  Future<void> _cancelPurchase() async {
-    final blocked = await ref
-        .read(purchaseProvider.notifier)
-        .cancelBlockedReason(widget.purchase!.id);
-    if (!mounted) return;
-    if (blocked != null) {
-      setState(() => _error = blocked);
-      return;
-    }
-    final confirmed = await confirmCancellation(
-      context,
-      title: '¿Cancelar la compra?',
-      message: 'Se cancelará la compra pero se mantendrá el registro.',
-      confirmLabel: 'Cancelar compra',
-    );
-    if (!confirmed || !mounted) return;
-    final error = await ref
-        .read(purchaseProvider.notifier)
-        .cancelPurchase(widget.purchase!.id);
-    if (!mounted) return;
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
-    Navigator.pop(context);
   }
 
   void _onEventChanged(int? id) {
@@ -377,22 +372,14 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
     return AppSheetScaffold(
       title: isEditing ? 'Editar compra' : 'Nueva compra',
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
-        primaryLabel: isEditing ? 'Guardar' : 'Registrar compra',
+        primaryLabel: isEditing
+            ? 'Guardar'
+            : _isMaterial
+            ? 'Registrar compra'
+            : 'Registrar gasto',
         onPrimary: locked ? null : () => runOnce(_save),
         busy: inFlight,
-        destructive:
-            isEditing &&
-                !widget.purchase!.isCanceled &&
-                access.canDeactivate(AppModule.compras)
-            ? AppActionButton(
-                label: 'Cancelar la compra',
-                kind: AppButtonKind.destructive,
-                onPressed: inFlight
-                    ? null
-                    : () => runOnce(_cancelPurchase),
-              )
-            : null,
+        requireChanges: isEditing,
       ),
       child: Form(
         key: _formKey,
@@ -439,74 +426,6 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: lockChildren(locked, [
-                    SearchablePickerField<int>(
-                      label: 'Proveedor',
-                      searchHint: 'Buscar proveedor',
-                      value: supplierValue,
-                      options: supplierPickerOptions(
-                        suppliers,
-                        noneLabel: DefaultRecords.supplier,
-                      ),
-                      onChanged: (val) => setState(() {
-                        _selectedSupplierId = val;
-                        _error = null;
-                      }),
-                      labelAction:
-                          !locked &&
-                              access.canQuickAdd(
-                                AppModule.proveedores,
-                                AppModule.compras,
-                              )
-                          ? FormAddButton(
-                              label: 'Nuevo proveedor',
-                              onPressed: _showAddSupplierSheet,
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    SearchablePickerField<int>(
-                      label: 'Ubicación',
-                      searchHint: 'Buscar ubicación',
-                      value: _selectedLocationId,
-                      options: locationPickerOptions(
-                        ref.watch(locationProvider).locations,
-                        noneLabel: 'Sin ubicación',
-                        keepId: _selectedLocationId,
-                      ),
-                      onChanged: (val) =>
-                          setState(() => _selectedLocationId = val),
-                      labelAction:
-                          !locked &&
-                              access.canQuickAdd(
-                                AppModule.ubicaciones,
-                                AppModule.compras,
-                              )
-                          ? FormAddButton(
-                              label: 'Nueva ubicación',
-                              onPressed: _showAddLocationSheet,
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    SearchablePickerField<int>(
-                      label: 'Evento',
-                      searchHint: 'Buscar evento',
-                      value: _selectedEventId,
-                      options: eventPickerOptions(
-                        ref.watch(eventProvider).events,
-                        ref.watch(locationProvider).locations,
-                        noneLabel: 'Sin evento',
-                        keepId: _selectedEventId,
-                      ),
-                      onChanged: _onEventChanged,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    AppDateField(
-                      label: 'Fecha',
-                      valueText: formatDate(_date),
-                      onTap: _pickDate,
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
                     if (_isMaterial) ...[
                       FormSectionLabel(
                         'Materiales',
@@ -514,26 +433,21 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                             ? null
                             : FormAddButton(onPressed: _showAddMaterialItem),
                       ),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(
-                            AppMetrics.groupRadius,
-                          ),
-                        ),
-                        child: _materialItems.isEmpty
-                            ? AppEmptyState.list(
-                                plural: 'materiales',
-                                adjective: 'agregados',
-                                icon: Icons.palette_rounded,
-                                compact: true,
-                              )
-                            : Column(
-                                children: [
-                                  for (var i = 0; i < _materialItems.length; i++)
-                                    _materialRow(context, i, unitOf),
-                                ],
-                              ),
+                      AppSection(
+                        padding: EdgeInsets.zero,
+                        children: _materialItems.isEmpty
+                            ? [
+                                AppEmptyState.list(
+                                  plural: 'materiales',
+                                  adjective: 'agregados',
+                                  icon: Icons.palette_rounded,
+                                  compact: true,
+                                ),
+                              ]
+                            : [
+                                for (var i = 0; i < _materialItems.length; i++)
+                                  _materialRow(context, i, unitOf),
+                              ],
                       ),
                       if (_itemsError != null) FormErrorText(_itemsError!),
                       const SizedBox(height: AppSpacing.s16),
@@ -584,7 +498,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                           minLines: 2,
                           maxLines: 4,
                           decoration: const InputDecoration(
-                            hintText: 'Descripción del gasto',
+                            hintText: 'Por ejemplo, alquiler del puesto en la feria',
                           ),
                           validator: (v) =>
                               validateRequired(v) ?? validateOptionalText(v),
@@ -607,18 +521,95 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                       ),
                     ],
                     const SizedBox(height: AppSpacing.s16),
-                    LabeledField(
-                      label: 'Notas',
-                      builder: (_) => TextFormField(
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        controller: _notesController,
-                        minLines: 2,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          hintText: 'Observaciones opcionales',
-                        ),
-                        validator: validateOptionalText,
+                    SearchablePickerField<int>(
+                      label: 'Proveedor',
+                      searchHint: 'Buscar proveedor',
+                      value: supplierValue,
+                      options: supplierPickerOptions(
+                        suppliers,
+                        noneLabel: DefaultRecords.supplier,
                       ),
+                      onChanged: (val) => setState(() {
+                        _selectedSupplierId = val;
+                        _error = null;
+                      }),
+                      labelAction:
+                          !locked &&
+                              access.canQuickAdd(
+                                AppModule.proveedores,
+                                AppModule.compras,
+                              )
+                          ? FormAddButton(
+                              label: 'Nuevo proveedor',
+                              onPressed: _showAddSupplierSheet,
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    CollapsibleFormSection(
+                      title: 'Más detalles',
+                      summary: _detailsSummary(),
+                      expanded: _detailsOpen,
+                      onChanged: (value) =>
+                          setState(() => _detailsOpen = value),
+                      children: [
+                          SearchablePickerField<int>(
+                            label: 'Ubicación',
+                            searchHint: 'Buscar ubicación',
+                            value: _selectedLocationId,
+                            options: locationPickerOptions(
+                              ref.watch(locationProvider).locations,
+                              noneLabel: 'Sin ubicación',
+                              keepId: _selectedLocationId,
+                            ),
+                            onChanged: (val) =>
+                                setState(() => _selectedLocationId = val),
+                            labelAction:
+                                !locked &&
+                                    access.canQuickAdd(
+                                      AppModule.ubicaciones,
+                                      AppModule.compras,
+                                    )
+                                ? FormAddButton(
+                                    label: 'Nueva ubicación',
+                                    onPressed: _showAddLocationSheet,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpacing.s16),
+                          SearchablePickerField<int>(
+                            label: 'Evento',
+                            searchHint: 'Buscar evento',
+                            value: _selectedEventId,
+                            options: eventPickerOptions(
+                              ref.watch(eventProvider).events,
+                              ref.watch(locationProvider).locations,
+                              noneLabel: 'Sin evento',
+                              keepId: _selectedEventId,
+                            ),
+                            onChanged: _onEventChanged,
+                          ),
+                          const SizedBox(height: AppSpacing.s16),
+                          AppDateField(
+                            label: 'Fecha',
+                            valueText: formatDate(_date),
+                            onTap: _pickDate,
+                          ),
+                          const SizedBox(height: AppSpacing.s16),
+                          LabeledField(
+                            label: 'Notas',
+                            builder: (_) => TextFormField(
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              controller: _notesController,
+                              minLines: 2,
+                              maxLines: 4,
+                              decoration: const InputDecoration(
+                                hintText: 'Observaciones opcionales',
+                              ),
+                              validator: validateOptionalText,
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.s24),
                     if (_error != null) FormErrorText(_error!),
@@ -639,49 +630,70 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   ) {
     final item = _materialItems[index];
     final quantity = item['quantity'] as double;
+    final unitPrice = item['unitPrice'] as double;
+    final unitName = unitOf(item['materialId'])?.name;
+    void remove() => setState(() {
+      _error = null;
+      _materialItems.removeAt(index);
+      _recalcTotal();
+    });
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.s8),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s10,
+        AppSpacing.s12,
+        AppSpacing.s10,
+      ),
       child: Row(
         children: [
-          LineRemoveButton(
-            tooltip: 'Quitar material',
-            onPressed: () => setState(() {
-              _error = null;
-              _materialItems.removeAt(index);
-              _recalcTotal();
-            }),
-          ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item['materialName'] as String,
-                    style: AppText.rowTitle(context),
-                  ),
-                  Text(
-                    '${quantityWithUnit(quantity, unitOf(item['materialId'])?.name)}  ·  Bs. ${fixed2(quantity * (item['unitPrice'] as double))}',
-                    style: AppText.rowSubtitle(context),
-                  ),
-                ],
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['materialName'] as String,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.rowTitle(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: AppSpacing.s2),
+                Text(
+                  '${quantityWithUnit(quantity, unitName)} × Bs. ${fixed2(unitPrice)}',
+                  style: AppText.rowSubtitle(context),
+                ),
+              ],
             ),
           ),
-          AppStepper(
-            onMinus: quantity <= 1
-                ? null
-                : () => setState(() {
-                    _error = null;
-                    _materialItems[index]['quantity'] = quantity - 1;
-                    _recalcTotal();
-                  }),
-            onPlus: () => setState(() {
-              _error = null;
-              _materialItems[index]['quantity'] = quantity + 1;
-              _recalcTotal();
-            }),
+          const SizedBox(width: AppSpacing.s12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                'Bs. ${fixed2(quantity * unitPrice)}',
+                style: AppText.rowTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              AppStepper(
+                value: formatQuantity(quantity),
+                minusRemoves: quantity <= 1,
+                removeTooltip: 'Quitar material',
+                onMinus: quantity <= 1
+                    ? remove
+                    : () => setState(() {
+                        _error = null;
+                        _materialItems[index]['quantity'] = quantity - 1;
+                        _recalcTotal();
+                      }),
+                onPlus: () => setState(() {
+                  _error = null;
+                  _materialItems[index]['quantity'] = quantity + 1;
+                  _recalcTotal();
+                }),
+              ),
+            ],
           ),
         ],
       ),
@@ -872,7 +884,6 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
     return AppSheetScaffold(
       title: 'Agregar material',
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
         primaryLabel: 'Agregar',
         onPrimary: () => runOnce(() async => _add()),
         busy: inFlight,

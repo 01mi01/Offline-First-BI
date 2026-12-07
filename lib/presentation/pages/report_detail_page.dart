@@ -353,11 +353,6 @@ class _ExportSavedSheetState extends ConsumerState<ExportSavedSheet> {
       key: const ValueKey('export-saved-sheet'),
       title: exportSavedTitle,
       expand: false,
-      actions: AppActionButton(
-        label: 'Cerrar',
-        kind: AppButtonKind.neutral,
-        onPressed: () => Navigator.pop(context),
-      ),
       child: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.only(

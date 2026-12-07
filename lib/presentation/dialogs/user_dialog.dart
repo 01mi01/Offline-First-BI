@@ -169,10 +169,10 @@ class _UserDialogState extends ConsumerState<UserDialog>
       title: _isEditing ? 'Editar usuario' : 'Nuevo usuario',
       formKey: _formKey,
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
         primaryLabel: _isEditing ? 'Guardar' : 'Crear',
         onPrimary: () => runOnce(_save),
         busy: inFlight,
+        requireChanges: _isEditing,
       ),
       children: [
         LabeledField(
@@ -311,7 +311,6 @@ class _ResetPasswordDialogState extends ConsumerState<ResetPasswordDialog>
         title: 'Restablecer contraseña',
         formKey: _formKey,
         actions: FormActions(
-          onSecondary: () => Navigator.maybePop(context),
           primaryLabel: 'Guardar',
           onPrimary: () => runOnce(_save),
           busy: inFlight,

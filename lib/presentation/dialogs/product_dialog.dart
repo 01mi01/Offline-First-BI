@@ -13,8 +13,6 @@ import '../../models/product_model.dart';
 import '../../theme/app_theme.dart';
 import '../../config/rounding.dart';
 import '../widgets/unit_quantity_input.dart';
-import '../widgets/app_buttons.dart';
-import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
@@ -138,6 +136,11 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
     setState(() => _imagePath = permanentPath);
   }
 
+  void _removeImage() {
+    _discardPickedImage();
+    setState(() => _imagePath = null);
+  }
+
   void _discardPickedImage() {
     final path = _pickedImagePath;
     _pickedImagePath = null;
@@ -233,20 +236,6 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
     return null;
   }
 
-  Future<void> _onToggleActive(bool value) async {
-    final confirm = await confirmCancellation(
-      context,
-      title: value ? '¿Activar el producto?' : '¿Desactivar el producto?',
-      message: value
-          ? 'El producto volverá a estar disponible para nuevas ventas.'
-          : 'El producto no estará disponible para nuevas ventas.',
-      confirmLabel: value ? 'Activar' : 'Desactivar',
-      confirmKind: value ? AppButtonKind.primary : AppButtonKind.destructive,
-    );
-    if (!confirm) return;
-    setState(() => _isActive = value);
-  }
-
   @override
   Widget build(BuildContext context) {
     return DiscardChangesGuard(
@@ -284,13 +273,17 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
       title: isEditing ? 'Editar producto' : 'Nuevo producto',
       formKey: _formKey,
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
         primaryLabel: isEditing ? 'Guardar' : 'Crear',
         onPrimary: () => runOnce(_save),
         busy: inFlight,
+        requireChanges: isEditing,
       ),
       children: [
-        AppPhotoSlot(imagePath: _imagePath, onTap: _pickImage),
+        AppPhotoSlot(
+          imagePath: _imagePath,
+          onPick: _pickImage,
+          onRemove: _removeImage,
+        ),
         const SizedBox(height: AppSpacing.s16),
 
         LabeledField(
@@ -379,17 +372,6 @@ class _ProductDialogState extends ConsumerState<ProductDialog>
 
         if (_saveError != null) FormErrorText(_saveError!),
 
-        if (isEditing && access.canDeactivate(AppModule.inventario)) ...[
-          const SizedBox(height: AppSpacing.s16),
-          AppToggleRow(
-            title: 'Producto activo',
-            subtitle: _isActive
-                ? 'Disponible en el sistema'
-                : 'No disponible en el sistema',
-            value: _isActive,
-            onChanged: _onToggleActive,
-          ),
-        ],
       ],
     );
   }

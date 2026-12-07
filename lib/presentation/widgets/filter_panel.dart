@@ -6,6 +6,7 @@ import '../../config/date_formatters.dart';
 import '../../theme/app_theme.dart';
 import 'app_controls.dart';
 import 'app_menu.dart';
+import 'app_style.dart';
 import 'date_pickers.dart' show pickFilterDate;
 import 'app_buttons.dart';
 import 'app_sheet.dart';
@@ -84,7 +85,7 @@ class FilterDropdown<T> extends FilterField {
 
   @override
   double neededWidth(BuildContext context) {
-    final style = filterFieldStyle(context);
+    final style = filterInputStyle(context);
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
     for (final text in [
@@ -100,10 +101,7 @@ class FilterDropdown<T> extends FilterField {
       if (painter.width > widest) widest = painter.width;
       painter.dispose();
     }
-    return widest +
-        AppSpacing.s12 * 2 +
-        AppSpacing.s8 +
-        scaler.scale(AppIconSize.s18);
+    return widest + AppSpacing.s16 + AppMetrics.minTap;
   }
 
   @override
@@ -125,30 +123,19 @@ class FilterDropdown<T> extends FilterField {
         ],
         selected: options.indexWhere((o) => o.value == current),
         onSelected: (i) => onApply(options[i].value),
-        child: Container(
-          height: AppMetrics.controlHeight,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
-          decoration: BoxDecoration(
-            color: AppColors.track,
-            borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            suffixIcon: Icon(
+              Icons.unfold_more_rounded,
+              size: AppIconSize.s20,
+              color: active ? AppColors.cyanDark : AppColors.textSecondary,
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _labelOf(current),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: filterFieldStyle(context, active: active),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              Icon(
-                Icons.unfold_more_rounded,
-                size: AppIconSize.s18,
-                color: active ? AppColors.cyanDark : AppColors.textSecondary,
-              ),
-            ],
+          child: Text(
+            _labelOf(current),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: filterInputStyle(context),
           ),
         ),
       ),
@@ -199,7 +186,6 @@ class FilterPicker extends FilterField {
         key: ValueKey('filter-search-$label'),
         label: label,
         showLabel: false,
-        filterStyle: true,
         searchHint: searchHint,
         value: current,
         options: [PickerOption<int>(null, allLabel), ...options],
@@ -338,14 +324,23 @@ class _Labeled extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.s6),
-          child: Text(label, style: filterLabelStyle(context)),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s4,
+            bottom: AppSpacing.s6,
+          ),
+          child: Text(label, style: AppText.formLabel(context)),
         ),
         child,
       ],
     );
   }
 }
+
+TextStyle filterInputStyle(BuildContext context, {bool muted = false}) =>
+    AppText.rowTitle(
+      context,
+      color: muted ? AppColors.textMuted : AppColors.textPrimary,
+    ).copyWith(fontSize: AppMetrics.formTextSize);
 
 class PresetPill extends StatelessWidget {
   final String label;
@@ -412,53 +407,34 @@ class _DateBox extends StatelessWidget {
           final picked = await pickFilterDate(context, initial: date);
           if (picked != null && context.mounted) onPicked(picked);
         },
-        borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
-        child: Container(
-          height: AppMetrics.controlHeight,
-          padding: const EdgeInsets.only(left: AppSpacing.s12),
-          decoration: BoxDecoration(
-            color: AppColors.track,
-            borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    active ? formatDate(date!) : 'Seleccionar',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: active
-                        ? filterFieldStyle(context, active: true)
-                        : appControlTextStyle(context, AppColors.textSecondary),
-                  ),
-                ),
-              ),
-              if (active)
-                IconButton(
-                  tooltip: 'Quitar $label',
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.cancel_rounded,
-                    size: AppIconSize.s18,
-                    color: AppColors.chevron,
-                  ),
-                  onPressed: onClear,
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s12,
-                  ),
-                  child: Icon(
+        borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            suffixIcon: active
+                ? IconButton(
+                    tooltip: 'Quitar $label',
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: AppIconSize.s18,
+                      color: AppColors.textSecondary,
+                    ),
+                    onPressed: onClear,
+                  )
+                : Icon(
                     Icons.calendar_today_rounded,
-                    size: AppIconSize.s16,
+                    size: AppIconSize.s18,
                     color: AppColors.textSecondary,
                   ),
-                ),
-            ],
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              active ? formatDate(date!) : 'Seleccionar',
+              maxLines: 1,
+              softWrap: false,
+              style: filterInputStyle(context, muted: !active),
+            ),
           ),
         ),
       ),
@@ -607,7 +583,7 @@ class FilterPanel extends StatelessWidget {
   const FilterPanel({super.key, required this.fields, required this.open});
 
   List<List<FilterField>> _rows(BuildContext context, double width) {
-    final half = (width - AppSpacing.s12 * 2 - AppSpacing.s8) / 2;
+    final half = (width - AppSpacing.s12) / 2;
     bool fullRow(FilterField f) {
       if (f.fullWidth) return true;
       final needed = f.neededWidth(context);
@@ -648,23 +624,18 @@ class FilterPanel extends StatelessWidget {
       curve: Curves.easeOut,
       alignment: Alignment.topCenter,
       child: open
-          ? Container(
+          ? SizedBox(
               width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.s12),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0) const SizedBox(height: AppSpacing.s12),
+                    if (i > 0) const SizedBox(height: AppSpacing.s16),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         for (var j = 0; j < rows[i].length; j++) ...[
-                          if (j > 0) const SizedBox(width: AppSpacing.s8),
+                          if (j > 0) const SizedBox(width: AppSpacing.s12),
                           Expanded(child: rows[i][j].build(context)),
                         ],
                       ],
@@ -682,12 +653,14 @@ class FilterArea extends StatefulWidget {
   final Widget? search;
   final List<FilterField> fields;
   final VoidCallback? onClear;
+  final Widget? extra;
 
   const FilterArea({
     super.key,
     required this.fields,
     this.search,
     this.onClear,
+    this.extra,
   });
 
   @override
@@ -759,11 +732,15 @@ class _FilterAreaState extends State<FilterArea> {
         children: [
           Padding(
             padding: margin,
-            child: search == null
+            child: search == null && widget.extra == null
                 ? button
                 : Row(
                     children: [
-                      Expanded(child: search),
+                      if (search != null) Expanded(child: search),
+                      if (widget.extra case final extra?) ...[
+                        const SizedBox(width: AppSpacing.s8),
+                        extra,
+                      ],
                       const SizedBox(width: AppSpacing.s8),
                       button,
                     ],
@@ -796,24 +773,20 @@ class FilterSheet extends StatelessWidget {
         return AppSheetScaffold(
           title: 'Filtros',
           expand: false,
-          actions: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppActionButton(
-                key: const ValueKey('filter-sheet-done'),
-                label: 'Listo',
-                kind: AppButtonKind.primary,
-                onPressed: () => Navigator.maybePop(context),
-              ),
-              const SizedBox(height: AppButtons.stackGap),
-              AppActionButton(
-                key: const ValueKey('filter-sheet-clear'),
-                label: 'Limpiar filtros',
-                kind: AppButtonKind.neutral,
-                onPressed: active > 0 ? onClear : null,
-              ),
-            ],
+          leading: TextButton(
+            key: const ValueKey('filter-sheet-clear'),
+            onPressed: active > 0 ? onClear : null,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.cyanDark,
+              minimumSize: const Size(AppMetrics.minTap, AppMetrics.minTap),
+            ),
+            child: const Text('Limpiar'),
+          ),
+          actions: AppActionButton(
+            key: const ValueKey('filter-sheet-done'),
+            label: 'Listo',
+            kind: AppButtonKind.primary,
+            onPressed: () => Navigator.maybePop(context),
           ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(

@@ -9,7 +9,6 @@ import '../../config/quantity_format.dart';
 import '../../models/bi_config.dart';
 import '../../models/bi_models.dart';
 import '../../theme/app_theme.dart';
-import 'app_buttons.dart';
 import 'app_sheet.dart';
 import 'app_style.dart';
 import 'bi_charts.dart';
@@ -79,12 +78,6 @@ class _DrillSheet extends ConsumerWidget {
       title: entry.label,
       titleKey: const ValueKey('bi-drill-title'),
       expand: false,
-      actions: AppActionButton(
-        key: const ValueKey('bi-drill-close'),
-        label: 'Cerrar',
-        kind: AppButtonKind.neutral,
-        onPressed: () => Navigator.pop(context),
-      ),
       child: ListView(
         key: const ValueKey('bi-drill-list'),
         shrinkWrap: true,
@@ -145,8 +138,8 @@ class _DrillSheet extends ConsumerWidget {
             unitsText,
           ),
         ],
-        rowText: (b) =>
-            '${formatMoney(b.amount)} · ${unitsText(b.quantity)}'
+        detailText: (b) =>
+            '${unitsText(b.quantity)}'
             ' · ${b.count == 1 ? '1 venta' : '${b.count} ventas'}',
       ),
     ];
@@ -422,8 +415,8 @@ class _DrillSheet extends ConsumerWidget {
           _Metric('Gasto', (b) => b.amount, formatMoney),
           _Metric('Cantidad', (b) => b.quantity, quantityText),
         ],
-        rowText: (b) =>
-            '${formatMoney(b.amount)} · ${quantityText(b.quantity)}'
+        detailText: (b) =>
+            '${quantityText(b.quantity)}'
             ' · ${b.count == 1 ? '1 compra' : '${b.count} compras'}',
       ),
     ];
@@ -464,14 +457,14 @@ class _OverTime extends StatefulWidget {
   final List<BiDrillBucket> buckets;
   final BiGranularity granularity;
   final List<_Metric> metrics;
-  final String Function(BiDrillBucket) rowText;
+  final String Function(BiDrillBucket) detailText;
 
   const _OverTime({
     super.key,
     required this.buckets,
     required this.granularity,
     required this.metrics,
-    required this.rowText,
+    required this.detailText,
   });
 
   @override
@@ -634,26 +627,34 @@ class _OverTimeState extends State<_OverTime> {
                   : Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 2,
                   child: Text(
-                    bucketDetailLabel(active[i].start, widget.granularity),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    bucketRowLabel(active[i].start, widget.granularity),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.rowSubtitle(
+                      context,
                       color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s8),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    widget.rowText(active[i]),
-                    textAlign: TextAlign.right,
-                    style: small?.copyWith(color: AppColors.textSecondary),
-                  ),
+                const SizedBox(width: AppSpacing.s12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatMoney(active[i].amount),
+                      style: AppText.rowSubtitle(
+                        context,
+                        color: AppColors.textPrimary,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      widget.detailText(active[i]),
+                      style: small?.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ],
                 ),
               ],
             ),

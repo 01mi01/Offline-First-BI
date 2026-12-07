@@ -3,8 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import 'app_buttons.dart';
+import 'form_sheet_route.dart';
 import 'app_group.dart';
+import 'app_sheet.dart';
 import 'app_menu.dart';
 import 'record_list.dart' show imagePlaceholderColor;
 import 'app_style.dart';
@@ -81,6 +82,102 @@ class FormSectionLabel extends StatelessWidget {
           action!,
         ],
       ),
+    );
+  }
+}
+
+class CollapsibleFormSection extends StatelessWidget {
+  final String title;
+  final String? summary;
+  final bool expanded;
+  final ValueChanged<bool> onChanged;
+  final List<Widget> children;
+
+  const CollapsibleFormSection({
+    super.key,
+    required this.title,
+    required this.expanded,
+    required this.onChanged,
+    required this.children,
+    this.summary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = summary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('collapsible-$title'),
+            onTap: () => onChanged(!expanded),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppMetrics.rowMinHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s16,
+                  vertical: AppSpacing.s10,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            style: AppText.rowTitle(
+                              context,
+                            ).copyWith(fontWeight: FontWeight.w500),
+                          ),
+                          if (!expanded && detail != null && detail.isNotEmpty)
+                            Text(
+                              detail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.rowSubtitle(context),
+                            ),
+                        ],
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0,
+                      duration: AppMotion.expand,
+                      child: Icon(
+                        Icons.expand_more_rounded,
+                        color: AppColors.textSecondary,
+                        size: AppIconSize.s24,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: AppMotion.expand,
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: Offstage(
+            offstage: !expanded,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -266,53 +363,43 @@ class AppDropdownField<T> extends FormField<T> {
 }
 
 class FormActions extends StatelessWidget {
-  final VoidCallback onSecondary;
   final String primaryLabel;
   final VoidCallback? onPrimary;
   final bool loading;
   final bool busy;
-  final Widget? destructive;
+  final bool requireChanges;
 
   const FormActions({
     super.key,
-    required this.onSecondary,
     required this.primaryLabel,
     required this.onPrimary,
     this.loading = false,
     this.busy = false,
-    this.destructive,
+    this.requireChanges = false,
   });
+
+  Widget _button(bool enabled) => ElevatedButton(
+    key: const ValueKey('form-primary'),
+    onPressed: loading || busy || !enabled ? null : onPrimary,
+    child: loading
+        ? SizedBox(
+            height: AppSpacing.s20,
+            width: AppSpacing.s20,
+            child: CircularProgressIndicator(
+              color: AppColors.onDark,
+              strokeWidth: AppStroke.medium,
+            ),
+          )
+        : Text(primaryLabel, maxLines: 1),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ElevatedButton(
-          onPressed: loading || busy ? null : onPrimary,
-          child: loading
-              ? SizedBox(
-                  height: AppSpacing.s20,
-                  width: AppSpacing.s20,
-                  child: CircularProgressIndicator(
-                    color: AppColors.onDark,
-                    strokeWidth: AppStroke.medium,
-                  ),
-                )
-              : Text(primaryLabel, maxLines: 1),
-        ),
-        if (destructive != null) ...[
-          const SizedBox(height: AppButtons.stackGap),
-          destructive!,
-        ],
-        const SizedBox(height: AppButtons.stackGap),
-        AppActionButton(
-          label: 'Volver',
-          kind: AppButtonKind.neutral,
-          onPressed: onSecondary,
-        ),
-      ],
+    final dirty = requireChanges ? FormSheetScope.maybeOf(context)?.dirty : null;
+    if (dirty == null) return _button(true);
+    return ValueListenableBuilder<bool>(
+      valueListenable: dirty,
+      builder: (context, changed, _) => _button(changed),
     );
   }
 }
@@ -354,11 +441,70 @@ class AppToggleRow extends StatelessWidget {
   }
 }
 
+enum PhotoAction { change, remove }
+
+Future<PhotoAction?> showPhotoActions(
+  BuildContext context, {
+  required bool hasPhoto,
+}) {
+  return showAppSheet<PhotoAction>(
+    context,
+    builder: (sheetContext) => AppSheetScaffold(
+      title: 'Foto',
+      expand: false,
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.fromLTRB(
+          0,
+          AppSpacing.s8,
+          0,
+          AppSpacing.s24 + MediaQuery.paddingOf(sheetContext).bottom,
+        ),
+        children: [
+          AppSection(
+            dividerIndent: AppMetrics.dividerIndentWithTile,
+            children: [
+              AppRow(
+                key: const ValueKey('photo-action-change'),
+                leading: AppTile(
+                  icon: Icons.photo_library_rounded,
+                  color: softFillOf(AppColors.cyanDark),
+                  iconColor: onSoftFillOf(AppColors.cyanDark),
+                ),
+                title: hasPhoto ? 'Cambiar foto' : 'Elegir foto',
+                onTap: () => Navigator.pop(sheetContext, PhotoAction.change),
+              ),
+              if (hasPhoto)
+                AppRow(
+                  key: const ValueKey('photo-action-remove'),
+                  leading: AppTile(
+                    icon: Icons.delete_outline_rounded,
+                    color: softFillOf(AppColors.error),
+                    iconColor: onSoftFillOf(AppColors.error),
+                  ),
+                  title: 'Quitar foto',
+                  titleColor: AppColors.error,
+                  onTap: () => Navigator.pop(sheetContext, PhotoAction.remove),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class AppPhotoSlot extends StatelessWidget {
   final String? imagePath;
-  final VoidCallback onTap;
+  final VoidCallback onPick;
+  final VoidCallback onRemove;
 
-  const AppPhotoSlot({super.key, required this.imagePath, required this.onTap});
+  const AppPhotoSlot({
+    super.key,
+    required this.imagePath,
+    required this.onPick,
+    required this.onRemove,
+  });
 
   static const double size = AppExtent.e100;
 
@@ -373,22 +519,73 @@ class AppPhotoSlot extends StatelessWidget {
     ),
   );
 
+  Future<void> _open(BuildContext context) async {
+    final action = await showPhotoActions(
+      context,
+      hasPhoto: imagePath != null,
+    );
+    switch (action) {
+      case PhotoAction.change:
+        onPick();
+      case PhotoAction.remove:
+        onRemove();
+      case null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final path = imagePath;
     return Center(
-      child: GestureDetector(
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppFlat.tileRadius),
-          child: imagePath != null
-              ? Image.file(
-                  File(imagePath!),
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _placeholder(),
-                )
-              : _placeholder(),
+      child: Semantics(
+        button: true,
+        label: path == null ? 'Elegir foto' : 'Editar foto',
+        child: GestureDetector(
+          key: const ValueKey('photo-slot'),
+          onTap: () => _open(context),
+          child: SizedBox(
+            width: size + AppSpacing.s8,
+            height: size + AppSpacing.s8,
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppFlat.tileRadius),
+                  child: path != null
+                      ? Image.file(
+                          File(path),
+                          width: size,
+                          height: size,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => _placeholder(),
+                        )
+                      : _placeholder(),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    key: const ValueKey('photo-edit-badge'),
+                    width: AppSheet.closeSize,
+                    height: AppSheet.closeSize,
+                    decoration: BoxDecoration(
+                      color: AppColors.cyanDark,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.background,
+                        width: AppStroke.medium,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.edit_rounded,
+                      size: AppIconSize.s16,
+                      color: AppColors.onDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

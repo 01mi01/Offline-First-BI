@@ -8,12 +8,12 @@ import '../../application/record_search.dart';
 import '../../application/status_filter.dart';
 import '../../models/client_model.dart';
 import '../../models/default_records.dart';
-import '../../theme/app_theme.dart';
 import '../dialogs/client_dialog.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/contact_record.dart';
+import '../widgets/record_detail.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/profile_button.dart';
@@ -53,17 +53,14 @@ class ClientsListBody extends ConsumerWidget {
         .where((r) => status.matches(r.isActive))
         .toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return AppListBody(
       floatingActionButton: access.canCreate(AppModule.clientes)
           ? FlatFab(
               heroTag: 'clients_list_body_fab',
               onPressed: () => _showDialog(context, null),
             )
           : null,
-      body: Column(
-        children: [
-          FilterArea(
+      filter: FilterArea(
             search: AppSearchBar(
               initialText: query,
               hintText: 'Buscar cliente',
@@ -81,9 +78,7 @@ class ClientsListBody extends ConsumerWidget {
               ),
             ],
           ),
-          Expanded(
-            child: SyncRefresh(
-              child: state.isLoading
+      child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.clients.isEmpty
                   ? RefreshFill(
@@ -122,17 +117,28 @@ class ClientsListBody extends ConsumerWidget {
                             contactInfo: c.contactInfo,
                             isActive: c.isActive,
                             protectedMessage: protected,
-                            onEdit: access.canEditOrDeactivate(AppModule.clientes)
+                            onEdit: access.canUpdate(AppModule.clientes)
                                 ? () => _showDialog(context, c)
                                 : null,
+                            actions: [
+                              if (access.canDeactivate(AppModule.clientes))
+                                activeToggleAction(
+                                  isActive: c.isActive,
+                                  noun: 'cliente',
+                                  article: 'el',
+                                  activateMessage:
+                                      'El cliente volverá a estar disponible para nuevas ventas.',
+                                  deactivateMessage:
+                                      'El cliente no estará disponible para nuevas ventas.',
+                                  setActive: (value) => ref
+                                      .read(clientProvider.notifier)
+                                      .setActive(c.id, value),
+                                ),
+                            ],
                           ),
                         );
                       },
                     ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

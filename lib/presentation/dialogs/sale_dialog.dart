@@ -10,6 +10,7 @@ import '../widgets/catalog_filter_bar.dart' show RevealOnFocus;
 import '../../application/client_provider.dart';
 import '../../application/product_provider.dart';
 import '../../application/location_provider.dart';
+import '../../application/location_options.dart' show locationLabel;
 import '../../application/event_provider.dart';
 import '../../models/product_model.dart';
 import '../../models/sale_model.dart';
@@ -29,11 +30,9 @@ import '../widgets/app_style.dart';
 import '../../models/default_records.dart';
 import '../../config/app_clock.dart';
 import '../../config/rounding.dart';
-import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
-import '../widgets/app_buttons.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/picker_options.dart';
 import '../widgets/status_badge.dart';
@@ -75,6 +74,7 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
   String? _error;
   final _discountKey = GlobalKey<FormFieldState<String>>();
   late DateTime _date = widget.sale?.date ?? appNow();
+  bool _detailsOpen = false;
   bool _dateChanged = false;
 
   @override
@@ -262,8 +262,29 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
         .validateDiscount(round2(parseNumber(value) ?? 0), _subtotal);
   }
 
+  String _detailsSummary() {
+    final location = ref
+        .read(locationProvider)
+        .locations
+        .where((l) => l.id == _selectedLocationId)
+        .firstOrNull;
+    final event = ref
+        .read(eventProvider)
+        .events
+        .where((e) => e.id == _selectedEventId)
+        .firstOrNull;
+    return [
+      if (location != null) locationLabel(location),
+      if (event != null) event.name,
+      formatDate(_date),
+    ].join(' · ');
+  }
+
   Future<void> _save() async {
     final valid = validateForm();
+    if (!valid && validateOptionalText(_notesController.text) != null) {
+      setState(() => _detailsOpen = true);
+    }
     if (_cartItems.isEmpty || !valid) return;
 
     final discount = _discount;
@@ -346,25 +367,6 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
     }
   }
 
-  Future<void> _cancelSale() async {
-    final confirmed = await confirmCancellation(
-      context,
-      title: '¿Cancelar la venta?',
-      message: 'Se cancelará la venta pero se mantendrá el registro.',
-      confirmLabel: 'Cancelar venta',
-    );
-    if (!confirmed || !mounted) return;
-    final error = await ref
-        .read(saleProvider.notifier)
-        .cancelSale(widget.sale!.id);
-    if (!mounted) return;
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
-    Navigator.pop(context);
-  }
-
   void _onEventChanged(int? id) {
     setState(() {
       _selectedEventId = id;
@@ -416,90 +418,16 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
     return AppSheetScaffold(
       title: isEditing ? 'Editar venta' : 'Nueva venta',
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
         primaryLabel: isEditing ? 'Guardar' : 'Registrar venta',
         onPrimary: locked ? null : () => runOnce(_save),
         busy: inFlight,
-        destructive:
-            isEditing &&
-                !widget.sale!.isCanceled &&
-                access.canDeactivate(AppModule.ventas)
-            ? AppActionButton(
-                label: 'Cancelar la venta',
-                kind: AppButtonKind.destructive,
-                onPressed: inFlight ? null : () => runOnce(_cancelSale),
-              )
-            : null,
+        requireChanges: isEditing,
       ),
       child: Form(
         key: _formKey,
         child: FormScroll(
             children: lockChildren(locked, [
               if (locked) const LockedFormNotice(cancelOnlyNotice),
-              SearchablePickerField<int>(
-                label: 'Cliente',
-                searchHint: 'Buscar cliente',
-                value: clientValue,
-                options: clientPickerOptions(
-                  clients,
-                  noneLabel: DefaultRecords.client,
-                ),
-                onChanged: (val) => setState(() {
-                  _selectedClientId = val;
-                  _error = null;
-                }),
-                labelAction:
-                    !locked &&
-                        access.canQuickAdd(AppModule.clientes, AppModule.ventas)
-                    ? FormAddButton(
-                        label: 'Nuevo cliente',
-                        onPressed: _showAddClientSheet,
-                      )
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              SearchablePickerField<int>(
-                label: 'Ubicación',
-                searchHint: 'Buscar ubicación',
-                value: _selectedLocationId,
-                options: locationPickerOptions(
-                  ref.watch(locationProvider).locations,
-                  noneLabel: 'Sin ubicación',
-                  keepId: _selectedLocationId,
-                ),
-                onChanged: (val) => setState(() => _selectedLocationId = val),
-                labelAction:
-                    !locked &&
-                        access.canQuickAdd(
-                          AppModule.ubicaciones,
-                          AppModule.ventas,
-                        )
-                    ? FormAddButton(
-                        label: 'Nueva ubicación',
-                        onPressed: _showAddLocationSheet,
-                      )
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              SearchablePickerField<int>(
-                label: 'Evento',
-                searchHint: 'Buscar evento',
-                value: _selectedEventId,
-                options: eventPickerOptions(
-                  ref.watch(eventProvider).events,
-                  ref.watch(locationProvider).locations,
-                  noneLabel: 'Sin evento',
-                  keepId: _selectedEventId,
-                ),
-                onChanged: _onEventChanged,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              AppDateField(
-                label: 'Fecha',
-                valueText: formatDate(_date),
-                onTap: _pickDate,
-              ),
-              const SizedBox(height: AppSpacing.s24),
               LabeledField(
                 label: 'Productos',
                 builder: (_) => RevealOnFocus(
@@ -607,20 +535,101 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
               if (_cartItems.isNotEmpty) ...[
                 const FormSectionLabel('Carrito'),
                 const SizedBox(height: AppSpacing.s6),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppMetrics.groupRadius),
-                  ),
-                  child: Column(
-                    children: [
-                      for (final entry in _cartItems.entries)
-                        _cartRow(context, entry, allProducts),
-                    ],
-                  ),
+                AppSection(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (final entry in _cartItems.entries)
+                      _cartRow(context, entry, allProducts),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.s16),
               ],
+              SearchablePickerField<int>(
+                label: 'Cliente',
+                searchHint: 'Buscar cliente',
+                value: clientValue,
+                options: clientPickerOptions(
+                  clients,
+                  noneLabel: DefaultRecords.client,
+                ),
+                onChanged: (val) => setState(() {
+                  _selectedClientId = val;
+                  _error = null;
+                }),
+                labelAction:
+                    !locked &&
+                        access.canQuickAdd(AppModule.clientes, AppModule.ventas)
+                    ? FormAddButton(
+                        label: 'Nuevo cliente',
+                        onPressed: _showAddClientSheet,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              CollapsibleFormSection(
+                title: 'Más detalles',
+                summary: _detailsSummary(),
+                expanded: _detailsOpen,
+                onChanged: (value) => setState(() => _detailsOpen = value),
+                children: [
+                  SearchablePickerField<int>(
+                    label: 'Ubicación',
+                    searchHint: 'Buscar ubicación',
+                    value: _selectedLocationId,
+                    options: locationPickerOptions(
+                      ref.watch(locationProvider).locations,
+                      noneLabel: 'Sin ubicación',
+                      keepId: _selectedLocationId,
+                    ),
+                    onChanged: (val) => setState(() => _selectedLocationId = val),
+                    labelAction:
+                        !locked &&
+                            access.canQuickAdd(
+                              AppModule.ubicaciones,
+                              AppModule.ventas,
+                            )
+                        ? FormAddButton(
+                            label: 'Nueva ubicación',
+                            onPressed: _showAddLocationSheet,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  SearchablePickerField<int>(
+                    label: 'Evento',
+                    searchHint: 'Buscar evento',
+                    value: _selectedEventId,
+                    options: eventPickerOptions(
+                      ref.watch(eventProvider).events,
+                      ref.watch(locationProvider).locations,
+                      noneLabel: 'Sin evento',
+                      keepId: _selectedEventId,
+                    ),
+                    onChanged: _onEventChanged,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppDateField(
+                    label: 'Fecha',
+                    valueText: formatDate(_date),
+                    onTap: _pickDate,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  LabeledField(
+                    label: 'Notas',
+                    builder: (_) => TextFormField(
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      controller: _notesController,
+                      decoration: const InputDecoration(
+                        hintText: 'Observaciones opcionales',
+                      ),
+                      minLines: 2,
+                      maxLines: 4,
+                      validator: validateOptionalText,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s16),
               LabeledField(
                 label: 'Descuento (Bs.)',
                 builder: (_) => TextFormField(
@@ -653,19 +662,6 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                 ),
               ),
               const SizedBox(height: AppSpacing.s16),
-              LabeledField(
-                label: 'Notas',
-                builder: (_) => TextFormField(
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  controller: _notesController,
-                  decoration: const InputDecoration(
-                    hintText: 'Observaciones opcionales',
-                  ),
-                  minLines: 2,
-                  maxLines: 4,
-                  validator: validateOptionalText,
-                ),
-              ),
               const SizedBox(height: AppSpacing.s24),
               AppSection(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s16),
@@ -711,121 +707,136 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
         _savedUnitPrices[entry.key] ??
         (priceType == 'B' ? product.priceB : product.priceA);
     final available = _availableStock(product);
+    final priceOpen = _priceEditorOpen.contains(entry.key);
+    void remove() => setState(() {
+      _cartChanged();
+      _cartItems.remove(entry.key);
+      _cartPriceTypes.remove(entry.key);
+      _savedLines.remove(entry.key);
+      _priceEditorOpen.remove(entry.key);
+    });
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        0,
-        AppSpacing.s8,
-        AppSpacing.s8,
-        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s10,
+        AppSpacing.s12,
+        AppSpacing.s10,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              LineRemoveButton(
-                tooltip: 'Quitar producto',
-                onPressed: () => setState(() {
-                  _cartChanged();
-                  _cartItems.remove(entry.key);
-                  _cartPriceTypes.remove(entry.key);
-                  _savedLines.remove(entry.key);
-                  _priceEditorOpen.remove(entry.key);
-                }),
-              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.name, style: AppText.rowTitle(context)),
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.rowTitle(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.w500),
+                    ),
                     if (!product.isActive) ...[
                       const SizedBox(height: AppSpacing.s4),
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: StatusBadge.forState(isActive: false),
-                      ),
+                      const StatusBadge.forState(isActive: false),
                     ],
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            'Bs. ${fixed2(linePrice * entry.value)}',
-                            style: AppText.rowTitle(
-                              context,
-                              color: AppColors.cyanDark,
-                            ),
-                          ),
+                    Tooltip(
+                      message: 'Cambiar precio',
+                      child: InkWell(
+                        key: ValueKey('cart-price-${entry.key}'),
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.thumbRadius,
                         ),
-                        Tooltip(
-                          message: 'Cambiar precio',
-                          child: InkResponse(
-                            onTap: () => setState(() {
-                              if (!_priceEditorOpen.remove(entry.key)) {
-                                _priceEditorOpen.add(entry.key);
-                              }
-                            }),
-                            radius: AppSpacing.s20,
-                            child: Padding(
-                              padding: EdgeInsets.all(AppSpacing.s8),
-                              child: Icon(
-                                Icons.edit_rounded,
+                        onTap: () => setState(() {
+                          if (!_priceEditorOpen.remove(entry.key)) {
+                            _priceEditorOpen.add(entry.key);
+                          }
+                        }),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.s4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${entry.value} × Bs. ${fixed2(linePrice)} ($priceType)',
+                                  style: AppText.rowSubtitle(
+                                    context,
+                                    color: AppColors.cyanDark,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                priceOpen
+                                    ? Icons.expand_less_rounded
+                                    : Icons.expand_more_rounded,
                                 size: AppIconSize.s18,
                                 color: AppColors.cyanDark,
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                    if (entry.value >= available)
-                      Text(
-                        'Máximo disponible: $available',
-                        style: AppText.rowSubtitle(context),
                       ),
+                    ),
                   ],
                 ),
               ),
-              Text(
-                '${entry.value}',
-                style: AppText.rowSubtitle(
-                  context,
-                  color: AppColors.textPrimary,
-                ).copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              AppStepper(
-                onMinus: entry.value <= 1
-                    ? null
-                    : () => setState(() {
-                        _cartChanged();
-                        _cartItems[entry.key] = entry.value - 1;
-                      }),
-                onPlus: entry.value >= available
-                    ? null
-                    : () => setState(() {
-                        _cartChanged();
-                        _cartItems[entry.key] = entry.value + 1;
-                      }),
+              const SizedBox(width: AppSpacing.s12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'Bs. ${fixed2(linePrice * entry.value)}',
+                    key: ValueKey('cart-subtotal-${entry.key}'),
+                    style: AppText.rowTitle(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  AppStepper(
+                    value: '${entry.value}',
+                    minusRemoves: entry.value <= 1,
+                    onMinus: entry.value <= 1
+                        ? remove
+                        : () => setState(() {
+                            _cartChanged();
+                            _cartItems[entry.key] = entry.value - 1;
+                          }),
+                    onPlus: entry.value >= available
+                        ? null
+                        : () => setState(() {
+                            _cartChanged();
+                            _cartItems[entry.key] = entry.value + 1;
+                          }),
+                  ),
+                ],
               ),
             ],
           ),
-          if (_priceEditorOpen.contains(entry.key)) ...[
+          if (entry.value >= available)
+            Text(
+              'Máximo disponible: $available',
+              style: AppText.rowSubtitle(context),
+            ),
+          if (priceOpen)
             Padding(
-              padding: const EdgeInsets.only(left: AppMetrics.minTap),
+              padding: const EdgeInsets.only(top: AppSpacing.s4),
               child: AppMiniToggle<String>(
-              segments: const [
-                AppSegment('A', 'Precio A'),
-                AppSegment('B', 'Precio B'),
-              ],
-              selected: priceType,
-              onChanged: (type) => setState(() {
-                _cartChanged();
-                _cartPriceTypes[entry.key] = type;
-              }),
+                segments: const [
+                  AppSegment('A', 'Precio A'),
+                  AppSegment('B', 'Precio B'),
+                ],
+                selected: priceType,
+                onChanged: (type) => setState(() {
+                  _cartChanged();
+                  _cartPriceTypes[entry.key] = type;
+                }),
               ),
             ),
-          ],
         ],
       ),
     );

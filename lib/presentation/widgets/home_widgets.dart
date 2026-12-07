@@ -204,24 +204,11 @@ class _HomeHeroCardState extends State<HomeHeroCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              Visibility(
-                visible: point == null,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: HomeChangePill(change: widget.change),
-              ),
-            ],
+          Text(
+            label,
+            style: textTheme.labelLarge?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: AppSpacing.s8),
           FittedBox(
@@ -237,7 +224,15 @@ class _HomeHeroCardState extends State<HomeHeroCard> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.s4),
+          const SizedBox(height: AppSpacing.s8),
+          Visibility(
+            visible: point == null,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: HomeChangePill(change: widget.change),
+          ),
+          const SizedBox(height: AppSpacing.s8),
           Text(
             'Ventas ${formatMoney(sales)} · Gastos ${formatMoney(expenses)}',
             key: const ValueKey('home-hero-detail'),
@@ -360,6 +355,58 @@ class HomeChangePill extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class HomeActionItem {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool primary;
+
+  const HomeActionItem({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.primary = false,
+  });
+}
+
+class HomeActionRow extends StatelessWidget {
+  final List<HomeActionItem> items;
+
+  const HomeActionRow({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const ValueKey('home-action-row'),
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.s12),
+          Expanded(
+            child: ElevatedButton.icon(
+              key: ValueKey('home-action-${items[i].label}'),
+              onPressed: items[i].onTap,
+              style: (items[i].primary
+                      ? ElevatedButton.styleFrom()
+                      : neutralButtonStyle)
+                  .copyWith(
+                    padding: const WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+                    ),
+                  ),
+              icon: Icon(items[i].icon, size: AppIconSize.s18),
+              label: Text(
+                items[i].label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

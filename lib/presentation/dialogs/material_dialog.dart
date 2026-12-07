@@ -12,8 +12,6 @@ import '../../config/rounding.dart';
 import '../../models/material_model.dart';
 import '../../models/unit_model.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/app_buttons.dart';
-import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
@@ -205,20 +203,6 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
     }
   }
 
-  Future<void> _onToggleActive(bool value) async {
-    final confirm = await confirmCancellation(
-      context,
-      title: value ? '¿Activar el material?' : '¿Desactivar el material?',
-      message: value
-          ? 'El material volverá a estar disponible para nuevas compras y productos.'
-          : 'El material no estará disponible para nuevas compras y productos.',
-      confirmLabel: value ? 'Activar' : 'Desactivar',
-      confirmKind: value ? AppButtonKind.primary : AppButtonKind.destructive,
-    );
-    if (!confirm) return;
-    setState(() => _isActive = value);
-  }
-
   @override
   Widget build(BuildContext context) {
     return DiscardChangesGuard(
@@ -254,10 +238,10 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
       title: isEditing ? 'Editar material' : 'Nuevo material',
       formKey: _formKey,
       actions: FormActions(
-        onSecondary: () => Navigator.maybePop(context),
         primaryLabel: isEditing ? 'Guardar' : 'Crear',
         onPrimary: () => runOnce(_save),
         busy: inFlight,
+        requireChanges: isEditing,
       ),
       children: [
         LabeledField(
@@ -352,17 +336,6 @@ class _MaterialDialogState extends ConsumerState<MaterialDialog>
           ),
         ],
 
-        if (isEditing && access.canDeactivate(AppModule.materiales)) ...[
-          const SizedBox(height: AppSpacing.s16),
-          AppToggleRow(
-            title: 'Material activo',
-            subtitle: _isActive
-                ? 'Disponible en el sistema'
-                : 'No disponible en el sistema',
-            value: _isActive,
-            onChanged: _onToggleActive,
-          ),
-        ],
         if (_accessError != null) FormErrorText(_accessError!),
       ],
     );

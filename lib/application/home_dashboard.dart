@@ -164,11 +164,10 @@ class HomeProfitSeries {
 
   List<int> get axisIndexes {
     final n = points.length;
-    if (n <= 5) return [for (var i = 0; i < n; i++) i];
-    const count = 5;
-    return {
-      for (var k = 0; k < count; k++) ((n - 1) * k / (count - 1)).round(),
-    }.toList();
+    const maxLabels = 6;
+    if (n <= maxLabels) return [for (var i = 0; i < n; i++) i];
+    final step = ((n - 1) / (maxLabels - 1)).ceil();
+    return [for (var i = 0; i < n; i += step) i];
   }
 }
 
@@ -253,16 +252,51 @@ HomeProfitSeries buildProfitSeries({
 
 enum HomeTrend { up, down, flat, none }
 
+const List<String> _monthNames = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+String homeVersusLabel(HomePeriod period, DateTime previousStart) =>
+    switch (period) {
+      HomePeriod.today => 'ayer',
+      HomePeriod.week => 'semana anterior',
+      HomePeriod.month => _monthNames[previousStart.month - 1],
+      HomePeriod.year => '${previousStart.year}',
+    };
+
+String _signedMoney(double value) {
+  final abs = round2(value.abs());
+  final text = abs == abs.roundToDouble()
+      ? abs.toStringAsFixed(0)
+      : fixed2(abs);
+  return '${value < 0 ? '-' : '+'}Bs. $text';
+}
+
 class HomeChange {
   final HomeTrend trend;
 
   final double? pct;
 
-  const HomeChange._(this.trend, this.pct);
+  final double? amount;
+
+  final String? versus;
+
+  const HomeChange._(this.trend, this.pct, {this.amount, this.versus});
 
   static const HomeChange none = HomeChange._(HomeTrend.none, null);
 
-  factory HomeChange.of(double current, double previous) {
+  factory HomeChange.of(double current, double previous, {String? versus}) {
+    if (previous <= 0) {
+      if (previous == 0 && current == 0) return none;
+      final diff = round2(current - previous);
+      final trend = diff > 0
+          ? HomeTrend.up
+          : diff < 0
+          ? HomeTrend.down
+          : HomeTrend.flat;
+      return HomeChange._(trend, null, amount: diff, versus: versus);
+    }
     final pct = BiPeriodComparison.changePct(current, previous);
     if (pct == null || pct.isNaN || pct.isInfinite) return none;
     if (pct > 0) return HomeChange._(HomeTrend.up, pct);
@@ -271,6 +305,12 @@ class HomeChange {
   }
 
   String get label {
+    final money = amount;
+    if (money != null) {
+      final text = money == 0 ? 'Bs. 0' : _signedMoney(money);
+      final against = versus;
+      return against == null ? text : '$text vs. $against';
+    }
     final value = pct;
     if (value == null) return 'Sin datos previos';
     final text = fixed2(value.abs());

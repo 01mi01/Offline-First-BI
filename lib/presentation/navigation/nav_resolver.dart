@@ -103,10 +103,8 @@ String ventasComprasTitle(List<String> readable) => _joinParts([
   if (readable.contains('compras')) 'Compras',
 ]);
 
-String eventosUbicacionesLabel(List<String> readable) => _joinParts([
-  if (readable.contains('eventos')) 'Eventos',
-  if (readable.contains('ubicaciones')) 'Ubicaciones',
-]);
+String eventosUbicacionesLabel(List<String> readable) =>
+    readable.contains('eventos') ? 'Eventos' : 'Ubicaciones';
 
 String contactosTitle(List<String> readable) {
   final events = readable.contains('eventos')

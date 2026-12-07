@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline_first_bi/application/database_provider.dart';
 import 'package:offline_first_bi/models/category_model.dart';
-import 'package:offline_first_bi/presentation/dialogs/category_dialog.dart';
+import 'package:offline_first_bi/presentation/pages/categories_page.dart';
 import 'package:offline_first_bi/theme/app_theme.dart';
 import 'helpers/user_management_helpers.dart';
 
@@ -83,7 +83,7 @@ void main() {
       return saved;
     }
 
-    Future<void> openForm(WidgetTester tester, CategoryModel category) async {
+    Future<void> openDetail(WidgetTester tester, CategoryModel category) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -91,46 +91,32 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [databaseProvider.overrideWithValue(db)],
-          child: MaterialApp(
-            theme: lightTheme,
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () => showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (_) => CategoryDialog(category: category),
-                  ),
-                  child: const Text('Open'),
-                ),
-              ),
-            ),
-          ),
+          child: MaterialApp(theme: lightTheme, home: const CategoriesPage()),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(category.name));
       await tester.pumpAndSettle();
     }
 
     Future<void> turnOff(WidgetTester tester) async {
-      final toggle = find.byType(Switch);
-      await tester.ensureVisible(toggle);
+      final action = find.text('Desactivar categoría');
+      await tester.ensureVisible(action);
       await tester.pumpAndSettle();
-      await tester.tap(toggle);
+      await tester.tap(action);
       await tester.pumpAndSettle();
     }
 
     testWidgets(
       'a category with active products is refused before any dialog and the '
-      'switch stays on',
+      'category stays active',
       (tester) async {
-        await openForm(tester, await category('Bolsas', withProduct: true));
+        await openDetail(tester, await category('Bolsas', withProduct: true));
 
         await turnOff(tester);
 
         expect(find.text(categoryWithActiveProductsMessage), findsOneWidget);
         expect(find.text('¿Desactivar la categoría?'), findsNothing);
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
         final row = await (db.select(
           db.categories,
         )..where((c) => c.name.equals('Bolsas'))).getSingle();

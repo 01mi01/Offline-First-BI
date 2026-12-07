@@ -1053,6 +1053,16 @@ String bucketDetailLabel(DateTime start, BiGranularity granularity) =>
         '${start.month.toString().padLeft(2, '0')}/${start.year}',
     };
 
+String bucketRowLabel(DateTime start, BiGranularity granularity) {
+  final day = start.day.toString().padLeft(2, '0');
+  final month = start.month.toString().padLeft(2, '0');
+  return switch (granularity) {
+    BiGranularity.day => formatDate(start),
+    BiGranularity.week => 'Sem. $day/$month',
+    BiGranularity.month => '$month/${start.year}',
+  };
+}
+
 SideTitles moneyAxisTitles() => SideTitles(
   showTitles: true,
   reservedSize: kBiMoneyAxisReserved,
@@ -1256,7 +1266,7 @@ class _BiTimeSeriesChartState extends State<BiTimeSeriesChart> {
             if (widget.showExpenses)
               BiLegendItem(
                 color: chartColorAt(BiTimeSeriesChart.gastosSeries),
-                label: widget.asBars ? 'Gastos' : 'Gastos (punteada)',
+                label: 'Gastos',
                 dashed: !widget.asBars,
               ),
           ],

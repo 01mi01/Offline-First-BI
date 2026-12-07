@@ -395,6 +395,13 @@ class AppHeader {
   static const double iconSize = 26;
   static const double backIconSize = 32;
   static const double backLabelMaxWidth = 120;
+  static const double compactTitleInset = 104;
+  static const double fallbackTitleExtent = 52;
+}
+
+class AppSheet {
+  static const double headerSideInset = 64;
+  static const double closeSize = 30;
 }
 
 class AppButtons {
@@ -427,6 +434,11 @@ class AppMetrics {
       AppSpacing.s16 + AppExtent.e44 + AppSpacing.s12;
   static const double dividerIndentWithThumb =
       AppSpacing.s16 + AppFlat.thumbSize + AppSpacing.s12;
+  static const double leadingSize = AppExtent.e40;
+  static const double leadingRadius = AppSpacing.s10;
+  static const double leadingTextSize = 15;
+  static const double dividerIndentWithLeading =
+      AppSpacing.s16 + leadingSize + AppSpacing.s12;
   static const double largeTitleSize = 32;
   static const double navTitleSize = 17;
   static const double rowTitleSize = 17;

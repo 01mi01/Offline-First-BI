@@ -1,14 +1,140 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'app_buttons.dart';
+import 'confirm_cancel_dialog.dart';
+import 'form_style.dart';
 import 'app_sheet.dart';
 import 'app_style.dart';
+
+class DetailAction {
+  final String label;
+  final bool destructive;
+  final Future<String?> Function()? precheck;
+  final Future<bool> Function(BuildContext context) confirm;
+  final Future<String?> Function() run;
+
+  const DetailAction({
+    required this.label,
+    required this.confirm,
+    required this.run,
+    this.destructive = true,
+    this.precheck,
+  });
+}
+
+DetailAction activeToggleAction({
+  required bool isActive,
+  required String noun,
+  required String article,
+  required String activateMessage,
+  required String deactivateMessage,
+  required Future<String?> Function(bool value) setActive,
+  Future<String?> Function()? deactivatePrecheck,
+}) {
+  final deactivate = isActive;
+  return DetailAction(
+    label: deactivate ? 'Desactivar $noun' : 'Activar $noun',
+    destructive: deactivate,
+    precheck: deactivate ? deactivatePrecheck : null,
+    confirm: (context) => confirmCancellation(
+      context,
+      title: deactivate
+          ? '¿Desactivar $article $noun?'
+          : '¿Activar $article $noun?',
+      message: deactivate ? deactivateMessage : activateMessage,
+      confirmLabel: deactivate ? 'Desactivar' : 'Activar',
+      confirmKind: deactivate
+          ? AppButtonKind.destructive
+          : AppButtonKind.primary,
+    ),
+    run: () => setActive(!isActive),
+  );
+}
+
+class DetailActions extends StatefulWidget {
+  final List<DetailAction> actions;
+
+  const DetailActions({super.key, required this.actions});
+
+  @override
+  State<DetailActions> createState() => _DetailActionsState();
+}
+
+class _DetailActionsState extends State<DetailActions> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _run(DetailAction action) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    var closed = false;
+    try {
+      final blocked = await action.precheck?.call();
+      if (!mounted) return;
+      if (blocked != null) {
+        setState(() => _error = blocked);
+        return;
+      }
+      final confirmed = await action.confirm(context);
+      if (!confirmed || !mounted) return;
+      final error = await action.run();
+      if (!mounted) return;
+      if (error != null) {
+        setState(() => _error = error);
+        return;
+      }
+      closed = true;
+      Navigator.pop(context);
+    } finally {
+      if (mounted && !closed) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final error = _error;
+    return Padding(
+      key: const ValueKey('detail-actions'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s8,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final action in widget.actions)
+            TextButton(
+              key: ValueKey('detail-action-${action.label}'),
+              onPressed: _busy ? null : () => _run(action),
+              style: TextButton.styleFrom(
+                foregroundColor: action.destructive
+                    ? AppColors.error
+                    : AppColors.cyanDark,
+                minimumSize: const Size.fromHeight(AppMetrics.minTap),
+                textStyle: AppText.rowTitle(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              child: Text(action.label),
+            ),
+          if (error != null) FormErrorText(error),
+        ],
+      ),
+    );
+  }
+}
 
 class RecordDetailSheet extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<Widget> children;
   final VoidCallback? onEdit;
+  final List<DetailAction> actions;
 
   const RecordDetailSheet({
     super.key,
@@ -16,42 +142,37 @@ class RecordDetailSheet extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.onEdit,
+    this.actions = const [],
   });
 
   @override
   Widget build(BuildContext context) {
+    final edit = onEdit;
     return AppSheetScaffold(
       title: title,
       subtitle: subtitle,
       expand: false,
-      actions: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (onEdit != null) ...[
-            ElevatedButton(
+      actions: edit == null
+          ? null
+          : ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                onEdit!();
+                edit();
               },
               child: const Text('Editar'),
             ),
-            const SizedBox(height: AppButtons.stackGap),
-          ],
-          AppActionButton(
-            label: 'Cerrar',
-            kind: AppButtonKind.neutral,
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.only(
+        padding: EdgeInsets.only(
           top: AppSpacing.s8,
-          bottom: AppSpacing.s16,
+          bottom:
+              AppSpacing.s16 +
+              (edit == null ? MediaQuery.paddingOf(context).bottom : 0),
         ),
-        children: children,
+        children: [
+          ...children,
+          if (actions.isNotEmpty) DetailActions(actions: actions),
+        ],
       ),
     );
   }

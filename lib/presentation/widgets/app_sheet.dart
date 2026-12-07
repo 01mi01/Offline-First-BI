@@ -98,6 +98,8 @@ class AppSheetScaffold extends StatelessWidget {
   final Widget child;
   final Widget? actions;
   final bool expand;
+  final Widget? leading;
+  final bool showClose;
 
   const AppSheetScaffold({
     super.key,
@@ -107,11 +109,14 @@ class AppSheetScaffold extends StatelessWidget {
     required this.child,
     this.actions,
     this.expand = true,
+    this.leading,
+    this.showClose = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final body = expand ? Expanded(child: child) : Flexible(child: child);
+    final lead = leading;
     return Column(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       children: [
@@ -119,42 +124,90 @@ class AppSheetScaffold extends StatelessWidget {
           constraints: const BoxConstraints(
             minHeight: AppMetrics.minTap + AppSpacing.s8,
           ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: AppSpacing.s8,
-              left: AppSpacing.s16,
-              right: AppSpacing.s16,
-              bottom: subtitle == null ? 0 : AppSpacing.s8,
-            ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    key: titleKey,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.navTitle(context),
-                  ),
-                  if (subtitle case final detail?)
-                    Text(
-                      detail,
-                      key: const ValueKey('sheet-subtitle'),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.rowSubtitle(context),
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.only(
+                  top: AppSpacing.s8,
+                  left: AppSheet.headerSideInset,
+                  right: AppSheet.headerSideInset,
+                  bottom: subtitle == null ? 0 : AppSpacing.s8,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppMetrics.minTap),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          key: titleKey,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.navTitle(context),
+                        ),
+                        if (subtitle case final detail?)
+                          Text(
+                            detail,
+                            key: const ValueKey('sheet-subtitle'),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.rowSubtitle(context),
+                          ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
-            ),
+              if (lead != null)
+                Positioned(
+                  left: AppSpacing.s4,
+                  top: AppSpacing.s8,
+                  child: lead,
+                ),
+              if (showClose)
+                Positioned(
+                  right: AppSpacing.s4,
+                  top: AppSpacing.s8,
+                  child: const SheetCloseButton(),
+                ),
+            ],
           ),
         ),
         body,
         if (actions != null) SheetActionBar(child: actions!),
       ],
+    );
+  }
+}
+
+class SheetCloseButton extends StatelessWidget {
+  const SheetCloseButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: const ValueKey('sheet-close'),
+      tooltip: 'Cerrar',
+      onPressed: () => Navigator.maybePop(context),
+      style: IconButton.styleFrom(
+        minimumSize: const Size(AppMetrics.minTap, AppMetrics.minTap),
+      ),
+      icon: Container(
+        width: AppSheet.closeSize,
+        height: AppSheet.closeSize,
+        decoration: BoxDecoration(
+          color: AppColors.track,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.close_rounded,
+          size: AppIconSize.s18,
+          color: AppColors.textSecondary,
+        ),
+      ),
     );
   }
 }

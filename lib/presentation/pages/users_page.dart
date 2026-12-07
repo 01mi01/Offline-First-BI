@@ -78,13 +78,21 @@ class UsersListBody extends ConsumerWidget {
                   final self = user.id == currentId;
                   return RecordRow(
                     key: ValueKey('user_row_${user.id}'),
+                    leading: RecordLeading(name: user.username),
                     title: user.username,
                     titleSuffix: self ? '(sesión actual)' : null,
-                    details: [
-                      RecordLine(user.email, maxLines: 1),
-                      RecordLine(user.appRole.label, maxLines: 1),
-                    ],
-                    pill: user.isActive ? null : userStatusBadge(user),
+                    subtitle: user.email,
+                    badge: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StatusBadge.neutral(user.appRole.label),
+                        if (!user.isActive) ...[
+                          const SizedBox(height: AppSpacing.s4),
+                          userStatusBadge(user),
+                        ],
+                      ],
+                    ),
                     onTap: () => showUserDetail(context, user.id),
                   );
                 },
@@ -242,25 +250,13 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
 
     return AppSheetScaffold(
       title: 'Usuario',
-      subtitle: user.username,
+      subtitle: user.appRole.label,
       expand: false,
-      actions: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ElevatedButton(
-            onPressed: () => _openThen(
-              (navigator) => showUserForm(navigator.context, user),
-            ),
-            child: const Text('Editar'),
-          ),
-          const SizedBox(height: AppButtons.stackGap),
-          AppActionButton(
-            label: 'Cerrar',
-            kind: AppButtonKind.neutral,
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+      actions: ElevatedButton(
+        onPressed: () => _openThen(
+          (navigator) => showUserForm(navigator.context, user),
+        ),
+        child: const Text('Editar'),
       ),
       child: ListView(
         shrinkWrap: true,
@@ -287,17 +283,22 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
             children: actions,
           ),
           if (!self)
-            AppSection(
-              children: [
-                AppRow(
-                  key: userActionKey(user.isActive ? 'Bloquear' : 'Desbloquear'),
-                  title: user.isActive ? 'Bloquear' : 'Desbloquear',
-                  titleColor: user.isActive
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+              child: TextButton(
+                key: userActionKey(user.isActive ? 'Bloquear' : 'Desbloquear'),
+                onPressed: busy ? null : () => _toggleBlocked(user),
+                style: TextButton.styleFrom(
+                  foregroundColor: user.isActive
                       ? AppColors.error
                       : AppColors.cyanDark,
-                  onTap: busy ? null : () => _toggleBlocked(user),
+                  minimumSize: const Size.fromHeight(AppMetrics.minTap),
+                  textStyle: AppText.rowTitle(
+                    context,
+                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
-              ],
+                child: Text(user.isActive ? 'Bloquear usuario' : 'Desbloquear usuario'),
+              ),
             ),
           if (_error != null) FormErrorText(_error!),
         ],

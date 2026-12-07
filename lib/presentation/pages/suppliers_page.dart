@@ -8,12 +8,12 @@ import '../../application/record_search.dart';
 import '../../application/status_filter.dart';
 import '../../models/default_records.dart';
 import '../../models/supplier_model.dart';
-import '../../theme/app_theme.dart';
 import '../dialogs/supplier_dialog.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/contact_record.dart';
+import '../widgets/record_detail.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/profile_button.dart';
@@ -53,17 +53,14 @@ class SuppliersListBody extends ConsumerWidget {
         .where((r) => status.matches(r.isActive))
         .toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return AppListBody(
       floatingActionButton: access.canCreate(AppModule.proveedores)
           ? FlatFab(
               heroTag: 'suppliers_list_body_fab',
               onPressed: () => _showDialog(context, null),
             )
           : null,
-      body: Column(
-        children: [
-          FilterArea(
+      filter: FilterArea(
             search: AppSearchBar(
               initialText: query,
               hintText: 'Buscar proveedor',
@@ -81,9 +78,7 @@ class SuppliersListBody extends ConsumerWidget {
               ),
             ],
           ),
-          Expanded(
-            child: SyncRefresh(
-              child: state.isLoading
+      child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.suppliers.isEmpty
                   ? RefreshFill(
@@ -122,17 +117,28 @@ class SuppliersListBody extends ConsumerWidget {
                             contactInfo: s.contactInfo,
                             isActive: s.isActive,
                             protectedMessage: protected,
-                            onEdit: access.canEditOrDeactivate(AppModule.proveedores)
+                            onEdit: access.canUpdate(AppModule.proveedores)
                                 ? () => _showDialog(context, s)
                                 : null,
+                            actions: [
+                              if (access.canDeactivate(AppModule.proveedores))
+                                activeToggleAction(
+                                  isActive: s.isActive,
+                                  noun: 'proveedor',
+                                  article: 'el',
+                                  activateMessage:
+                                      'El proveedor volverá a estar disponible para nuevas compras.',
+                                  deactivateMessage:
+                                      'El proveedor no estará disponible para nuevas compras.',
+                                  setActive: (value) => ref
+                                      .read(supplierProvider.notifier)
+                                      .setActive(s.id, value),
+                                ),
+                            ],
                           ),
                         );
                       },
                     ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

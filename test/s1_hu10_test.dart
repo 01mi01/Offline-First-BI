@@ -124,7 +124,7 @@ void main() {
             editable ? findsOneWidget : findsNothing,
             reason: name,
           );
-          await tester.tap(find.text('Cerrar'));
+          await tester.tap(find.byTooltip('Cerrar'));
           await tester.pumpAndSettle();
         }
 

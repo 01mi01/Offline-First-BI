@@ -1,9 +1,12 @@
 // ignore_for_file: avoid_print
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'application/category_provider.dart';
 import 'application/database_provider.dart';
 import 'application/sync_provider.dart';
@@ -23,6 +26,7 @@ import 'application/user_provider.dart';
 import 'config/rounding.dart';
 import 'main.dart' show MyApp;
 import 'presentation/pages/splash_page.dart' show launchClock;
+import 'presentation/pages/preparing_data_page.dart';
 import 'config/app_clock.dart';
 import 'models/access_control.dart';
 import 'models/app_role.dart';
@@ -1011,6 +1015,16 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es', null);
   final container = ProviderContainer();
+  try {
+    final folder = await getApplicationDocumentsDirectory();
+    if (!File(p.join(folder.path, 'offline_first_bi.db')).existsSync()) {
+      runApp(const PreparingDataApp());
+      print('SEED: preparando datos');
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  } catch (e) {
+    print('SEED: $e');
+  }
   try {
     final seeded = await container
         .read(databaseProvider)

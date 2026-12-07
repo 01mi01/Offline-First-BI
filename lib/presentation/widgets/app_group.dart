@@ -263,11 +263,13 @@ Widget _groupItem(
 class AppSliverGroup extends StatelessWidget {
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
+  final double dividerIndent;
 
   const AppSliverGroup({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
+    this.dividerIndent = AppMetrics.dividerIndentWithLeading,
   });
 
   @override
@@ -280,7 +282,7 @@ class AppSliverGroup extends StatelessWidget {
             itemBuilder(context, index),
             first: index == 0,
             last: index == itemCount - 1,
-            dividerIndent: AppMetrics.dividerIndent,
+            dividerIndent: dividerIndent,
           ),
           childCount: itemCount,
         ),
@@ -298,7 +300,7 @@ class AppGroupListView extends StatelessWidget {
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    this.dividerIndent = AppMetrics.dividerIndent,
+    this.dividerIndent = AppMetrics.dividerIndentWithLeading,
   });
 
   @override
@@ -370,6 +372,64 @@ class AppBigTotal extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class StickySectionHeader extends SliverPersistentHeaderDelegate {
+  final String label;
+
+  const StickySectionHeader(this.label);
+
+  @override
+  double get minExtent => AppMetrics.minTap;
+
+  @override
+  double get maxExtent => AppMetrics.minTap;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      key: ValueKey('section-header-$label'),
+      color: AppColors.background,
+      alignment: Alignment.bottomLeft,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s20,
+        0,
+        AppSpacing.s20,
+        AppSpacing.s6,
+      ),
+      child: AppSectionHeader(label),
+    );
+  }
+
+  @override
+  bool shouldRebuild(StickySectionHeader oldDelegate) =>
+      oldDelegate.label != label;
+}
+
+class StickySection extends StatelessWidget {
+  final String label;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  const StickySection({
+    super.key,
+    required this.label,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: StickySectionHeader(label),
+        ),
+        AppSliverGroup(itemCount: itemCount, itemBuilder: itemBuilder),
+      ],
     );
   }
 }
