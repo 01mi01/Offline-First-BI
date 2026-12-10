@@ -368,6 +368,7 @@ class FormActions extends StatelessWidget {
   final bool loading;
   final bool busy;
   final bool requireChanges;
+  final Widget? destructive;
 
   const FormActions({
     super.key,
@@ -376,6 +377,7 @@ class FormActions extends StatelessWidget {
     this.loading = false,
     this.busy = false,
     this.requireChanges = false,
+    this.destructive,
   });
 
   Widget _button(bool enabled) => ElevatedButton(
@@ -393,13 +395,29 @@ class FormActions extends StatelessWidget {
         : Text(primaryLabel, maxLines: 1),
   );
 
+  Widget _withDestructive(Widget primary) {
+    final extra = destructive;
+    if (extra == null) return primary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        extra,
+        const SizedBox(height: AppButtons.stackGap),
+        primary,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dirty = requireChanges ? FormSheetScope.maybeOf(context)?.dirty : null;
-    if (dirty == null) return _button(true);
-    return ValueListenableBuilder<bool>(
-      valueListenable: dirty,
-      builder: (context, changed, _) => _button(changed),
+    if (dirty == null) return _withDestructive(_button(true));
+    return _withDestructive(
+      ValueListenableBuilder<bool>(
+        valueListenable: dirty,
+        builder: (context, changed, _) => _button(changed),
+      ),
     );
   }
 }

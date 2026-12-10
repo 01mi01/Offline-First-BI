@@ -134,7 +134,6 @@ class RecordDetailSheet extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
   final VoidCallback? onEdit;
-  final List<DetailAction> actions;
 
   const RecordDetailSheet({
     super.key,
@@ -142,7 +141,6 @@ class RecordDetailSheet extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.onEdit,
-    this.actions = const [],
   });
 
   @override
@@ -152,28 +150,49 @@ class RecordDetailSheet extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       expand: false,
-      actions: edit == null
-          ? null
-          : ElevatedButton(
-              onPressed: () {
+      actions: DetailFooter(
+        onEdit: edit == null
+            ? null
+            : () {
                 Navigator.pop(context);
                 edit();
               },
-              child: const Text('Editar'),
-            ),
+      ),
       child: ListView(
         shrinkWrap: true,
-        padding: EdgeInsets.only(
+        padding: const EdgeInsets.only(
           top: AppSpacing.s8,
-          bottom:
-              AppSpacing.s16 +
-              (edit == null ? MediaQuery.paddingOf(context).bottom : 0),
+          bottom: AppSpacing.s16,
         ),
-        children: [
-          ...children,
-          if (actions.isNotEmpty) DetailActions(actions: actions),
-        ],
+        children: children,
       ),
+    );
+  }
+}
+
+class DetailFooter extends StatelessWidget {
+  final VoidCallback? onEdit;
+
+  const DetailFooter({super.key, this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = onEdit;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (edit != null) ...[
+          ElevatedButton(onPressed: edit, child: const Text('Editar')),
+          const SizedBox(height: AppButtons.stackGap),
+        ],
+        AppActionButton(
+          key: const ValueKey('detail-close'),
+          label: 'Cerrar',
+          kind: AppButtonKind.neutral,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 }

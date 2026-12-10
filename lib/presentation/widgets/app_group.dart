@@ -269,7 +269,7 @@ class AppSliverGroup extends StatelessWidget {
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    this.dividerIndent = AppMetrics.dividerIndentWithLeading,
+    this.dividerIndent = AppMetrics.dividerIndent,
   });
 
   @override
@@ -300,7 +300,7 @@ class AppGroupListView extends StatelessWidget {
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    this.dividerIndent = AppMetrics.dividerIndentWithLeading,
+    this.dividerIndent = AppMetrics.dividerIndent,
   });
 
   @override
@@ -428,7 +428,11 @@ class StickySection extends StatelessWidget {
           pinned: true,
           delegate: StickySectionHeader(label),
         ),
-        AppSliverGroup(itemCount: itemCount, itemBuilder: itemBuilder),
+        AppSliverGroup(
+          itemCount: itemCount,
+          itemBuilder: itemBuilder,
+          dividerIndent: AppMetrics.dividerIndentWithLeading,
+        ),
       ],
     );
   }

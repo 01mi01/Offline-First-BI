@@ -19,8 +19,8 @@ import '../../models/purchase_model.dart';
 import '../../models/report_filters.dart';
 import '../../models/report_models.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/app_buttons.dart';
 import '../widgets/app_group.dart';
+import '../widgets/filter_panel.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/app_style.dart';
 import '../widgets/module_gate.dart';
@@ -110,7 +110,6 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al exportar: $e'),
-            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -131,7 +130,6 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
                   ? 'No se guardó el archivo. El permiso de almacenamiento está bloqueado. Se puede activar en Ajustes > Aplicaciones > Permisos.'
                   : 'No se guardó el archivo. Se necesita el permiso de almacenamiento para guardar en Descargas.',
             ),
-            backgroundColor: AppColors.error,
           ),
         );
       case ExportSaved():
@@ -211,40 +209,51 @@ class _ReportDetailPageState extends ConsumerState<ReportDetailPage> {
     return ScreenScaffold.slivers(
       title: widget.title,
       actions: const [ProfileButton()],
-      bottomBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_isExporting) ...[
-            LinearProgressIndicator(color: AppColors.cyanDark),
-            const SizedBox(height: AppSpacing.s12),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: AppActionButton(
-                  key: exportPdfKey,
-                  label: exportPdfLabel,
-                  icon: Icons.picture_as_pdf_rounded,
-                  kind: AppButtonKind.primary,
-                  onPressed: canExport ? _exportPdf : null,
-                ),
-              ),
-              const SizedBox(width: AppButtons.stackGap),
-              Expanded(
-                child: AppActionButton(
-                  key: exportExcelKey,
-                  label: exportExcelLabel,
-                  icon: Icons.table_chart_rounded,
-                  kind: AppButtonKind.primary,
-                  onPressed: canExport ? _exportExcel : null,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
       slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s16,
+              0,
+              AppSpacing.s16,
+              AppSpacing.s16,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilterDropdown<String?>(
+                  label: 'Exportar',
+                  placeholder: 'Elegir formato',
+                  options: [
+                    FilterOption<String?>(
+                      'excel',
+                      exportExcelLabel,
+                      icon: Icons.table_chart_rounded,
+                      iconColor: AppColors.spreadsheet,
+                    ),
+                    FilterOption<String?>(
+                      'pdf',
+                      exportPdfLabel,
+                      icon: Icons.picture_as_pdf_rounded,
+                      iconColor: AppColors.error,
+                    ),
+                  ],
+                  current: null,
+                  defaultValue: null,
+                  onApply: (value) {
+                    if (!canExport) return;
+                    if (value == 'pdf') _exportPdf();
+                    if (value == 'excel') _exportExcel();
+                  },
+                ).build(context),
+                if (_isExporting) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  LinearProgressIndicator(color: AppColors.cyanDark),
+                ],
+              ],
+            ),
+          ),
+        ),
         SliverToBoxAdapter(
           child: AppSection(
             key: const ValueKey('report-filter-summary'),

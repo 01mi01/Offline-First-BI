@@ -90,7 +90,7 @@ class RecordLeading extends StatelessWidget {
   }
 }
 
-class RecordRow extends StatelessWidget {
+class CompactRecordRow extends StatelessWidget {
   final String title;
   final String? titleSuffix;
   final Color? titleColor;
@@ -103,7 +103,7 @@ class RecordRow extends StatelessWidget {
   final Widget? accessory;
   final VoidCallback? onTap;
 
-  const RecordRow({
+  const CompactRecordRow({
     super.key,
     required this.title,
     this.titleSuffix,
@@ -223,7 +223,116 @@ class RecordRow extends StatelessWidget {
   }
 }
 
-Color get imagePlaceholderColor => AppColors.accentTint;
+class RecordRow extends StatelessWidget {
+  final String title;
+  final String? titleSuffix;
+  final Color? titleColor;
+  final List<Widget> details;
+  final Widget? pill;
+  final Widget? trailing;
+  final Widget? thumb;
+  final Widget? below;
+  final VoidCallback? onTap;
+
+  const RecordRow({
+    super.key,
+    required this.title,
+    this.titleSuffix,
+    this.titleColor,
+    this.details = const [],
+    this.pill,
+    this.trailing,
+    this.thumb,
+    this.below,
+    this.onTap,
+  });
+
+  Widget _title(BuildContext context) {
+    final style = AppText.rowTitle(context, color: titleColor);
+    final suffix = titleSuffix;
+    if (suffix == null) return Text(title, style: style);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.s6,
+      children: [
+        Text(title, style: style),
+        Text(
+          suffix,
+          maxLines: 1,
+          softWrap: false,
+          style: AppText.rowSubtitle(
+            context,
+            color: AppColors.textMuted,
+          ).copyWith(fontSize: AppMetrics.formLabelSize),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasThumb = thumb != null;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppMetrics.rowMinHeight),
+        child: Center(
+          child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: hasThumb ? AppSpacing.s14 : AppSpacing.s12,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (hasThumb) ...[
+                    thumb!,
+                    const SizedBox(width: AppSpacing.s12),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _title(context),
+                        for (final detail in details) ...[
+                          const SizedBox(height: AppSpacing.s2),
+                          detail,
+                        ],
+                        if (pill != null) ...[
+                          const SizedBox(height: AppSpacing.s6),
+                          pill!,
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: AppSpacing.s8),
+                    trailing!,
+                  ],
+                  const SizedBox(width: AppSpacing.s4),
+                  const AppChevron(),
+                ],
+              ),
+              if (below != null)
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: hasThumb ? AppFlat.thumbSize + AppSpacing.s12 : 0,
+                    top: AppSpacing.s10,
+                  ),
+                  child: below,
+                ),
+            ],
+          ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Color get imagePlaceholderColor => softFillOf(AppColors.cyanDark);
 
 class RecordThumb extends StatelessWidget {
   final String? imagePath;
@@ -241,7 +350,7 @@ class RecordThumb extends StatelessWidget {
     width: size,
     height: size,
     color: imagePlaceholderColor,
-    child: Icon(icon, color: onSoftFillOf(AppColors.cyanDark), size: size * 0.45),
+    child: Icon(icon, color: AppColors.cyanDark, size: size * 0.45),
   );
 
   @override

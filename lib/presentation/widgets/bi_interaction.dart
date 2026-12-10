@@ -379,28 +379,22 @@ class _LegendChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (item.dashed)
-                  SizedBox(
-                    width: AppSpacing.s18,
-                    height: AppSpacing.s12,
-                    child: CustomPaint(
-                      painter: _DashSwatchPainter(
-                        color: visible ? item.color : muted,
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    width: AppSpacing.s12,
-                    height: AppSpacing.s12,
-                    decoration: BoxDecoration(
-                      color: visible ? item.color : Colors.transparent,
-                      border: visible
-                          ? null
-                          : Border.all(color: muted, width: AppStroke.medium),
-                      borderRadius: BorderRadius.circular(AppSmallRadius.r3),
-                    ),
+                Container(
+                  width: AppSpacing.s12,
+                  height: AppSpacing.s12,
+                  decoration: BoxDecoration(
+                    color: visible && !item.dashed
+                        ? item.color
+                        : Colors.transparent,
+                    border: visible && !item.dashed
+                        ? null
+                        : Border.all(
+                            color: visible ? item.color : muted,
+                            width: AppStroke.medium,
+                          ),
+                    borderRadius: BorderRadius.circular(AppSmallRadius.r3),
                   ),
+                ),
                 const SizedBox(width: AppSpacing.s6),
                 Flexible(
                   child: Text(
@@ -418,33 +412,6 @@ class _LegendChip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashSwatchPainter extends CustomPainter {
-  final Color color;
-
-  const _DashSwatchPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = AppStroke.medium
-      ..strokeCap = StrokeCap.round;
-    final y = size.height / 2;
-    const dash = AppSpacing.s4;
-    const gap = AppSpacing.s4;
-    var x = AppStroke.medium / 2;
-    while (x < size.width) {
-      final end = (x + dash).clamp(0.0, size.width - AppStroke.medium / 2);
-      canvas.drawLine(Offset(x, y), Offset(end, y), paint);
-      x += dash + gap;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashSwatchPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 const double kBiMoneyAxisReserved = AppExtent.e40;
@@ -636,25 +603,26 @@ class _BiZoomableTimeChartState extends State<BiZoomableTimeChart> {
           plotWidthOf: (width) =>
               math.max(1, width - kBiMoneyAxisReserved - AppSpacing.s8),
         ),
-        if (_zoomed)
-          SizedBox(
-            height: AppMetrics.presetHeight,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const ValueKey('bi-zoom-reset'),
-                onPressed: reset,
-                icon: const Icon(Icons.zoom_out_map_rounded, size: AppIconSize.s16),
-                label: const Text('Restablecer vista'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.cyanDark,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s8,
-                  ),
-                ),
-              ),
-            ),
+        SizedBox(
+          height: AppMetrics.presetHeight,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _zoomed
+                ? TextButton.icon(
+                    key: const ValueKey('bi-zoom-reset'),
+                    onPressed: reset,
+                    icon: const Icon(Icons.zoom_out_map_rounded, size: AppIconSize.s16),
+                    label: const Text('Restablecer vista'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.cyanDark,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s8,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
+        ),
       ],
     );
   }

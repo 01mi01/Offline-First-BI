@@ -29,13 +29,10 @@ class ContactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = contactInfo;
     return RecordRow(
-      leading: RecordLeading(name: name),
       title: name,
-      subtitle: info == null || info.isEmpty
-          ? 'Sin información de contacto'
-          : info.split('\n').first,
-      badge: isActive ? null : StatusBadge.forState(isActive: false),
-      accessory: protectedMessage == null
+      details: [if (info != null && info.isNotEmpty) RecordLine(info, maxLines: 1)],
+      pill: StatusBadge.forState(isActive: isActive),
+      trailing: protectedMessage == null
           ? null
           : ProtectedRecordIcon(message: protectedMessage!),
       onTap: onTap,
@@ -51,14 +48,12 @@ void showContactDetail(
   required bool isActive,
   String? protectedMessage,
   VoidCallback? onEdit,
-  List<DetailAction> actions = const [],
 }) {
   showAppSheet<void>(
     context,
     builder: (_) => RecordDetailSheet(
       title: title,
       onEdit: protectedMessage == null ? onEdit : null,
-      actions: protectedMessage == null ? actions : const [],
       children: [
         RecordHeadline(
           title: name,

@@ -100,10 +100,12 @@ void main() {
     }
 
     Future<void> turnOff(WidgetTester tester) async {
-      final action = find.text('Desactivar categoría');
-      await tester.ensureVisible(action);
+      await tester.tap(find.text('Editar'));
       await tester.pumpAndSettle();
-      await tester.tap(action);
+      final toggle = find.byType(Switch);
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
       await tester.pumpAndSettle();
     }
 

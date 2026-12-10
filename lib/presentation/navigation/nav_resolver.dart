@@ -87,10 +87,17 @@ String navTabLabel(NavGroupId group, List<String> readable) {
     case NavGroupId.home:
       return 'Inicio';
     case NavGroupId.inventario:
-      return 'Inventario';
+      return readable.contains('inventario') ? 'Inventario' : 'Materiales';
     case NavGroupId.ventasCompras:
       return readable.contains('ventas') ? 'Ventas' : 'Compras';
     case NavGroupId.contactos:
+      final cards = resolveContactosCards(readable);
+      if (cards.length == 1 && cards.single == ContactosCard.clientes) {
+        return 'Clientes';
+      }
+      if (cards.length == 1 && cards.single == ContactosCard.proveedores) {
+        return 'Proveedores';
+      }
       if (_readsContacts(readable)) return 'Contactos';
       return readable.contains('eventos') ? 'Eventos' : 'Ubicaciones';
     case NavGroupId.reportes:
@@ -103,8 +110,10 @@ String ventasComprasTitle(List<String> readable) => _joinParts([
   if (readable.contains('compras')) 'Compras',
 ]);
 
-String eventosUbicacionesLabel(List<String> readable) =>
-    readable.contains('eventos') ? 'Eventos' : 'Ubicaciones';
+String eventosUbicacionesLabel(List<String> readable) => _joinParts([
+  if (readable.contains('eventos')) 'Eventos',
+  if (readable.contains('ubicaciones')) 'Ubicaciones',
+]);
 
 String contactosTitle(List<String> readable) {
   final events = readable.contains('eventos')

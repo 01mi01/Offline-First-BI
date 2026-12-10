@@ -26,17 +26,41 @@ String labelForGroup(NavGroupId group, [List<String>? readableModules]) {
   }
 }
 
-IconData iconForGroup(NavGroupId group) {
+IconData iconForGroup(NavGroupId group, [List<String>? readableModules]) {
+  final readable = readableModules;
   switch (group) {
     case NavGroupId.home:
       return Icons.home_rounded;
     case NavGroupId.inventario:
+      if (readable != null && !readable.contains('inventario')) {
+        return Icons.palette_rounded;
+      }
       return Icons.inventory_2_rounded;
     case NavGroupId.ventasCompras:
+      if (readable != null && !readable.contains('ventas')) {
+        return Icons.shopping_bag_rounded;
+      }
       return Icons.shopping_cart_rounded;
     case NavGroupId.contactos:
+      if (readable == null) return Icons.people_rounded;
+      final cards = resolveContactosCards(readable);
+      if (cards.length == 1) {
+        switch (cards.single) {
+          case ContactosCard.clientes:
+            return Icons.person_rounded;
+          case ContactosCard.proveedores:
+            return Icons.local_shipping_rounded;
+          case ContactosCard.eventos:
+            return readable.contains('eventos')
+                ? Icons.event_rounded
+                : Icons.place_rounded;
+        }
+      }
       return Icons.people_rounded;
     case NavGroupId.reportes:
+      if (readable != null && !readable.contains('reportes')) {
+        return Icons.insights_rounded;
+      }
       return Icons.bar_chart_rounded;
   }
 }
@@ -141,7 +165,7 @@ class MainBottomBar extends StatelessWidget {
               Expanded(
                 child: _NavTabButton(
                   label: labelForGroup(group, readableModules),
-                  icon: iconForGroup(group),
+                  icon: iconForGroup(group, readableModules),
                   selected: groups.indexOf(group) == selectedIndex,
                   onTap: () => onSelect(groups.indexOf(group)),
                 ),
@@ -177,7 +201,7 @@ class MainBottomBar extends StatelessWidget {
           children: overflowGroups
               .map(
                 (group) => ListTile(
-                  leading: Icon(iconForGroup(group), color: AppColors.cyanDark),
+                  leading: Icon(iconForGroup(group, readableModules), color: AppColors.cyanDark),
                   title: Text(labelForGroup(group, readableModules)),
                   onTap: () {
                     Navigator.pop(sheetContext);

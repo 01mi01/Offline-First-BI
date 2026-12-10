@@ -198,8 +198,6 @@ void main() {
           );
 
           await openSheet(tester, const SaleDialog());
-          await tester.tap(find.text('Más detalles'));
-          await tester.pumpAndSettle();
           final field = find.byType(SearchablePickerField<int>).at(2);
           await tester.ensureVisible(field);
           await tester.tap(

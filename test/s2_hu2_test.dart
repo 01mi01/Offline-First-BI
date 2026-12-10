@@ -307,20 +307,18 @@ void main() {
       ) async {
         await asAdminOnUsers(tester);
         await tapUserRow(tester, employeeName);
+        await tapSheetButton(tester, 'Editar');
         await tapSheetButton(tester, 'Bloquear');
         expect(find.text('¿Bloquear el usuario?'), findsOneWidget);
         await confirmDialog(tester, 'Bloquear');
-        expect(sheetAction('Desbloquear'), findsOneWidget);
         expect((await stored(employeeName)).blocked, isTrue);
-
-        await tapSheetButton(tester, 'Cerrar');
         expect(find.text('Bloqueado'), findsOneWidget);
 
         await tapUserRow(tester, employeeName);
+        await tapSheetButton(tester, 'Editar');
         await tapSheetButton(tester, 'Desbloquear');
         await confirmDialog(tester, 'Desbloquear');
         expect((await stored(employeeName)).blocked, isFalse);
-        await tapSheetButton(tester, 'Cerrar');
         expect(find.text('Bloqueado'), findsNothing);
       });
     });

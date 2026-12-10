@@ -355,9 +355,9 @@ class AppRoundCheck extends StatelessWidget {
               height: AppSpacing.s24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: value ? AppColors.cyanDeep : Colors.transparent,
+                color: value ? AppColors.cyanDark : Colors.transparent,
                 border: Border.all(
-                  color: value ? AppColors.cyanDeep : AppColors.textMuted,
+                  color: value ? AppColors.cyanDark : AppColors.textMuted,
                   width: AppStroke.thin,
                 ),
               ),

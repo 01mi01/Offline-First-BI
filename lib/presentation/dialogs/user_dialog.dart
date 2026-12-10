@@ -7,7 +7,9 @@ import '../../application/user_validation.dart';
 import '../../models/app_role.dart';
 import '../../models/user_model.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_style.dart';
 import '../widgets/form_widgets.dart';
@@ -124,6 +126,32 @@ class _UserDialogState extends ConsumerState<UserDialog>
     return null;
   }
 
+  Future<void> _toggleBlocked() async {
+    final user = widget.user!;
+    final block = user.isActive;
+    final confirmed = await confirmCancellation(
+      context,
+      title: block ? '¿Bloquear el usuario?' : '¿Desbloquear el usuario?',
+      message: block
+          ? '${user.username} no podrá iniciar sesión hasta que un administrador '
+                'desbloquee la cuenta.'
+          : '${user.username} podrá volver a iniciar sesión.',
+      confirmLabel: block ? 'Bloquear' : 'Desbloquear',
+      confirmKind: block ? AppButtonKind.destructive : AppButtonKind.primary,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _saveError = null);
+    final error = await ref
+        .read(userManagementProvider.notifier)
+        .setBlocked(user.id, block);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _saveError = error);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
   Future<void> _save() async {
     if (!validateForm()) return;
     setState(() => _saveError = null);
@@ -165,6 +193,7 @@ class _UserDialogState extends ConsumerState<UserDialog>
 
   Widget _buildForm(BuildContext context) {
     final roleLocked = _isSelf;
+    final user = widget.user;
     return FormSheet(
       title: _isEditing ? 'Editar usuario' : 'Nuevo usuario',
       formKey: _formKey,
@@ -173,6 +202,18 @@ class _UserDialogState extends ConsumerState<UserDialog>
         onPrimary: () => runOnce(_save),
         busy: inFlight,
         requireChanges: _isEditing,
+        destructive: user == null || _isSelf
+            ? null
+            : AppActionButton(
+                key: ValueKey(
+                  'user_action_${user.isActive ? 'Bloquear' : 'Desbloquear'}',
+                ),
+                label: user.isActive ? 'Bloquear usuario' : 'Desbloquear usuario',
+                kind: user.isActive
+                    ? AppButtonKind.destructive
+                    : AppButtonKind.neutral,
+                onPressed: inFlight ? null : () => runOnce(_toggleBlocked),
+              ),
       ),
       children: [
         LabeledField(

@@ -270,7 +270,7 @@ String _signedMoney(double value) {
   final text = abs == abs.roundToDouble()
       ? abs.toStringAsFixed(0)
       : fixed2(abs);
-  return '${value < 0 ? '-' : '+'}Bs. $text';
+  return '${value < 0 ? '-' : '+'}$text';
 }
 
 class HomeChange {
@@ -307,9 +307,7 @@ class HomeChange {
   String get label {
     final money = amount;
     if (money != null) {
-      final text = money == 0 ? 'Bs. 0' : _signedMoney(money);
-      final against = versus;
-      return against == null ? text : '$text vs. $against';
+      return money == 0 ? '0' : _signedMoney(money);
     }
     final value = pct;
     if (value == null) return 'Sin datos previos';

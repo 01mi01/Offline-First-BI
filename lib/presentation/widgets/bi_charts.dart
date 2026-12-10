@@ -37,15 +37,6 @@ IconData _chartTypeIcon(BiChartType type) => switch (type) {
   BiChartType.radar => Icons.radar_rounded,
 };
 
-const List<BiChartType> _chartTypeOrder = [
-  BiChartType.cards,
-  BiChartType.bar,
-  BiChartType.line,
-  BiChartType.pie,
-  BiChartType.list,
-  BiChartType.radar,
-];
-
 class BiChartTypePicker extends StatelessWidget {
   final List<BiChartType> types;
   final BiChartType selected;
@@ -60,13 +51,9 @@ class BiChartTypePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ordered = [
-      for (final type in _chartTypeOrder)
-        if (types.contains(type)) type,
-    ];
     return _BiPillTrack(
       children: [
-        for (final type in ordered)
+        for (final type in types)
           Tooltip(
             message: type.label,
             child: _BiPill(
@@ -78,7 +65,7 @@ class BiChartTypePicker extends StatelessWidget {
                 size: AppIconSize.s18,
                 semanticLabel: type.label,
                 color: type == selected
-                    ? AppColors.textPrimary
+                    ? AppColors.cyanDark
                     : AppColors.textSecondary,
               ),
             ),
@@ -132,7 +119,7 @@ class _BiPill extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.segmentThumb : Colors.transparent,
+          color: selected ? AppColors.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(AppMetrics.thumbRadius),
         ),
         child: child,
@@ -338,7 +325,7 @@ class _BiRankingChartState extends State<BiRankingChart> {
       globalPosition,
       BiTip(
         title: bar.label,
-        color: AppColors.chartColor1,
+        color: chartColorAt(index),
         lines: [bar.valueLabel, if (bar.detail != null) bar.detail!],
       ),
     );
@@ -492,7 +479,7 @@ class _RankingRow extends StatelessWidget {
                     : (fraction.clamp(0.02, 1.0) * growth).clamp(0.0, 1.0),
                 child: Container(
                   key: ValueKey('bi-bar-$index'),
-                  color: AppColors.chartColor1,
+                  color: chartColorAt(index),
                 ),
               ),
             ),
@@ -534,7 +521,7 @@ class _BiSignedBarsState extends State<BiSignedBars> {
       globalPosition,
       BiTip(
         title: item.label,
-        color: item.value < 0 ? AppColors.error : AppColors.chartColor1,
+        color: item.value < 0 ? AppColors.error : chartColorAt(index),
         lines: [item.valueLabel, ...item.details],
       ),
     );
@@ -669,7 +656,7 @@ class _SignedBarRow extends StatelessWidget {
                             key: ValueKey('bi-bar-$index'),
                             color: isLoss
                                 ? AppColors.error
-                                : AppColors.chartColor1,
+                                : chartColorAt(index),
                           ),
                         ),
                     ],
@@ -708,7 +695,7 @@ class BiMetricToggle extends StatelessWidget {
               labels[i],
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: i == selected
-                    ? AppColors.textPrimary
+                    ? AppColors.cyanDark
                     : AppColors.textSecondary,
                 fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -852,7 +839,7 @@ class BiPieChart extends StatefulWidget {
     required this.entries,
     required this.byQuantity,
     required this.quantityText,
-    this.maxItems = 5,
+    this.maxItems = 10,
     this.keepOrder = false,
   });
 
@@ -893,26 +880,9 @@ class _BiPieChartState extends State<BiPieChart> {
     if (byQuantity && !widget.keepOrder) {
       sorted.sort((a, b) => valueOf(b).compareTo(valueOf(a)));
     }
-    final rest = sorted.skip(widget.maxItems).toList();
-    final hasOthers = rest.isNotEmpty;
-    final sharedUnit = hasOthers && rest.every((e) => e.unit == rest.first.unit)
-        ? rest.first.unit
-        : null;
-    final shown = [
-      ...sorted.take(widget.maxItems),
-      if (hasOthers)
-        BiEntry(
-          label: 'Otros',
-          amount: rest.fold(0.0, (sum, e) => sum + e.amount),
-          quantity: rest.fold(0.0, (sum, e) => sum + e.quantity),
-          unit: sharedUnit,
-        ),
-    ];
+    final shown = sorted.take(widget.maxItems).toList();
     final total = shown.fold(0.0, (sum, e) => sum + valueOf(e));
     final quantityText = widget.quantityText;
-    bool isOthers(int i) => hasOthers && i == shown.length - 1;
-    Color sliceColor(int i) =>
-        isOthers(i) ? AppColors.otherSlice : chartColorAt(i);
 
     String percentOf(BiEntry e) =>
         total > 0 ? formatPercent(valueOf(e) / total * 100) : '0.00%';
@@ -952,10 +922,8 @@ class _BiPieChartState extends State<BiPieChart> {
                         _tip.currentState?.showLocal(
                           position,
                           BiTip(
-                            title: isOthers(index)
-                                ? 'Otros (${rest.length})'
-                                : shown[index].label,
-                            color: sliceColor(index),
+                            title: shown[index].label,
+                            color: chartColorAt(index),
                             lines: [
                               valueText(shown[index]),
                               percentOf(shown[index]),
@@ -970,7 +938,7 @@ class _BiPieChartState extends State<BiPieChart> {
                           value: valueOf(shown[i]) > 0
                               ? valueOf(shown[i])
                               : 0.0001,
-                          color: sliceColor(i),
+                          color: chartColorAt(i),
                           radius: _touched == i ? AppExtent.e56 : AppExtent.e50,
                           showTitle: false,
                         ),
@@ -997,16 +965,14 @@ class _BiPieChartState extends State<BiPieChart> {
                   width: AppSpacing.s12,
                   height: AppSpacing.s12,
                   decoration: BoxDecoration(
-                    color: sliceColor(i),
+                    color: chartColorAt(i),
                     borderRadius: BorderRadius.circular(AppSmallRadius.r3),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 Expanded(
                   child: Text(
-                    isOthers(i)
-                        ? 'Otros (${rest.length})'
-                        : byQuantity
+                    byQuantity
                         ? shown[i].label
                         : '${shown[i].label} · ${quantityText(shown[i])}',
                     maxLines: 1,
@@ -1032,6 +998,19 @@ class _BiPieChartState extends State<BiPieChart> {
               ],
             ),
           ),
+        if (sorted.length > widget.maxItems) ...[
+          const SizedBox(height: AppSpacing.s12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Mostrando los ${widget.maxItems} primeros de ${sorted.length}; los '
+              'porcentajes son sobre los mostrados',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+        ],
       ],
     );
   }

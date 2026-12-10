@@ -10,6 +10,8 @@ import '../../models/event_model.dart';
 import '../../theme/app_theme.dart';
 import 'location_dialog.dart';
 import '../../config/date_formatters.dart';
+import '../widgets/app_buttons.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
@@ -112,6 +114,20 @@ class _EventDialogState extends ConsumerState<EventDialog>
   }
 
   String _formatDate(DateTime date) => formatDate(date);
+
+  Future<void> _onToggleActive(bool value) async {
+    final confirm = await confirmCancellation(
+      context,
+      title: value ? '¿Activar el evento?' : '¿Desactivar el evento?',
+      message: value
+          ? 'El evento volverá a estar disponible para nuevos registros.'
+          : 'El evento no estará disponible para nuevos registros.',
+      confirmLabel: value ? 'Activar' : 'Desactivar',
+      confirmKind: value ? AppButtonKind.primary : AppButtonKind.destructive,
+    );
+    if (!confirm) return;
+    setState(() => _isActive = value);
+  }
 
   void _showAddLocationSheet() {
     dismissKeyboard();
@@ -276,6 +292,17 @@ class _EventDialogState extends ConsumerState<EventDialog>
           ),
         ),
 
+        if (isEditing && access.canDeactivate(AppModule.eventos)) ...[
+          const SizedBox(height: AppSpacing.s16),
+          AppToggleRow(
+            title: 'Evento activo',
+            subtitle: _isActive
+                ? 'Disponible en el sistema'
+                : 'No disponible en el sistema',
+            value: _isActive,
+            onChanged: _onToggleActive,
+          ),
+        ],
 
         if (_saveError != null) FormErrorText(_saveError!),
       ],

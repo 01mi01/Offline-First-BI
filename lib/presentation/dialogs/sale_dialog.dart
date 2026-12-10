@@ -10,7 +10,6 @@ import '../widgets/catalog_filter_bar.dart' show RevealOnFocus;
 import '../../application/client_provider.dart';
 import '../../application/product_provider.dart';
 import '../../application/location_provider.dart';
-import '../../application/location_options.dart' show locationLabel;
 import '../../application/event_provider.dart';
 import '../../models/product_model.dart';
 import '../../models/sale_model.dart';
@@ -19,7 +18,9 @@ import 'client_dialog.dart';
 import '../widgets/focus_utils.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/app_group.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/form_style.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/searchable_picker.dart';
@@ -74,7 +75,6 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
   String? _error;
   final _discountKey = GlobalKey<FormFieldState<String>>();
   late DateTime _date = widget.sale?.date ?? appNow();
-  bool _detailsOpen = false;
   bool _dateChanged = false;
 
   @override
@@ -262,29 +262,8 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
         .validateDiscount(round2(parseNumber(value) ?? 0), _subtotal);
   }
 
-  String _detailsSummary() {
-    final location = ref
-        .read(locationProvider)
-        .locations
-        .where((l) => l.id == _selectedLocationId)
-        .firstOrNull;
-    final event = ref
-        .read(eventProvider)
-        .events
-        .where((e) => e.id == _selectedEventId)
-        .firstOrNull;
-    return [
-      if (location != null) locationLabel(location),
-      if (event != null) event.name,
-      formatDate(_date),
-    ].join(' · ');
-  }
-
   Future<void> _save() async {
     final valid = validateForm();
-    if (!valid && validateOptionalText(_notesController.text) != null) {
-      setState(() => _detailsOpen = true);
-    }
     if (_cartItems.isEmpty || !valid) return;
 
     final discount = _discount;
@@ -367,6 +346,25 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
     }
   }
 
+  Future<void> _cancelSale() async {
+    final confirmed = await confirmCancellation(
+      context,
+      title: '¿Cancelar la venta?',
+      message: 'Se cancelará la venta pero se mantendrá el registro.',
+      confirmLabel: 'Cancelar venta',
+    );
+    if (!confirmed || !mounted) return;
+    final error = await ref
+        .read(saleProvider.notifier)
+        .cancelSale(widget.sale!.id);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.pop(context);
+  }
+
   void _onEventChanged(int? id) {
     setState(() {
       _selectedEventId = id;
@@ -422,6 +420,17 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
         onPrimary: locked ? null : () => runOnce(_save),
         busy: inFlight,
         requireChanges: isEditing,
+        destructive:
+            isEditing &&
+                !widget.sale!.isCanceled &&
+                access.canDeactivate(AppModule.ventas)
+            ? AppActionButton(
+                key: const ValueKey('form-cancel-record'),
+                label: 'Cancelar la venta',
+                kind: AppButtonKind.destructive,
+                onPressed: inFlight ? null : () => runOnce(_cancelSale),
+              )
+            : null,
       ),
       child: Form(
         key: _formKey,
@@ -566,68 +575,60 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
                     : null,
               ),
               const SizedBox(height: AppSpacing.s16),
-              CollapsibleFormSection(
-                title: 'Más detalles',
-                summary: _detailsSummary(),
-                expanded: _detailsOpen,
-                onChanged: (value) => setState(() => _detailsOpen = value),
-                children: [
-                  SearchablePickerField<int>(
-                    label: 'Ubicación',
-                    searchHint: 'Buscar ubicación',
-                    value: _selectedLocationId,
-                    options: locationPickerOptions(
-                      ref.watch(locationProvider).locations,
-                      noneLabel: 'Sin ubicación',
-                      keepId: _selectedLocationId,
-                    ),
-                    onChanged: (val) => setState(() => _selectedLocationId = val),
-                    labelAction:
-                        !locked &&
-                            access.canQuickAdd(
-                              AppModule.ubicaciones,
-                              AppModule.ventas,
-                            )
-                        ? FormAddButton(
-                            label: 'Nueva ubicación',
-                            onPressed: _showAddLocationSheet,
-                          )
-                        : null,
+              SearchablePickerField<int>(
+                label: 'Ubicación',
+                searchHint: 'Buscar ubicación',
+                value: _selectedLocationId,
+                options: locationPickerOptions(
+                  ref.watch(locationProvider).locations,
+                  noneLabel: 'Sin ubicación',
+                  keepId: _selectedLocationId,
+                ),
+                onChanged: (val) => setState(() => _selectedLocationId = val),
+                labelAction:
+                    !locked &&
+                        access.canQuickAdd(
+                          AppModule.ubicaciones,
+                          AppModule.ventas,
+                        )
+                    ? FormAddButton(
+                        label: 'Nueva ubicación',
+                        onPressed: _showAddLocationSheet,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              SearchablePickerField<int>(
+                label: 'Evento',
+                searchHint: 'Buscar evento',
+                value: _selectedEventId,
+                options: eventPickerOptions(
+                  ref.watch(eventProvider).events,
+                  ref.watch(locationProvider).locations,
+                  noneLabel: 'Sin evento',
+                  keepId: _selectedEventId,
+                ),
+                onChanged: _onEventChanged,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              AppDateField(
+                label: 'Fecha',
+                valueText: formatDate(_date),
+                onTap: _pickDate,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              LabeledField(
+                label: 'Notas',
+                builder: (_) => TextFormField(
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  controller: _notesController,
+                  decoration: const InputDecoration(
+                    hintText: 'Observaciones opcionales',
                   ),
-                  const SizedBox(height: AppSpacing.s16),
-                  SearchablePickerField<int>(
-                    label: 'Evento',
-                    searchHint: 'Buscar evento',
-                    value: _selectedEventId,
-                    options: eventPickerOptions(
-                      ref.watch(eventProvider).events,
-                      ref.watch(locationProvider).locations,
-                      noneLabel: 'Sin evento',
-                      keepId: _selectedEventId,
-                    ),
-                    onChanged: _onEventChanged,
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  AppDateField(
-                    label: 'Fecha',
-                    valueText: formatDate(_date),
-                    onTap: _pickDate,
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  LabeledField(
-                    label: 'Notas',
-                    builder: (_) => TextFormField(
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      controller: _notesController,
-                      decoration: const InputDecoration(
-                        hintText: 'Observaciones opcionales',
-                      ),
-                      minLines: 2,
-                      maxLines: 4,
-                      validator: validateOptionalText,
-                    ),
-                  ),
-                ],
+                  minLines: 2,
+                  maxLines: 4,
+                  validator: validateOptionalText,
+                ),
               ),
               const SizedBox(height: AppSpacing.s16),
               LabeledField(

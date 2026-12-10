@@ -11,7 +11,6 @@ import '../../models/default_records.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/flat_controls.dart';
-import '../widgets/screen_header.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/protected_record_icon.dart';
 import '../widgets/record_detail.dart';
@@ -45,18 +44,21 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
       index: ref.watch(categorySearchIndexProvider),
     );
 
-    return AppListBody(
+    return Scaffold(
+      backgroundColor: AppColors.background,
       floatingActionButton: access.canCreate(AppModule.inventario)
           ? FlatFab(
               heroTag: 'categories_page_fab',
               onPressed: () => _showForm(context, null),
             )
           : null,
-      filter: FilterArea(
-            extra: ViewModeButton(
-              isGrid: _isGrid,
-              onChanged: (value) => setState(() => _isGrid = value),
-            ),
+      body: Column(
+        children: [
+          ViewModeSwitcher(
+            isGrid: _isGrid,
+            onChanged: (value) => setState(() => _isGrid = value),
+          ),
+          FilterArea(
             search: AppSearchBar(
               initialText: filter.query,
               hintText: 'Buscar categoría',
@@ -78,7 +80,9 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
               ),
             ],
           ),
-      child: state.isLoading
+          Expanded(
+            child: SyncRefresh(
+              child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.categories.isEmpty
                   ? RefreshFill(
@@ -101,6 +105,10 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                   : _isGrid
                   ? _GridView(categories: visible)
                   : _ListViewWidget(categories: visible),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -116,18 +124,16 @@ void _showDetail(BuildContext context, CategoryModel category) {
   final description = category.description;
   showAppSheet<void>(
     context,
-    builder: (sheetContext) => RecordDetailSheet(
+    builder: (_) => RecordDetailSheet(
       title: 'Categoría',
+      subtitle: category.description == null || category.description!.isEmpty
+          ? 'Sin descripción'
+          : category.description,
       onEdit:
           category.isDefault ||
-              !readAccess(context).canUpdate(AppModule.inventario)
+              !readAccess(context).canEditOrDeactivate(AppModule.inventario)
           ? null
           : () => _showForm(context, category),
-      actions: [
-        if (!category.isDefault &&
-            readAccess(context).canDeactivate(AppModule.inventario))
-          _categoryToggle(sheetContext, category),
-      ],
       children: [
         RecordHeadline(
           title: category.name,
@@ -156,24 +162,6 @@ void _showDetail(BuildContext context, CategoryModel category) {
   );
 }
 
-DetailAction _categoryToggle(BuildContext context, CategoryModel category) {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final notifier = container.read(categoryProvider.notifier);
-  return activeToggleAction(
-    isActive: category.isActive,
-    noun: 'categoría',
-    article: 'la',
-    activateMessage:
-        'La categoría volverá a estar disponible para nuevos productos.',
-    deactivateMessage: 'La categoría no estará disponible para nuevos productos.',
-    deactivatePrecheck: () => notifier.deactivateBlockedReason(category.id),
-    setActive: (value) async {
-      await notifier.setActive(category.id, value);
-      return container.read(categoryProvider).error;
-    },
-  );
-}
-
 StatusBadge _pill(CategoryModel category) => StatusBadge.forState(
   isActive: category.isActive,
   activeLabel: 'Activa',
@@ -188,6 +176,7 @@ class _ListViewWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppGroupListView(
+      dividerIndent: AppMetrics.dividerIndentWithThumb,
       itemCount: categories.length,
       itemBuilder: (context, index) {
         final cat = categories[index];
@@ -247,13 +236,17 @@ class _CategoryRow extends StatelessWidget {
     final description = category.description;
     return RecordRow(
       onTap: onTap,
-      leading: RecordLeading(name: category.name, imagePath: category.image),
+      thumb: RecordThumb(
+        imagePath: category.image,
+        icon: Icons.category_rounded,
+      ),
       title: category.name,
-      subtitle: description == null || description.isEmpty
-          ? 'Sin descripción'
-          : description,
-      badge: category.isActive ? null : _pill(category),
-      accessory: category.isDefault
+      details: [
+        if (description != null && description.isNotEmpty)
+          RecordLine(description, maxLines: 2),
+      ],
+      pill: _pill(category),
+      trailing: category.isDefault
           ? const ProtectedRecordIcon(
               message: DefaultRecords.protectedCategoryMessage,
             )

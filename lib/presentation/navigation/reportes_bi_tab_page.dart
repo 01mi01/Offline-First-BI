@@ -1,63 +1,94 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/module_permission_provider.dart';
+import '../../theme/app_theme.dart';
 import '../pages/business_intelligence_page.dart';
 import '../pages/reports_page.dart';
-import 'module_tab_page.dart';
+import '../widgets/screen_header.dart';
+import '../widgets/app_list_row.dart';
 import 'nav_resolver.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/profile_button.dart';
 
 class ReportesBiTabPage extends ConsumerWidget {
   const ReportesBiTabPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final modules = ref.watch(readableModulesProvider).valueOrNull ?? const [];
-    final cards = resolveReportesCards(modules);
-    final title = navTabLabel(NavGroupId.reportes, modules);
-    final segments = [
-      for (final card in cards)
-        switch (card) {
-          ReportesCard.reportes => TabSegment(
-            id: 'reportes',
-            label: 'Reportes',
-            body: (_) => const SizedBox.shrink(),
-          ),
-          ReportesCard.businessIntelligence => TabSegment(
-            id: 'bi',
-            label: 'Business Intelligence',
-            body: (_) => const SizedBox.shrink(),
-          ),
-        },
-    ];
-    if (segments.isEmpty) {
-      return ModuleTabPage(
-        group: NavGroupId.reportes,
-        title: title,
-        segments: const [],
-        emptyIcon: Icons.bar_chart_rounded,
-        emptyText:
-            'Esta cuenta no tiene acceso a reportes ni business intelligence.',
-      );
-    }
-    final segment = selectedSegment(
-      segments,
-      ref.watch(tabSegmentProvider(NavGroupId.reportes)),
+    final readableModules = ref.watch(readableModulesProvider);
+
+    return readableModules.when(
+      data: (modules) {
+        final cards = resolveReportesCards(modules);
+        if (cards.length == 1) return _pageFor(cards.single);
+
+        return ScreenScaffold(
+          title: cards.isEmpty
+              ? 'Reportes y BI'
+              : reportesTitle(modules),
+          actions: const [ProfileButton()],
+          body: cards.isEmpty
+              ? const AppEmptyState.hint(
+                  icon: Icons.bar_chart_rounded,
+                  text: 'Esta cuenta no tiene acceso a reportes ni business intelligence.',
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(AppHeader.sidePadding, 0, AppHeader.sidePadding, AppSpacing.s16),
+                  children: [
+                    AppListCard(
+                      children: [
+                        for (var i = 0; i < cards.length; i++)
+                          AppListRow(
+                            icon: _iconFor(cards[i]),
+                            iconColor: AppColors.cyanDark,
+                            title: _labelFor(cards[i]),
+                            chevron: true,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => _pageFor(cards[i]),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+        );
+      },
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, _) => const Scaffold(
+        body: Center(child: Text('No se pudo cargar Reportes')),
+      ),
     );
-    final selector = segments.length < 2
-        ? null
-        : ModuleSegmentSelector(
-            segments: segments,
-            selectedId: segment.id,
-            onChanged: (id) =>
-                ref.read(tabSegmentProvider(NavGroupId.reportes).notifier).state =
-                    id,
-          );
-    return segment.id == 'reportes'
-        ? ReportsPage(key: const ValueKey('segment-reportes'), title: title, header: selector)
-        : BusinessIntelligencePage(
-            key: const ValueKey('segment-bi'),
-            title: title,
-            header: selector,
-          );
+  }
+}
+
+String _labelFor(ReportesCard card) {
+  switch (card) {
+    case ReportesCard.reportes:
+      return 'Reportes';
+    case ReportesCard.businessIntelligence:
+      return 'Business Intelligence';
+  }
+}
+
+IconData _iconFor(ReportesCard card) {
+  switch (card) {
+    case ReportesCard.reportes:
+      return Icons.bar_chart_rounded;
+    case ReportesCard.businessIntelligence:
+      return Icons.insights_rounded;
+  }
+}
+
+Widget _pageFor(ReportesCard card) {
+  switch (card) {
+    case ReportesCard.reportes:
+      return const ReportsPage();
+    case ReportesCard.businessIntelligence:
+      return const BusinessIntelligencePage();
   }
 }

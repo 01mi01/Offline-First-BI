@@ -23,10 +23,7 @@ import '../widgets/screen_header.dart';
 import 'report_detail_page.dart';
 
 class ReportsPage extends ConsumerStatefulWidget {
-  final String title;
-  final Widget? header;
-
-  const ReportsPage({super.key, this.title = 'Reportes', this.header});
+  const ReportsPage({super.key});
 
   @override
   ConsumerState<ReportsPage> createState() => _ReportsPageState();
@@ -64,15 +61,9 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     return DefaultTabController(
       length: 2,
       child: ScreenScaffold(
-        title: widget.title,
+        title: 'Reportes',
         actions: const [ProfileButton()],
-        bottom: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?widget.header,
-            const AppTabSwitcher(labels: ['Ventas', 'Compras']),
-          ],
-        ),
+        bottom: const AppTabSwitcher(labels: ['Ventas', 'Compras']),
         bottomBar: loading
             ? null
             : _ExportBar(
@@ -252,7 +243,8 @@ class _PurchasesTab extends ConsumerWidget {
                 label: 'Gasto total',
                 value: 'Bs. ${fixed2(summary.totalAmount)}',
                 icon: Icons.trending_down_rounded,
-                color: AppColors.chartColor2,
+                color: AppColors.error,
+                background: AppColors.isDark ? null : AppColors.errorSoft,
               ),
               AppKpi(
                 key: 'report-count',

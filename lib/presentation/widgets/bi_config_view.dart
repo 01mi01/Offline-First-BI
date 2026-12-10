@@ -43,13 +43,14 @@ class BiConfigView extends StatelessWidget {
               AppSpacing.s16,
               0,
             ),
-            child: AppSectionHeader('Filtros'),
+            child: AppSectionTitle('Filtros'),
           ),
           ReportFiltersWidget(
             filters: config.filters,
             onChanged: (f) => onChanged(config.copyWith(filters: f)),
             activeTab: 0,
             combined: true,
+            alwaysOpen: true,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -60,7 +61,7 @@ class BiConfigView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(child: AppSectionHeader('Indicadores')),
+                const Expanded(child: AppSectionTitle('Indicadores')),
                 TextButton(
                   key: const ValueKey('bi-select-all'),
                   onPressed: () => onChanged(

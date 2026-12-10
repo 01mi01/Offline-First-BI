@@ -9,7 +9,6 @@ import '../../application/client_options.dart';
 import '../../application/event_options.dart';
 import '../../application/location_options.dart';
 import '../../application/sale_provider.dart';
-import '../../application/product_provider.dart';
 import '../../application/client_provider.dart';
 import '../../application/location_provider.dart';
 import '../../application/event_provider.dart';
@@ -26,16 +25,27 @@ import '../../config/date_formatters.dart';
 import '../../config/rounding.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/record_detail.dart';
-import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/transaction_rows.dart';
 import '../../application/report_provider.dart' show saleItemsMapProvider;
 import '../widgets/status_badge.dart';
 import '../widgets/profile_button.dart';
+import '../widgets/catalog_filter_bar.dart';
 import '../widgets/filter_panel.dart';
-import '../widgets/sync_refresh.dart';
+import '../widgets/catalog_filter_bar.dart' show RecordTimeSwitcher;
 import '../../application/record_search.dart';
 import '../widgets/app_controls.dart' show AppSearchBar;
 import '../widgets/empty_state.dart';
+
+class SalesPage extends StatelessWidget {
+  const SalesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ModuleGate(
+    modules: [AppModule.ventas],
+    title: 'Ventas',
+    child: SalesListBody(),
+  );
+}
 
 class SalesListBody extends ConsumerWidget {
   const SalesListBody({super.key});
@@ -63,17 +73,6 @@ class SalesListBody extends ConsumerWidget {
     }
 
     final fields = <FilterField>[
-      FilterDropdown<RecordTimeFilter>(
-        label: 'Mostrar',
-        options: const [
-          FilterOption(RecordTimeFilter.current, 'Ventas actuales'),
-          FilterOption(RecordTimeFilter.all, 'Todas'),
-        ],
-        current: timeFilter,
-        defaultValue: RecordTimeFilter.current,
-        onApply: (value) =>
-            ref.read(saleTimeFilterProvider.notifier).state = value,
-      ),
       FilterDates(
         current: dates,
         onApply: (value) =>
@@ -81,38 +80,62 @@ class SalesListBody extends ConsumerWidget {
       ),
     ];
 
-    return AppListBody(
+    return ScreenScaffold.slivers(
+      title: 'Ventas',
+      syncRefresh: true,
+      actions: const [ProfileButton()],
       floatingActionButton: canCreate
           ? FlatFab(
               heroTag: 'sales_list_fab',
               onPressed: () => showSaleForm(context),
             )
           : null,
-      filter: state.isLoading || state.sales.isEmpty
-          ? null
-          : FilterArea(
-              search: AppSearchBar(
-                initialText: query,
-                hintText: 'Buscar por producto o cliente',
-                onChanged: (value) =>
-                    ref.read(saleListQueryProvider.notifier).state = value,
-              ),
-              fields: fields,
-            ),
-      child: state.isLoading
-          ? const RefreshFill(child: CircularProgressIndicator())
-          : state.sales.isEmpty
-          ? RefreshFill(
+      slivers: [
+        if (state.isLoading)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (state.sales.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
               child: AppEmptyState.list(
                 plural: 'ventas',
                 icon: Icons.point_of_sale_rounded,
                 actionLabel: canCreate ? 'Nueva venta' : null,
                 onAction: canCreate ? () => showSaleForm(context) : null,
               ),
+            ),
+          )
+        else ...[
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                RecordTimeSwitcher(
+                  value: timeFilter,
+                  currentLabel: 'Ventas actuales',
+                  onChanged: (value) =>
+                      ref.read(saleTimeFilterProvider.notifier).state = value,
+                ),
+                FilterArea(
+                  search: AppSearchBar(
+                    initialText: query,
+                    hintText: 'Buscar por producto o cliente',
+                    onChanged: (value) =>
+                        ref.read(saleListQueryProvider.notifier).state = value,
+                  ),
+                  fields: fields,
+                ),
+              ],
+            ),
+          ),
+          if (visible.isEmpty)
+            const SliverToBoxAdapter(
+              child: AppEmptyState.noMatch(),
             )
-          : visible.isEmpty
-          ? const RefreshFill(center: false, child: AppEmptyState.noMatch())
-          : AppGroupListView(
+          else
+            AppSliverGroup(
               itemCount: visible.length,
               itemBuilder: (context, index) {
                 final sale = visible[index];
@@ -124,23 +147,15 @@ class SalesListBody extends ConsumerWidget {
                 );
               },
             ),
+        ],
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: AppFlat.listWithFab.bottom + MediaQuery.paddingOf(context).bottom,
+          ),
+        ),
+      ],
     );
   }
-}
-
-class SalesPage extends StatelessWidget {
-  const SalesPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ModuleGate(
-    modules: [AppModule.ventas],
-    title: 'Ventas',
-    child: ScreenScaffold(
-      title: 'Ventas',
-      actions: [ProfileButton()],
-      body: SalesListBody(),
-    ),
-  );
 }
 
 void showSaleForm(BuildContext context, [SaleModel? sale]) {
@@ -157,9 +172,9 @@ void showSaleReceipt(BuildContext context, SaleModel sale, String clientName) {
     builder: (_) => _SaleReceiptSheet(
       sale: sale,
       clientName: clientName,
-      canCancel:
-          !sale.isCanceled && readAccess(context).canDeactivate(AppModule.ventas),
-      onEdit: sale.isCanceled || !readAccess(context).canUpdate(AppModule.ventas)
+      onEdit:
+          sale.isCanceled ||
+              !readAccess(context).canEditOrDeactivate(AppModule.ventas)
           ? null
           : () => showSaleForm(context, sale),
     ),
@@ -180,20 +195,11 @@ class _SaleRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(saleItemsMapProvider).valueOrNull?[sale.id];
-    final firstId = items == null || items.isEmpty ? null : items.first.productId;
-    final imagePath = firstId == null
-        ? null
-        : ref
-              .watch(productProvider)
-              .products
-              .where((p) => p.id == firstId)
-              .firstOrNull
-              ?.image;
     return saleRecordRow(
       productNames: [for (final i in items ?? const []) i.productName],
       clientName: clientName,
       date: sale.date,
-      imagePath: imagePath,
+      discount: sale.discount,
       amount: sale.finalAmount,
       canceled: sale.isCanceled,
       onTap: onTap,
@@ -205,13 +211,11 @@ class _SaleReceiptSheet extends ConsumerStatefulWidget {
   final SaleModel sale;
   final String clientName;
   final VoidCallback? onEdit;
-  final bool canCancel;
 
   const _SaleReceiptSheet({
     required this.sale,
     required this.clientName,
     required this.onEdit,
-    required this.canCancel,
   });
 
   @override
@@ -267,19 +271,6 @@ class _SaleReceiptSheetState extends ConsumerState<_SaleReceiptSheet> {
       title: 'Venta',
       subtitle: formatDateTime(sale.date),
       onEdit: widget.onEdit,
-      actions: [
-        if (widget.canCancel)
-          DetailAction(
-            label: 'Cancelar la venta',
-            confirm: (context) => confirmCancellation(
-              context,
-              title: '¿Cancelar la venta?',
-              message: 'Se cancelará la venta pero se mantendrá el registro.',
-              confirmLabel: 'Cancelar venta',
-            ),
-            run: () => ref.read(saleProvider.notifier).cancelSale(sale.id),
-          ),
-      ],
       children: [
           AppBigTotal(
             label: 'Total',
@@ -337,7 +328,7 @@ class _SaleReceiptSheetState extends ConsumerState<_SaleReceiptSheet> {
                 value: sale.discount > 0
                     ? '- Bs. ${fixed2(sale.discount)}'
                     : 'Bs. 0.00',
-                valueColor: sale.discount > 0 ? AppColors.textSecondary : null,
+                valueColor: sale.discount > 0 ? AppColors.error : null,
               ),
               AppValueRow(
                 label: 'Total',

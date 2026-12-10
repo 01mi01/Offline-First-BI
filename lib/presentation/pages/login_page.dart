@@ -17,7 +17,7 @@ const double _cardRadius = AppSpacing.s28;
 const Duration _motion = Duration(milliseconds: 300);
 const String codeLengthMessage = 'El código tiene 6 dígitos.';
 const String twoFactorTitle = 'Verificación en dos pasos';
-const String loginCardTitle = 'Empiric';
+const String loginCardTitle = 'Iniciar sesión';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -137,6 +137,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             Center(
                               child: SvgPicture.asset(
                                 logoAsset,
+                                colorFilter: logoTint,
                                 width: MediaQuery.of(context).size.width * 0.6,
                                 fit: BoxFit.contain,
                               ),

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import '../../application/home_dashboard.dart';
 import '../../config/date_formatters.dart';
 import '../../theme/app_theme.dart';
-import 'app_group.dart';
 import 'bi_charts.dart' show formatMoney;
 import 'home_profit_chart.dart';
 import 'screen_header.dart';
 import 'app_list_row.dart';
-import 'app_menu.dart';
 import 'empty_state.dart';
 import 'app_style.dart';
 
@@ -96,18 +94,17 @@ class _PeriodPicker extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: AppColors.textPrimary,
     );
-    return AppMenuButton<HomePeriod>(
+    return PopupMenuButton<HomePeriod>(
       tooltip: 'Cambiar período',
-      matchWidth: false,
-      textInset: AppSpacing.s12,
-      selected: period,
+      color: AppColors.menuSurface,
+      initialValue: period,
       onSelected: onChanged,
-      options: [
+      itemBuilder: (_) => [
         for (final option in HomePeriod.values)
-          AppMenuOption<HomePeriod>(
-            option,
-            option.label,
+          PopupMenuItem<HomePeriod>(
             key: ValueKey('home-period-${option.name}'),
+            value: option,
+            child: Text(option.label, style: labelStyle),
           ),
       ],
       child: SizedBox(
@@ -204,11 +201,24 @@ class _HomeHeroCardState extends State<HomeHeroCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: textTheme.labelLarge?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Visibility(
+                visible: point == null,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: HomeChangePill(change: widget.change),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.s8),
           FittedBox(
@@ -224,15 +234,7 @@ class _HomeHeroCardState extends State<HomeHeroCard> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.s8),
-          Visibility(
-            visible: point == null,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: HomeChangePill(change: widget.change),
-          ),
-          const SizedBox(height: AppSpacing.s8),
+          const SizedBox(height: AppSpacing.s4),
           Text(
             'Ventas ${formatMoney(sales)} · Gastos ${formatMoney(expenses)}',
             key: const ValueKey('home-hero-detail'),
@@ -359,58 +361,6 @@ class HomeChangePill extends StatelessWidget {
   }
 }
 
-class HomeActionItem {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool primary;
-
-  const HomeActionItem({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    this.primary = false,
-  });
-}
-
-class HomeActionRow extends StatelessWidget {
-  final List<HomeActionItem> items;
-
-  const HomeActionRow({super.key, required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      key: const ValueKey('home-action-row'),
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.s12),
-          Expanded(
-            child: ElevatedButton.icon(
-              key: ValueKey('home-action-${items[i].label}'),
-              onPressed: items[i].onTap,
-              style: (items[i].primary
-                      ? ElevatedButton.styleFrom()
-                      : neutralButtonStyle)
-                  .copyWith(
-                    padding: const WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: AppSpacing.s12),
-                    ),
-                  ),
-              icon: Icon(items[i].icon, size: AppIconSize.s18),
-              label: Text(
-                items[i].label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 class HomeShortcutItem {
   final HomeShortcut shortcut;
   final IconData icon;
@@ -463,13 +413,15 @@ class _ShortcutButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppTile(
-                icon: item.icon,
-                size: AppFlat.thumbSize,
-                iconSize: AppHeader.iconSize,
-                color: AppColors.surface,
-                iconColor: AppColors.cyanDark,
-                shadow: AppShadows.card,
+              Container(
+                width: AppFlat.thumbSize,
+                height: AppFlat.thumbSize,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                  boxShadow: AppShadows.card,
+                ),
+                child: Icon(item.icon, size: AppHeader.iconSize, color: AppColors.cyanDark),
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
@@ -684,7 +636,12 @@ Widget _activityRow(BuildContext context, HomeActivity activity) {
     key: ValueKey('home-activity-${isSale ? 'sale' : 'purchase'}-$id'),
     icon: isSale ? Icons.point_of_sale_rounded : Icons.shopping_bag_rounded,
     iconColor: isSale ? AppColors.cyanDark : AppColors.blue,
-    iconBackground: isSale ? AppColors.cyanSoft : AppColors.blueSoft,
+    iconBackground: AppColors.isDark
+        ? null
+        : isSale
+        ? AppColors.cyanSoft
+        : AppColors.blueSoft,
+    squareIcon: true,
     title: isSale ? 'Venta' : 'Compra',
     subtitle: '${activity.title} · ${formatDate(activity.date)}',
     trailing: Column(

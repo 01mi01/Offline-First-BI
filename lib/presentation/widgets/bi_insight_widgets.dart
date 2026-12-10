@@ -46,114 +46,37 @@ class BiSummaryCards extends StatelessWidget {
     final balanceColor = summary.balance < 0
         ? AppColors.error
         : AppColors.cyanDark;
-    final tiles = [
-      (
-        label: 'Ingresos',
-        value: formatMoney(summary.ingresos),
-        color: AppColors.cyanDark,
-      ),
-      (
-        label: 'Gastos',
-        value: showExpenses ? formatMoney(summary.gastos) : 'No aplica',
-        color: showExpenses ? AppColors.chartColor2 : AppColors.textSecondary,
-      ),
-      (
-        label: 'Balance',
-        value: showExpenses ? formatMoney(summary.balance) : 'No aplica',
-        color: showExpenses ? balanceColor : AppColors.textSecondary,
-      ),
-    ];
     return BiSectionCard(
       title: BiIndicator.summary.title,
       info: BiIndicator.summary.info,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final column =
-              (constraints.maxWidth - AppSpacing.s16 * (tiles.length - 1)) /
-              tiles.length;
-          final textTheme = Theme.of(context).textTheme;
-          final style = textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          );
-          final scaler = MediaQuery.textScalerOf(context);
-          var widest = 0.0;
-          for (final t in tiles) {
-            final painter = TextPainter(
-              text: TextSpan(text: t.value, style: style),
-              textDirection: TextDirection.ltr,
-              textScaler: scaler,
-              maxLines: 1,
-            )..layout();
-            if (painter.width > widest) widest = painter.width;
-            painter.dispose();
-          }
-          final baseSize = style?.fontSize ?? AppMetrics.formTextSize;
-          final scale = widest <= column ? 1.0 : column / widest;
-          if (baseSize * scale >= AppMetrics.formLabelSize) {
-            final rowStyle = style?.copyWith(fontSize: baseSize * scale);
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < tiles.length; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSpacing.s16),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            tiles[i].value,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: rowStyle?.copyWith(color: tiles[i].color),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.s4),
-                        Text(
-                          tiles[i].label,
-                          textAlign: TextAlign.center,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            );
-          }
-          return Column(
-            children: [
-              for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.s8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        tiles[i].label,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s12),
-                    Flexible(
-                      flex: 2,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          tiles[i].value,
-                          style: style?.copyWith(color: tiles[i].color),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          );
-        },
+      child: Row(
+        children: [
+          Expanded(
+            child: _SummaryTile(
+              label: 'Ingresos',
+              value: formatMoney(summary.ingresos),
+              valueColor: AppColors.cyanDark,
+            ),
+          ),
+          Expanded(
+            child: _SummaryTile(
+              label: 'Gastos',
+              value: showExpenses ? formatMoney(summary.gastos) : 'No aplica',
+              valueColor: showExpenses
+                  ? AppColors.error
+                  : AppColors.textSecondary,
+            ),
+          ),
+          Expanded(
+            child: _SummaryTile(
+              label: 'Balance',
+              value: showExpenses ? formatMoney(summary.balance) : 'No aplica',
+              valueColor: showExpenses
+                  ? balanceColor
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1092,21 +1015,12 @@ class _ComparisonColumn extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(AppMetrics.controlRadius),
+        border: Border(left: BorderSide(color: color, width: AppStroke.accent)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: AppSpacing.s10,
-                height: AppSpacing.s10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: AppSpacing.s6),
-              Expanded(child: Text(title, style: _label(context, bold: true))),
-            ],
-          ),
+          Text(title, style: _label(context, bold: true)),
           const SizedBox(height: AppSpacing.s8),
           Text('Por día', style: _small(context)),
           FittedBox(
@@ -1190,7 +1104,7 @@ class BiMaterialCostSection extends StatelessWidget {
             child: _SummaryTile(
               label: 'Materiales',
               value: formatMoney(cost.materialSpend),
-              valueColor: AppColors.chartColor2,
+              valueColor: AppColors.error,
             ),
           ),
           Expanded(

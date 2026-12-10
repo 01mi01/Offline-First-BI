@@ -757,7 +757,7 @@ class BiDiscountSection extends StatelessWidget {
               key: const ValueKey('bi-discount-total'),
               label: 'Descuentos',
               value: formatMoney(report.totalDiscount),
-              valueColor: AppColors.textSecondary,
+              valueColor: AppColors.cyanDark,
             ),
           ),
           Expanded(

@@ -10,6 +10,7 @@ import '../widgets/screen_header.dart';
 import '../widgets/app_style.dart';
 import 'login_page.dart';
 import '../widgets/confirm_cancel_dialog.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_avatar.dart';
 import '../widgets/sync_refresh.dart';
 import 'users_page.dart';
@@ -23,7 +24,7 @@ const String syncOnlineLabel = 'En línea';
 const String syncSyncingLabel = 'Sincronizando…';
 const String syncOfflineLabel = 'Sin conexión';
 const String syncFailedLabel = 'No se pudo sincronizar';
-const String syncLastLabel = 'Última';
+const String syncLastLabel = 'Última sincronización';
 const String syncNeverLabel = 'Sin sincronizar';
 const String syncPendingLabel = 'Cambios por enviar';
 const String syncNowLabel = 'Sincronizar ahora';
@@ -57,11 +58,19 @@ class SettingsPage extends ConsumerWidget {
     final selected = mode == current;
     return AppRow(
       key: themeOptionKey(mode),
-      leading: AppTile(
-        icon: icon,
-        color: AppColors.strongTile,
-        iconColor: AppColors.onDark,
-      ),
+      leading: switch (mode) {
+        ThemeMode.light => AppTile(
+          icon: icon,
+          color: AppColors.themeLightTile,
+          iconColor: AppColors.onThemeLightTile,
+        ),
+        ThemeMode.dark => AppTile(
+          icon: icon,
+          color: AppColors.themeDarkTile,
+          iconColor: AppColors.onThemeDarkTile,
+        ),
+        ThemeMode.system => _SplitThemeTile(icon: icon),
+      },
       title: label,
       onTap: () => _setThemeMode(ref, mode),
       trailing: selected
@@ -169,15 +178,12 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-                AppSection(
-                  children: [
-                    AppRow(
-                      key: const ValueKey('settings-logout'),
-                      title: 'Cerrar sesión',
-                      titleColor: AppColors.error,
-                      onTap: () => _logout(context, ref),
-                    ),
-                  ],
+                AppActionButton(
+                  key: const ValueKey('settings-logout'),
+                  label: 'Cerrar sesión',
+                  kind: AppButtonKind.destructive,
+                  padding: AppButtons.formPadding,
+                  onPressed: () => _logout(context, ref),
                 ),
               ],
             ),
@@ -229,13 +235,13 @@ class SyncSettingsSection extends ConsumerWidget {
     final last = status.lastSyncAt;
     final problem = status.problem;
     final problemAt = status.problemAt;
-    final (IconData icon, Color color, String value) = !status.online
-        ? (Icons.cloud_off_rounded, AppColors.strongTile, syncOfflineLabel)
+    final (IconData icon, String value) = !status.online
+        ? (Icons.cloud_off_rounded, syncOfflineLabel)
         : status.syncing
-        ? (Icons.sync_rounded, AppColors.blue, syncSyncingLabel)
+        ? (Icons.sync_rounded, syncSyncingLabel)
         : problem != null
-        ? (Icons.sync_problem_rounded, AppColors.error, syncFailedLabel)
-        : (Icons.cloud_done_rounded, AppColors.cyan, syncOnlineLabel);
+        ? (Icons.sync_problem_rounded, syncFailedLabel)
+        : (Icons.cloud_done_rounded, syncOnlineLabel);
     return AppSection(
       header: syncSectionLabel,
       dividerIndent: AppMetrics.dividerIndentWithTile,
@@ -245,7 +251,7 @@ class SyncSettingsSection extends ConsumerWidget {
             _SyncValueRow(
               key: const ValueKey('settings-sync-state'),
               icon: icon,
-              color: color,
+              color: AppColors.chartColor1,
               title: syncStateLabel,
               value: value,
               valueColor: value == syncFailedLabel ? AppColors.error : null,
@@ -263,14 +269,14 @@ class SyncSettingsSection extends ConsumerWidget {
         _SyncValueRow(
           key: const ValueKey('settings-sync-last'),
           icon: Icons.schedule_rounded,
-          color: AppColors.blue,
+          color: AppColors.chartColor2,
           title: syncLastLabel,
           value: last == null ? syncNeverLabel : formatDateTime(last.toLocal()),
         ),
         _SyncValueRow(
           key: const ValueKey('settings-sync-pending'),
           icon: Icons.cloud_upload_rounded,
-          color: AppColors.strongTile,
+          color: AppColors.chartColor3,
           title: syncPendingLabel,
           value: '${status.pending}',
         ),
@@ -278,11 +284,10 @@ class SyncSettingsSection extends ConsumerWidget {
           key: const ValueKey('settings-sync-now'),
           leading: AppTile(
             icon: Icons.sync_rounded,
-            color: AppColors.cyanDark,
-            iconColor: AppColors.onDark,
+            color: AppColors.chartColor5,
+            iconColor: AppColors.onChartTile,
           ),
           title: problem != null ? syncRetryLabel : syncNowLabel,
-          titleColor: AppColors.cyanDark,
           onTap: status.syncing ? null : () => runManualSync(context, ref),
           trailing: SizedBox.square(
             dimension: AppIconSize.s18,
@@ -318,7 +323,11 @@ class _SyncValueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppRow(
-      leading: AppTile(icon: icon, color: color, iconColor: AppColors.onDark),
+      leading: AppTile(
+        icon: icon,
+        color: color,
+        iconColor: AppColors.onChartTile,
+      ),
       title: title,
       trailing: ConstrainedBox(
         constraints: BoxConstraints(
@@ -368,6 +377,41 @@ class _SyncProblemNote extends StatelessWidget {
             Text(detail, style: AppText.rowSubtitle(context)),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SplitThemeTile extends StatelessWidget {
+  final IconData icon;
+
+  const _SplitThemeTile({required this.icon});
+
+  LinearGradient _split(Color first, Color second) => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [first, first, second, second],
+    stops: const [0, 0.5, 0.5, 1],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppMetrics.tileSize,
+      height: AppMetrics.tileSize,
+      decoration: BoxDecoration(
+        gradient: _split(AppColors.themeLightTile, AppColors.themeDarkTile),
+        borderRadius: BorderRadius.circular(
+          AppTile.radiusFor(AppMetrics.tileSize),
+        ),
+      ),
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) => _split(
+          AppColors.onThemeLightTile,
+          AppColors.onThemeDarkTile,
+        ).createShader(bounds),
+        child: Icon(icon, size: AppIconSize.s18),
       ),
     );
   }

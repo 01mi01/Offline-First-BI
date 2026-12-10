@@ -10,8 +10,9 @@ import '../../theme/app_theme.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/app_style.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/filter_panel.dart';
+import '../widgets/filter_sheet.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/record_list.dart';
 import '../widgets/screen_header.dart';
@@ -53,43 +54,43 @@ class _AuditListBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(auditEntriesProvider);
     final users = ref.watch(auditUsersProvider).valueOrNull ?? const [];
-    final fields = <FilterField>[
-      FilterDropdown<int?>(
+    final fields = <SheetFilterField>[
+      SheetFilterDropdown<int?>(
         label: 'Usuario',
         options: [
-          const FilterOption<int?>(null, 'Todos los usuarios'),
-          for (final user in users) FilterOption<int?>(user.id, user.username),
+          const SheetFilterOption<int?>(null, 'Todos los usuarios'),
+          for (final user in users) SheetFilterOption<int?>(user.id, user.username),
         ],
         current: ref.watch(auditUserFilterProvider),
         defaultValue: null,
         onApply: (value) =>
             ref.read(auditUserFilterProvider.notifier).state = value,
       ),
-      FilterDropdown<String?>(
+      SheetFilterDropdown<String?>(
         label: 'Módulo',
         options: [
-          const FilterOption<String?>(null, 'Todos los módulos'),
+          const SheetFilterOption<String?>(null, 'Todos los módulos'),
           for (final module in AuditModule.all)
-            FilterOption<String?>(module, auditModuleLabel(module)),
+            SheetFilterOption<String?>(module, auditModuleLabel(module)),
         ],
         current: ref.watch(auditModuleFilterProvider),
         defaultValue: null,
         onApply: (value) =>
             ref.read(auditModuleFilterProvider.notifier).state = value,
       ),
-      FilterDropdown<String?>(
+      SheetFilterDropdown<String?>(
         label: 'Acción',
         options: [
-          const FilterOption<String?>(null, 'Todas las acciones'),
+          const SheetFilterOption<String?>(null, 'Todas las acciones'),
           for (final action in AuditAction.all)
-            FilterOption<String?>(action, auditActionLabel(action)),
+            SheetFilterOption<String?>(action, auditActionLabel(action)),
         ],
         current: ref.watch(auditActionFilterProvider),
         defaultValue: null,
         onApply: (value) =>
             ref.read(auditActionFilterProvider.notifier).state = value,
       ),
-      FilterDates(
+      SheetFilterDates(
         current: ref.watch(auditDateFilterProvider),
         onApply: (value) =>
             ref.read(auditDateFilterProvider.notifier).state = value,
@@ -100,7 +101,7 @@ class _AuditListBody extends ConsumerWidget {
       title: auditTitle,
       actions: const [ProfileButton()],
       body: AppListBody(
-        filter: FilterArea(fields: fields),
+        filter: SheetFilterArea(fields: fields),
         child: page.when(
           loading: () => const RefreshFill(child: CircularProgressIndicator()),
           error: (error, _) => RefreshFill(
@@ -125,7 +126,7 @@ class _AuditListBody extends ConsumerWidget {
                         itemCount: day.entries.length,
                         itemBuilder: (context, index) {
                           final entry = day.entries[index];
-                          return RecordRow(
+                          return CompactRecordRow(
                             key: ValueKey('audit_row_${entry.id}'),
                             leading: RecordLeading.icon(
                               auditActionIcon(entry.action),
@@ -267,7 +268,7 @@ void showAuditDetail(BuildContext context, AuditEntry entry) {
 List<Widget> _valueRows(Map<String, Object?> values) => [
   for (final entry in values.entries)
     if (entry.value is! List && !isHiddenAuditField(entry.key))
-      AppValueRow(
+      _WrappedValueRow(
         label: auditFieldLabel(entry.key),
         value: entry.value is Map
             ? (entry.value as Map).entries
@@ -276,7 +277,7 @@ List<Widget> _valueRows(Map<String, Object?> values) => [
                         '${auditNestedFieldLabel(entry.key, '${e.key}')}: '
                         '${auditValueText('${e.key}', e.value)}',
                   )
-                  .join(' · ')
+                  .join('\n')
             : auditValueText(entry.key, entry.value),
       ),
 ];
@@ -317,7 +318,7 @@ String _changeText(String key, Object? before, Object? after) {
               '${auditValueText('$field', from[field])} → '
               '${auditValueText('$field', to[field])}',
     ];
-    return parts.isEmpty ? 'Modificado' : parts.join(' · ');
+    return parts.isEmpty ? 'Modificado' : parts.join('\n');
   }
   final from = auditValueText(key, before);
   final to = auditValueText(key, after);
@@ -364,7 +365,7 @@ class _AuditDetailSheetState extends State<AuditDetailSheet> {
               header: 'Cambios',
               children: [
                 for (final key in changed)
-                  AppValueRow(
+                  _WrappedValueRow(
                     label: auditFieldLabel(key),
                     value: _changeText(key, before![key], after![key]),
                   ),
@@ -418,6 +419,37 @@ class _AuditDetailSheetState extends State<AuditDetailSheet> {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WrappedValueRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _WrappedValueRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        AppSpacing.s12,
+        AppSpacing.s16,
+        AppSpacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, style: AppText.rowTitle(context)),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            value,
+            softWrap: true,
+            style: AppText.rowTitle(context, color: AppColors.textSecondary),
+          ),
         ],
       ),
     );

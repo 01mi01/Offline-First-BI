@@ -78,19 +78,15 @@ class UsersListBody extends ConsumerWidget {
                   final self = user.id == currentId;
                   return RecordRow(
                     key: ValueKey('user_row_${user.id}'),
-                    leading: RecordLeading(name: user.username),
                     title: user.username,
                     titleSuffix: self ? '(sesión actual)' : null,
-                    subtitle: user.email,
-                    badge: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
+                    details: [RecordLine(user.email, maxLines: 1)],
+                    pill: Wrap(
+                      spacing: AppSpacing.s6,
+                      runSpacing: AppSpacing.s4,
                       children: [
+                        userStatusBadge(user),
                         StatusBadge.neutral(user.appRole.label),
-                        if (!user.isActive) ...[
-                          const SizedBox(height: AppSpacing.s4),
-                          userStatusBadge(user),
-                        ],
                       ],
                     ),
                     onTap: () => showUserDetail(context, user.id),
@@ -122,33 +118,6 @@ class UserDetailSheet extends ConsumerStatefulWidget {
 class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
   String? _error;
   bool _busy = false;
-
-  Future<void> _toggleBlocked(UserModel user) async {
-    final block = user.isActive;
-    final confirmed = await confirmCancellation(
-      context,
-      title: block ? '¿Bloquear el usuario?' : '¿Desbloquear el usuario?',
-      message: block
-          ? '${user.username} no podrá iniciar sesión hasta que un administrador '
-                'desbloquee la cuenta.'
-          : '${user.username} podrá volver a iniciar sesión.',
-      confirmLabel: block ? 'Bloquear' : 'Desbloquear',
-      confirmKind: block ? AppButtonKind.destructive : AppButtonKind.primary,
-    );
-    if (!confirmed || !mounted) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final error = await ref
-        .read(userManagementProvider.notifier)
-        .setBlocked(user.id, block);
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _error = error;
-    });
-  }
 
   Future<void> _toggleTwoFactor(UserModel user) async {
     final enable = !user.mfaEnabled;
@@ -217,6 +186,13 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
 
     final busy = _busy;
     final actions = <Widget>[
+      _UserActionRow(
+        icon: Icons.edit_rounded,
+        title: 'Editar',
+        onTap: () => _openThen(
+          (navigator) => showUserForm(navigator.context, user),
+        ),
+      ),
       if (user.appRole == AppRole.empleado)
         _UserActionRow(
           icon: Icons.tune_rounded,
@@ -252,22 +228,24 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
       title: 'Usuario',
       subtitle: user.appRole.label,
       expand: false,
-      actions: ElevatedButton(
-        onPressed: () => _openThen(
-          (navigator) => showUserForm(navigator.context, user),
-        ),
-        child: const Text('Editar'),
-      ),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.only(
+        padding: EdgeInsets.only(
           top: AppSpacing.s8,
-          bottom: AppSpacing.s16,
+          bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           RecordHeadline(
             title: user.username,
-            pill: userStatusBadge(user),
+            pill: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.s6,
+              runSpacing: AppSpacing.s4,
+              children: [
+                userStatusBadge(user),
+                StatusBadge.neutral(user.appRole.label),
+              ],
+            ),
             note: self ? 'Usuario con la sesión actual' : null,
           ),
           AppSection(
@@ -282,24 +260,6 @@ class _UserDetailSheetState extends ConsumerState<UserDetailSheet> {
             dividerIndent: AppMetrics.dividerIndentWithTile,
             children: actions,
           ),
-          if (!self)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-              child: TextButton(
-                key: userActionKey(user.isActive ? 'Bloquear' : 'Desbloquear'),
-                onPressed: busy ? null : () => _toggleBlocked(user),
-                style: TextButton.styleFrom(
-                  foregroundColor: user.isActive
-                      ? AppColors.error
-                      : AppColors.cyanDark,
-                  minimumSize: const Size.fromHeight(AppMetrics.minTap),
-                  textStyle: AppText.rowTitle(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w600),
-                ),
-                child: Text(user.isActive ? 'Bloquear usuario' : 'Desbloquear usuario'),
-              ),
-            ),
           if (_error != null) FormErrorText(_error!),
         ],
       ),

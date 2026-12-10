@@ -8,12 +8,10 @@ import '../../application/record_search.dart';
 import '../../application/status_filter.dart';
 import '../../models/event_model.dart';
 import '../../models/location_model.dart';
+import '../../theme/app_theme.dart';
 import '../dialogs/event_dialog.dart';
 import '../dialogs/location_dialog.dart';
 import '../widgets/screen_header.dart';
-import '../../application/today_provider.dart';
-import '../../theme/app_theme.dart';
-import '../navigation/module_tab_page.dart' show SubPageLink;
 import '../widgets/status_badge.dart';
 import '../../config/date_formatters.dart';
 import '../widgets/app_controls.dart';
@@ -22,7 +20,6 @@ import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/record_detail.dart';
 import '../widgets/record_list.dart';
-import '../widgets/transaction_rows.dart' show listDateText;
 import '../widgets/profile_button.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/empty_state.dart';
@@ -42,46 +39,27 @@ class EventsPage extends ConsumerWidget {
     if (!events && !locations) {
       return const ModuleDeniedScreen(title: 'Eventos');
     }
-    return ScreenScaffold(
-      title: events ? 'Eventos' : 'Ubicaciones',
-      actions: const [ProfileButton()],
-      bottom: events && locations ? const LocationsLink() : null,
-      body: events ? const EventsListBody() : const LocationsListBody(),
+    if (!events || !locations) {
+      return ScreenScaffold(
+        title: events ? 'Eventos' : 'Ubicaciones',
+        actions: const [ProfileButton()],
+        body: events ? const _EventsTab() : const _LocationsTab(),
+      );
+    }
+    return DefaultTabController(
+      length: 2,
+      child: ScreenScaffold(
+        title: 'Eventos',
+        actions: const [ProfileButton()],
+        bottom: const AppTabSwitcher(labels: ['Eventos', 'Ubicaciones']),
+        body: const TabBarView(children: [_EventsTab(), _LocationsTab()]),
+      ),
     );
   }
 }
 
-class LocationsPage extends StatelessWidget {
-  const LocationsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ModuleGate(
-    modules: [AppModule.ubicaciones],
-    title: 'Ubicaciones',
-    child: ScreenScaffold(
-      title: 'Ubicaciones',
-      actions: [ProfileButton()],
-      body: LocationsListBody(),
-    ),
-  );
-}
-
-class LocationsLink extends StatelessWidget {
-  const LocationsLink({super.key});
-
-  @override
-  Widget build(BuildContext context) => SubPageLink(
-    icon: Icons.place_rounded,
-    label: 'Ubicaciones',
-    onTap: () => Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const LocationsPage()),
-    ),
-  );
-}
-
-class EventsListBody extends ConsumerWidget {
-  const EventsListBody({super.key});
+class _EventsTab extends ConsumerWidget {
+  const _EventsTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +71,6 @@ class EventsListBody extends ConsumerWidget {
     final country = ref.watch(eventCountryFilterProvider);
     final city = ref.watch(eventCityFilterProvider);
     final query = ref.watch(eventListQueryProvider);
-    final today = ref.watch(todayProvider);
     final locationById = {for (final l in locations) l.id: l};
     final visible = ref
         .watch(eventSearchIndexProvider)
@@ -158,14 +135,17 @@ class EventsListBody extends ConsumerWidget {
       ),
     ];
 
-    return AppListBody(
+    return Scaffold(
+      backgroundColor: AppColors.background,
       floatingActionButton: access.canCreate(AppModule.eventos)
           ? FlatFab(
               heroTag: 'events_tab_fab',
               onPressed: () => _showDialog(context, null),
             )
           : null,
-      filter: FilterArea(
+      body: Column(
+        children: [
+          FilterArea(
             search: AppSearchBar(
               initialText: query,
               hintText: 'Buscar evento',
@@ -174,7 +154,9 @@ class EventsListBody extends ConsumerWidget {
             ),
             fields: fields,
           ),
-      child: state.isLoading
+          Expanded(
+            child: SyncRefresh(
+              child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.events.isEmpty
                   ? RefreshFill(
@@ -194,33 +176,26 @@ class EventsListBody extends ConsumerWidget {
                       center: false,
                       child: AppEmptyState.noMatch(),
                     )
-                  : CustomScrollView(
-                      slivers: [
-                        for (final section in eventSections(visible, today))
-                          if (section.events.isNotEmpty)
-                            StickySection(
-                              label: section.label,
-                              itemCount: section.events.length,
-                              itemBuilder: (context, index) {
-                                final event = section.events[index];
-                                return _EventRow(
-                                  event: event,
-                                  location: locationById[event.locationId],
-                                  onEdit: access.canUpdate(AppModule.eventos)
-                                      ? () => _showDialog(context, event)
-                                      : null,
-                                );
-                              },
-                            ),
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height:
-                                AppFlat.listWithFab.bottom +
-                                MediaQuery.paddingOf(context).bottom,
-                          ),
-                        ),
-                      ],
+                  : AppGroupListView(
+                      itemCount: visible.length,
+                      itemBuilder: (context, index) {
+                        final event = visible[index];
+                        final location = locations
+                            .where((l) => l.id == event.locationId)
+                            .firstOrNull;
+                        return _EventRow(
+                          event: event,
+                          location: location,
+                          onEdit: access.canEditOrDeactivate(AppModule.eventos)
+                              ? () => _showDialog(context, event)
+                              : null,
+                        );
+                      },
                     ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -229,8 +204,8 @@ class EventsListBody extends ConsumerWidget {
   }
 }
 
-class LocationsListBody extends ConsumerWidget {
-  const LocationsListBody({super.key});
+class _LocationsTab extends ConsumerWidget {
+  const _LocationsTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -252,14 +227,17 @@ class LocationsListBody extends ConsumerWidget {
     final countries = countryOptions(state.locations);
     final cities = cityOptions(state.locations, country: country);
 
-    return AppListBody(
+    return Scaffold(
+      backgroundColor: AppColors.background,
       floatingActionButton: access.canCreate(AppModule.ubicaciones)
           ? FlatFab(
               heroTag: 'locations_tab_fab',
               onPressed: () => _showDialog(context, null),
             )
           : null,
-      filter: FilterArea(
+      body: Column(
+        children: [
+          FilterArea(
             search: AppSearchBar(
               initialText: query,
               hintText: 'Buscar ubicación',
@@ -307,7 +285,9 @@ class LocationsListBody extends ConsumerWidget {
               ),
             ],
           ),
-      child: state.isLoading
+          Expanded(
+            child: SyncRefresh(
+              child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.locations.isEmpty
                   ? RefreshFill(
@@ -333,12 +313,16 @@ class LocationsListBody extends ConsumerWidget {
                         final loc = visible[index];
                         return _LocationRow(
                           location: loc,
-                          onEdit: access.canUpdate(AppModule.ubicaciones)
+                          onEdit: access.canEditOrDeactivate(AppModule.ubicaciones)
                               ? () => _showDialog(context, loc)
                               : null,
                         );
                       },
                     ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -347,44 +331,9 @@ class LocationsListBody extends ConsumerWidget {
   }
 }
 
-bool _sameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
-String eventDatesText(EventModel event) {
-  final end = event.endDate;
-  if (end == null || _sameDay(end, event.startDate)) {
-    return formatDate(event.startDate);
-  }
-  return '${formatDate(event.startDate)} — ${formatDate(end)}';
-}
-
-String _eventDates(EventModel event) => eventDatesText(event);
-
-String eventRowDatesText(EventModel event, {DateTime? now}) {
-  final end = event.endDate;
-  final start = listDateText(event.startDate, now: now);
-  if (end == null || _sameDay(end, event.startDate)) return start;
-  return '$start — ${listDateText(end, now: now)}';
-}
-
-typedef EventSection = ({String label, List<EventModel> events});
-
-List<EventSection> eventSections(List<EventModel> events, DateTime today) {
-  final day = DateTime(today.year, today.month, today.day);
-  bool upcoming(EventModel e) {
-    final last = e.endDate ?? e.startDate;
-    return !DateTime(last.year, last.month, last.day).isBefore(day);
-  }
-
-  final next = events.where(upcoming).toList()
-    ..sort((a, b) => a.startDate.compareTo(b.startDate));
-  final past = events.where((e) => !upcoming(e)).toList()
-    ..sort((a, b) => b.startDate.compareTo(a.startDate));
-  return [
-    (label: 'Próximos', events: next),
-    (label: 'Anteriores', events: past),
-  ];
-}
+String _eventDates(EventModel event) => event.endDate != null
+    ? '${formatDate(event.startDate)} — ${formatDate(event.endDate!)}'
+    : formatDate(event.startDate);
 
 class _EventRow extends StatelessWidget {
   final EventModel event;
@@ -402,26 +351,10 @@ class _EventRow extends StatelessWidget {
     final notes = event.notes;
     showAppSheet<void>(
       context,
-      builder: (sheetContext) => RecordDetailSheet(
+      builder: (_) => RecordDetailSheet(
         title: 'Evento',
-        subtitle: _eventDates(event),
+        subtitle: eventDatesText(event),
         onEdit: onEdit,
-        actions: [
-          if (readAccess(context).canDeactivate(AppModule.eventos))
-            activeToggleAction(
-              isActive: event.isActive,
-              noun: 'evento',
-              article: 'el',
-              activateMessage:
-                  'El evento volverá a estar disponible para nuevos registros.',
-              deactivateMessage:
-                  'El evento no estará disponible para nuevos registros.',
-              setActive: (value) => ProviderScope.containerOf(
-                sheetContext,
-                listen: false,
-              ).read(eventProvider.notifier).setActive(event.id, value),
-            ),
-        ],
         children: [
           RecordHeadline(
             title: event.name,
@@ -447,14 +380,15 @@ class _EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = location;
+    final notes = event.notes;
     return RecordRow(
-      leading: RecordLeading(name: event.name),
       title: event.name,
-      subtitle: [
-        eventRowDatesText(event),
-        if (loc != null) locationLabel(loc),
-      ].join(' · '),
-      badge: event.isActive ? null : StatusBadge.forState(isActive: false),
+      details: [
+        RecordLine(_eventDates(event)),
+        if (loc != null) RecordLine(locationLabelWithZone(loc)),
+        if (notes != null && notes.isNotEmpty) RecordLine(notes, maxLines: 1),
+      ],
+      pill: StatusBadge.forState(isActive: event.isActive),
       onTap: () => _showDetail(context),
     );
   }
@@ -470,25 +404,9 @@ class _LocationRow extends StatelessWidget {
     final zone = location.description;
     showAppSheet<void>(
       context,
-      builder: (sheetContext) => RecordDetailSheet(
+      builder: (_) => RecordDetailSheet(
         title: 'Ubicación',
         onEdit: onEdit,
-        actions: [
-          if (readAccess(context).canDeactivate(AppModule.ubicaciones))
-            activeToggleAction(
-              isActive: location.isActive,
-              noun: 'ubicación',
-              article: 'la',
-              activateMessage:
-                  'La ubicación volverá a estar disponible para nuevos registros.',
-              deactivateMessage:
-                  'La ubicación no estará disponible para nuevos registros.',
-              setActive: (value) => ProviderScope.containerOf(
-                sheetContext,
-                listen: false,
-              ).read(locationProvider.notifier).setActive(location.id, value),
-            ),
-        ],
         children: [
           RecordHeadline(
             title: locationLabel(location),
@@ -515,13 +433,25 @@ class _LocationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final zone = location.description;
     return RecordRow(
-      leading: RecordLeading(name: location.city),
       title: locationLabel(location),
-      subtitle: zone == null || zone.isEmpty ? location.country : zone,
-      badge: location.isActive
-          ? null
-          : StatusBadge.forState(isActive: false, inactiveLabel: 'Inactiva'),
+      details: [if (zone != null && zone.isNotEmpty) RecordLine(zone, maxLines: 1)],
+      pill: StatusBadge.forState(
+        isActive: location.isActive,
+        activeLabel: 'Activa',
+        inactiveLabel: 'Inactiva',
+      ),
       onTap: () => _showDetail(context),
     );
   }
+}
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+String eventDatesText(EventModel event) {
+  final end = event.endDate;
+  if (end == null || _sameDay(end, event.startDate)) {
+    return formatDate(event.startDate);
+  }
+  return '${formatDate(event.startDate)} — ${formatDate(end)}';
 }

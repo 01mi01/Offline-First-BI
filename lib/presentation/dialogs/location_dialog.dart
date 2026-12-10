@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/location_provider.dart';
 import '../../models/location_model.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/app_buttons.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
@@ -141,6 +143,20 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
     Navigator.pop(context);
   }
 
+  Future<void> _onToggleActive(bool value) async {
+    final confirm = await confirmCancellation(
+      context,
+      title: value ? '¿Activar la ubicación?' : '¿Desactivar la ubicación?',
+      message: value
+          ? 'La ubicación volverá a estar disponible para nuevos registros.'
+          : 'La ubicación no estará disponible para nuevos registros.',
+      confirmLabel: value ? 'Activar' : 'Desactivar',
+      confirmKind: value ? AppButtonKind.primary : AppButtonKind.destructive,
+    );
+    if (!confirm) return;
+    setState(() => _isActive = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return DiscardChangesGuard(
@@ -205,6 +221,17 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
           ),
         ),
 
+        if (isEditing && access.canDeactivate(AppModule.ubicaciones)) ...[
+          const SizedBox(height: AppSpacing.s16),
+          AppToggleRow(
+            title: 'Ubicación activa',
+            subtitle: _isActive
+                ? 'Disponible en el sistema'
+                : 'No disponible en el sistema',
+            value: _isActive,
+            onChanged: _onToggleActive,
+          ),
+        ],
 
         if (_saveError != null) FormErrorText(_saveError!),
       ],

@@ -23,14 +23,22 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     this.store, {
     this.userId,
     bool darkMode = false,
-  }) : super(resolve(store, userId: userId, darkMode: darkMode));
+  }) : super(resolve(store, userId: userId, darkMode: darkMode)) {
+    if (userId != null) _rememberLast(state);
+  }
 
   static ThemeMode resolve(
     ThemeChoiceStore store, {
     int? userId,
     bool darkMode = false,
   }) {
-    if (userId == null) return ThemeMode.system;
+    if (userId == null) {
+      return switch (store.lastTheme) {
+        LastTheme.light => ThemeMode.light,
+        LastTheme.dark => ThemeMode.dark,
+        LastTheme.system || null => ThemeMode.system,
+      };
+    }
     return switch (store.choiceOf(userId)) {
       ThemeChoice.light => ThemeMode.light,
       ThemeChoice.dark => ThemeMode.dark,
@@ -39,6 +47,12 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 
   bool get isDark => state == ThemeMode.dark;
+
+  Future<void> _rememberLast(ThemeMode mode) => store.saveLast(switch (mode) {
+    ThemeMode.light => LastTheme.light,
+    ThemeMode.dark => LastTheme.dark,
+    ThemeMode.system => LastTheme.system,
+  });
 
   Future<void> setMode(ThemeMode mode) async {
     final id = userId;
@@ -50,6 +64,7 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       ThemeMode.dark => ThemeChoice.dark,
       ThemeMode.system => null,
     });
+    await _rememberLast(mode);
     await repository.setDarkMode(
       id,
       mode == ThemeMode.dark,

@@ -23,7 +23,6 @@ import '../widgets/linked_price_fields.dart'
         priceInfoMessage;
 import '../widgets/unit_quantity_input.dart';
 import '../../application/location_provider.dart';
-import '../../application/location_options.dart' show locationLabel;
 import '../../application/event_provider.dart';
 import '../widgets/focus_utils.dart';
 import '../widgets/app_controls.dart';
@@ -33,7 +32,9 @@ import '../widgets/form_style.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/searchable_picker.dart';
 import '../widgets/transaction_date_field.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/app_group.dart';
 import '../widgets/app_style.dart';
 import '../../models/default_records.dart';
@@ -71,7 +72,6 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   String? _error;
   bool _totalOverridden = false;
   late DateTime _date = widget.purchase?.date ?? appNow();
-  bool _detailsOpen = false;
   bool _dateChanged = false;
 
   @override
@@ -239,29 +239,8 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
   String? _validateTotal(String? value) =>
       validateAmountField(value, required: !_isMaterial);
 
-  String _detailsSummary() {
-    final location = ref
-        .read(locationProvider)
-        .locations
-        .where((l) => l.id == _selectedLocationId)
-        .firstOrNull;
-    final event = ref
-        .read(eventProvider)
-        .events
-        .where((e) => e.id == _selectedEventId)
-        .firstOrNull;
-    return [
-      if (location != null) locationLabel(location),
-      if (event != null) event.name,
-      formatDate(_date),
-    ].join(' · ');
-  }
-
   Future<void> _save() async {
     final valid = validateForm();
-    if (!valid && validateOptionalText(_notesController.text) != null) {
-      setState(() => _detailsOpen = true);
-    }
     if ((_isMaterial && _materialItems.isEmpty) || !valid) return;
 
     var total = round2(double.tryParse(_totalController.text.trim()) ?? 0);
@@ -315,6 +294,33 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
     } else {
       Navigator.pop(context);
     }
+  }
+
+  Future<void> _cancelPurchase() async {
+    final blocked = await ref
+        .read(purchaseProvider.notifier)
+        .cancelBlockedReason(widget.purchase!.id);
+    if (!mounted) return;
+    if (blocked != null) {
+      setState(() => _error = blocked);
+      return;
+    }
+    final confirmed = await confirmCancellation(
+      context,
+      title: '¿Cancelar la compra?',
+      message: 'Se cancelará la compra pero se mantendrá el registro.',
+      confirmLabel: 'Cancelar compra',
+    );
+    if (!confirmed || !mounted) return;
+    final error = await ref
+        .read(purchaseProvider.notifier)
+        .cancelPurchase(widget.purchase!.id);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.pop(context);
   }
 
   void _onEventChanged(int? id) {
@@ -380,6 +386,17 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
         onPrimary: locked ? null : () => runOnce(_save),
         busy: inFlight,
         requireChanges: isEditing,
+        destructive:
+            isEditing &&
+                !widget.purchase!.isCanceled &&
+                access.canDeactivate(AppModule.compras)
+            ? AppActionButton(
+                key: const ValueKey('form-cancel-record'),
+                label: 'Cancelar la compra',
+                kind: AppButtonKind.destructive,
+                onPressed: inFlight ? null : () => runOnce(_cancelPurchase),
+              )
+            : null,
       ),
       child: Form(
         key: _formKey,
@@ -416,15 +433,7 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
             ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.s16,
-                  AppSpacing.s8,
-                  AppSpacing.s16,
-                  AppSpacing.s32 + MediaQuery.paddingOf(context).bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: FormScroll(
                   children: lockChildren(locked, [
                     if (_isMaterial) ...[
                       FormSectionLabel(
@@ -546,75 +555,65 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.s16),
-                    CollapsibleFormSection(
-                      title: 'Más detalles',
-                      summary: _detailsSummary(),
-                      expanded: _detailsOpen,
-                      onChanged: (value) =>
-                          setState(() => _detailsOpen = value),
-                      children: [
-                          SearchablePickerField<int>(
-                            label: 'Ubicación',
-                            searchHint: 'Buscar ubicación',
-                            value: _selectedLocationId,
-                            options: locationPickerOptions(
-                              ref.watch(locationProvider).locations,
-                              noneLabel: 'Sin ubicación',
-                              keepId: _selectedLocationId,
-                            ),
-                            onChanged: (val) =>
-                                setState(() => _selectedLocationId = val),
-                            labelAction:
-                                !locked &&
-                                    access.canQuickAdd(
-                                      AppModule.ubicaciones,
-                                      AppModule.compras,
-                                    )
-                                ? FormAddButton(
-                                    label: 'Nueva ubicación',
-                                    onPressed: _showAddLocationSheet,
-                                  )
-                                : null,
+                    SearchablePickerField<int>(
+                        label: 'Ubicación',
+                        searchHint: 'Buscar ubicación',
+                        value: _selectedLocationId,
+                        options: locationPickerOptions(
+                          ref.watch(locationProvider).locations,
+                          noneLabel: 'Sin ubicación',
+                          keepId: _selectedLocationId,
+                        ),
+                        onChanged: (val) =>
+                            setState(() => _selectedLocationId = val),
+                        labelAction:
+                            !locked &&
+                                access.canQuickAdd(
+                                  AppModule.ubicaciones,
+                                  AppModule.compras,
+                                )
+                            ? FormAddButton(
+                                label: 'Nueva ubicación',
+                                onPressed: _showAddLocationSheet,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.s16),
+                      SearchablePickerField<int>(
+                        label: 'Evento',
+                        searchHint: 'Buscar evento',
+                        value: _selectedEventId,
+                        options: eventPickerOptions(
+                          ref.watch(eventProvider).events,
+                          ref.watch(locationProvider).locations,
+                          noneLabel: 'Sin evento',
+                          keepId: _selectedEventId,
+                        ),
+                        onChanged: _onEventChanged,
+                      ),
+                      const SizedBox(height: AppSpacing.s16),
+                      AppDateField(
+                        label: 'Fecha',
+                        valueText: formatDate(_date),
+                        onTap: _pickDate,
+                      ),
+                      const SizedBox(height: AppSpacing.s16),
+                      LabeledField(
+                        label: 'Notas',
+                        builder: (_) => TextFormField(
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          controller: _notesController,
+                          minLines: 2,
+                          maxLines: 4,
+                          decoration: const InputDecoration(
+                            hintText: 'Observaciones opcionales',
                           ),
-                          const SizedBox(height: AppSpacing.s16),
-                          SearchablePickerField<int>(
-                            label: 'Evento',
-                            searchHint: 'Buscar evento',
-                            value: _selectedEventId,
-                            options: eventPickerOptions(
-                              ref.watch(eventProvider).events,
-                              ref.watch(locationProvider).locations,
-                              noneLabel: 'Sin evento',
-                              keepId: _selectedEventId,
-                            ),
-                            onChanged: _onEventChanged,
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          AppDateField(
-                            label: 'Fecha',
-                            valueText: formatDate(_date),
-                            onTap: _pickDate,
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          LabeledField(
-                            label: 'Notas',
-                            builder: (_) => TextFormField(
-                              autovalidateMode: AutovalidateMode.onUserInteraction,
-                              controller: _notesController,
-                              minLines: 2,
-                              maxLines: 4,
-                              decoration: const InputDecoration(
-                                hintText: 'Observaciones opcionales',
-                              ),
-                              validator: validateOptionalText,
-                            ),
-                          ),
-                      ],
-                    ),
+                          validator: validateOptionalText,
+                        ),
+                      ),
                     const SizedBox(height: AppSpacing.s24),
                     if (_error != null) FormErrorText(_error!),
                   ]),
-                ),
               ),
             ),
           ],
@@ -683,10 +682,10 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
                 onMinus: quantity <= 1
                     ? remove
                     : () => setState(() {
-                        _error = null;
-                        _materialItems[index]['quantity'] = quantity - 1;
-                        _recalcTotal();
-                      }),
+                      _error = null;
+                      _materialItems[index]['quantity'] = quantity - 1;
+                      _recalcTotal();
+                    }),
                 onPlus: () => setState(() {
                   _error = null;
                   _materialItems[index]['quantity'] = quantity + 1;
@@ -910,12 +909,12 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                 },
                 labelAction:
                     ref
-                        .watch(accessControlProvider)
-                        .canQuickAdd(AppModule.materiales, AppModule.compras)
+                      .watch(accessControlProvider)
+                      .canQuickAdd(AppModule.materiales, AppModule.compras)
                     ? FormAddButton(
-                        label: 'Nuevo material',
-                        onPressed: _showCreateMaterialSheet,
-                      )
+                      label: 'Nuevo material',
+                      onPressed: _showCreateMaterialSheet,
+                    )
                     : null,
               ),
               if (_materialError != null) FormErrorText(_materialError!),
@@ -935,7 +934,7 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                   controller: _quantityController,
                   labelText: label,
                   extraValidator: (qty) =>
-                      qty > maxQuantity ? 'El valor es demasiado grande' : null,
+                    qty > maxQuantity ? 'El valor es demasiado grande' : null,
                 )
               else
                 LabeledField(
@@ -944,27 +943,27 @@ class _AddMaterialItemSheetState extends ConsumerState<_AddMaterialItemSheet>
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     controller: _quantityController,
                     keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                    decimal: true,
                     ),
                     decoration: const InputDecoration(hintText: '0'),
                     inputFormatters: [
-                      decimalCommaFormatter,
-                      TextInputFormatter.withFunction((oldValue, newValue) {
-                        if (newValue.text.isEmpty) return newValue;
-                        if (newValue.text == '0') return newValue;
-                        if (newValue.text.startsWith('0') &&
-                            !newValue.text.startsWith('0.')) {
-                          return oldValue;
-                        }
-                        if (double.tryParse(newValue.text) == null &&
-                            newValue.text != '.') {
-                          return oldValue;
-                        }
-                        return newValue;
-                      }),
+                    decimalCommaFormatter,
+                    TextInputFormatter.withFunction((oldValue, newValue) {
+                      if (newValue.text.isEmpty) return newValue;
+                      if (newValue.text == '0') return newValue;
+                      if (newValue.text.startsWith('0') &&
+                          !newValue.text.startsWith('0.')) {
+                        return oldValue;
+                      }
+                      if (double.tryParse(newValue.text) == null &&
+                          newValue.text != '.') {
+                        return oldValue;
+                      }
+                      return newValue;
+                    }),
                     ],
                     validator: (v) =>
-                        validateDecimal(v, maxDecimals: 2, max: maxQuantity),
+                      validateDecimal(v, maxDecimals: 2, max: maxQuantity),
                   ),
                 ),
               if (_quantityError != null) FormErrorText(_quantityError!),

@@ -17,7 +17,6 @@ import '../../models/product_material_model.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/material_dialog.dart';
 import '../widgets/screen_header.dart';
-import '../navigation/module_tab_page.dart' show SubPageLink;
 import '../widgets/searchable_picker.dart';
 import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
@@ -32,6 +31,7 @@ import '../widgets/form_widgets.dart';
 import '../widgets/record_detail.dart';
 import '../widgets/record_list.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/app_buttons.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/filter_panel.dart';
@@ -47,46 +47,24 @@ class MaterialsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const ModuleGate(
-      modules: [AppModule.materiales],
+    return ModuleGate(
+      modules: const [AppModule.materiales],
       title: 'Materiales',
-      child: ScreenScaffold(
-        title: 'Materiales',
-        actions: [ProfileButton()],
-        bottom: MaterialsUsageLink(),
-        body: MaterialsListTab(),
+      child: DefaultTabController(
+        length: 2,
+        child: ScreenScaffold(
+          title: 'Materiales',
+          actions: const [ProfileButton()],
+          bottom: const AppTabSwitcher(
+            labels: ['Materiales', 'Registro de uso'],
+          ),
+          body: const TabBarView(
+            children: [MaterialsListTab(), MaterialsUsageTab()],
+          ),
+        ),
       ),
     );
   }
-}
-
-class MaterialsUsagePage extends StatelessWidget {
-  const MaterialsUsagePage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ModuleGate(
-    modules: [AppModule.materiales],
-    title: 'Registro de uso',
-    child: ScreenScaffold(
-      title: 'Registro de uso',
-      actions: [ProfileButton()],
-      body: MaterialsUsageTab(),
-    ),
-  );
-}
-
-class MaterialsUsageLink extends StatelessWidget {
-  const MaterialsUsageLink({super.key});
-
-  @override
-  Widget build(BuildContext context) => SubPageLink(
-    icon: Icons.history_rounded,
-    label: 'Registro de uso',
-    onTap: () => Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const MaterialsUsagePage()),
-    ),
-  );
 }
 
 class MaterialsListTab extends ConsumerWidget {
@@ -105,14 +83,17 @@ class MaterialsListTab extends ConsumerWidget {
         .where((m) => status.matches(m.isActive))
         .toList();
 
-    return AppListBody(
+    return Scaffold(
+      backgroundColor: AppColors.background,
       floatingActionButton: access.canCreate(AppModule.materiales)
           ? FlatFab(
               heroTag: 'materials_list_tab_fab',
               onPressed: () => _showDialog(context, null),
             )
           : null,
-      filter: FilterArea(
+      body: Column(
+        children: [
+          FilterArea(
             search: AppSearchBar(
               initialText: query,
               hintText: 'Buscar material',
@@ -131,7 +112,9 @@ class MaterialsListTab extends ConsumerWidget {
               ),
             ],
           ),
-      child: state.isLoading
+          Expanded(
+            child: SyncRefresh(
+              child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.materials.isEmpty
                   ? RefreshFill(
@@ -162,12 +145,16 @@ class MaterialsListTab extends ConsumerWidget {
                           material: m,
                           unitName: unit?.name,
                           unitType: unit?.type,
-                          onEdit: access.canUpdate(AppModule.materiales)
+                          onEdit: access.canEditOrDeactivate(AppModule.materiales)
                               ? () => _showDialog(context, m)
                               : null,
                         );
                       },
                     ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -231,12 +218,19 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
       itemBuilder: (context, index) {
         final entry = _usageLog[index];
         return RecordRow(
-          leading: RecordLeading(name: entry.materialName),
           title: entry.materialName,
-          canceled: entry.isCanceled,
-          subtitle: quantityWithUnit(entry.quantityUsed, entry.materialUnitName),
-          value: 'Bs. ${fixed2(entry.quantityUsed * entry.pricePerUnit)}',
-          badge: entry.isCanceled
+          titleColor: entry.isCanceled
+              ? AppColors.textSecondary
+              : AppColors.textPrimary,
+          details: [
+            RecordLine(
+              'Cantidad: ${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)}',
+            ),
+            RecordLine(
+              'Bs. ${fixed2(entry.pricePerUnit)} / ${unitDisplayName(entry.materialUnitName)}',
+            ),
+          ],
+          pill: entry.isCanceled
               ? const StatusBadge.canceled(label: 'Cancelado')
               : null,
           onTap: () => _showUsageDetail(entry),
@@ -281,31 +275,11 @@ class _MaterialsUsageTabState extends ConsumerState<MaterialsUsageTab> {
             ?.name,
         onEdit:
             entry.isCanceled ||
-                !ref.read(accessControlProvider).canUpdate(AppModule.materiales)
+                !ref
+                    .read(accessControlProvider)
+                    .canEditOrDeactivate(AppModule.materiales)
             ? null
             : () => _showEditSheet(entry),
-        actions: [
-          if (!entry.isCanceled &&
-              ref.read(accessControlProvider).canDeactivate(AppModule.materiales))
-            DetailAction(
-              label: 'Cancelar el registro de uso',
-              confirm: (context) => confirmCancellation(
-                context,
-                title: '¿Cancelar el registro de uso?',
-                message:
-                    '${round2(entry.quantityUsed) == 1 ? 'Se devolverá' : 'Se devolverán'} '
-                    '$quantity de "${entry.materialName}" al stock.',
-                confirmLabel: 'Cancelar registro',
-              ),
-              run: () async {
-                final error = await ref
-                    .read(materialProvider.notifier)
-                    .cancelUsage(entry.id);
-                if (error == null) _loadUsageLog(_selectedProductId!);
-                return error;
-              },
-            ),
-        ],
         children: [
           RecordHeadline(
             title: entry.materialName,
@@ -724,6 +698,28 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
     super.dispose();
   }
 
+  Future<void> _cancelUsage() async {
+    final entry = widget.entry;
+    final confirmed = await confirmCancellation(
+      context,
+      title: '¿Cancelar el registro de uso?',
+      message:
+          '${round2(entry.quantityUsed) == 1 ? 'Se devolverá' : 'Se devolverán'} '
+          '${quantityWithUnit(entry.quantityUsed, entry.materialUnitName)} de '
+          '"${entry.materialName}" al stock.',
+      confirmLabel: 'Cancelar registro',
+    );
+    if (!confirmed || !mounted) return;
+    final error = await ref.read(materialProvider.notifier).cancelUsage(entry.id);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    widget.onEdited();
+    Navigator.pop(context);
+  }
+
   Future<void> _save() async {
     markAttempted();
     if (!_usesFractions && !validateForm()) return;
@@ -779,6 +775,7 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
 
     final access = ref.watch(accessControlProvider);
     final canUpdate = access.canUpdate(AppModule.materiales);
+    final canCancel = access.canDeactivate(AppModule.materiales);
 
     return FormSheet(
       title: 'Editar registro de uso',
@@ -790,6 +787,13 @@ class _EditUsageSheetState extends ConsumerState<_EditUsageSheet>
         onPrimary: canUpdate ? () => runOnce(_save) : null,
         busy: inFlight,
         requireChanges: true,
+        destructive: canCancel
+            ? AppActionButton(
+                label: 'Cancelar el registro de uso',
+                kind: AppButtonKind.destructive,
+                onPressed: inFlight ? null : () => runOnce(_cancelUsage),
+              )
+            : null,
       ),
       children: [
         Padding(
@@ -881,26 +885,10 @@ class _MaterialRow extends StatelessWidget {
     final description = material.description;
     showAppSheet<void>(
       context,
-      builder: (sheetContext) => RecordDetailSheet(
+      builder: (_) => RecordDetailSheet(
         title: 'Material',
         subtitle: 'Stock: $_stockText',
         onEdit: onEdit,
-        actions: [
-          if (readAccess(context).canDeactivate(AppModule.materiales))
-            activeToggleAction(
-              isActive: material.isActive,
-              noun: 'material',
-              article: 'el',
-              activateMessage:
-                  'El material volverá a estar disponible para nuevas compras y productos.',
-              deactivateMessage:
-                  'El material no estará disponible para nuevas compras y productos.',
-              setActive: (value) => ProviderScope.containerOf(
-                sheetContext,
-                listen: false,
-              ).read(materialProvider.notifier).setActive(material.id, value),
-            ),
-        ],
         children: [
           RecordHeadline(
             title: material.name,
@@ -923,17 +911,17 @@ class _MaterialRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final description = material.description;
     return RecordRow(
       onTap: () => _showDetail(context),
-      leading: RecordLeading(name: material.name),
       title: material.name,
-      subtitle: '$_stockText en stock',
-      value: 'Bs. ${fixed2(material.pricePerUnit)}',
-      badge: !material.isActive
-          ? StatusBadge.forState(isActive: false)
-          : material.stock <= 0
-          ? const StatusBadge.warning('Sin stock')
-          : null,
+      details: [
+        if (description != null && description.isNotEmpty)
+          RecordLine(description, maxLines: 2),
+        RecordLine(_priceText),
+        RecordLine('Stock: $_stockText'),
+      ],
+      pill: StatusBadge.forState(isActive: material.isActive),
     );
   }
 }

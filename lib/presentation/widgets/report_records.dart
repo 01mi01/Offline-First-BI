@@ -32,7 +32,12 @@ class ReportSaleRowTile extends ConsumerWidget {
       productNames: names,
       clientName: row.clientName,
       date: row.sale.date,
+      discount: row.discountAmount,
       amount: row.netAmount,
+      extraLines: [
+        if (row.locationName != null) row.locationName!,
+        if (row.eventName != null) row.eventName!,
+      ],
       onTap: () => showAppSheet<void>(
         context,
         builder: (_) => _ReportSaleDetail(row: row),
@@ -59,8 +64,7 @@ class _ReportSaleDetailState extends ConsumerState<_ReportSaleDetail> {
     final lines = widget.row.lines;
     if (lines != null) {
       _lines = [
-        for (final l in lines)
-          _Line(l.item.productName, _saleDetail(l.item), l.subtotal),
+        for (final l in lines) _Line(l.item.productName, _saleDetail(l.item), l.subtotal),
       ];
     } else {
       _load();
@@ -124,7 +128,7 @@ class _ReportSaleDetailState extends ConsumerState<_ReportSaleDetail> {
               value: row.discountAmount > 0
                   ? '- Bs. ${fixed2(row.discountAmount)}'
                   : 'Bs. 0.00',
-              valueColor: row.discountAmount > 0 ? AppColors.textSecondary : null,
+              valueColor: row.discountAmount > 0 ? AppColors.error : null,
             ),
             AppValueRow(
               label: 'Total',
@@ -171,6 +175,10 @@ class ReportPurchaseRowTile extends StatelessWidget {
       supplierName: row.supplierName,
       date: purchase.date,
       amount: purchase.totalAmount,
+      extraLines: [
+        if (row.locationName != null) row.locationName!,
+        if (row.eventName != null) row.eventName!,
+      ],
       onTap: () => showAppSheet<void>(
         context,
         builder: (_) => _ReportPurchaseDetail(row: row),

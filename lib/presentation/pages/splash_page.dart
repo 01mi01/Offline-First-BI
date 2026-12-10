@@ -17,6 +17,7 @@ class SplashPage extends StatelessWidget {
       body: Center(
         child: SvgPicture.asset(
           splashAsset,
+          colorFilter: logoTint,
           width: AppSplash.imageWidth,
           fit: BoxFit.contain,
         ),

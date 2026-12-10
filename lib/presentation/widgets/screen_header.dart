@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'app_sheet.dart' show SheetActionBar;
@@ -16,24 +15,18 @@ class ScreenTopBar extends StatelessWidget {
   final bool? showBack;
   final List<Widget> actions;
   final VoidCallback? onBack;
-  final String? title;
-  final ValueListenable<double>? titleOpacity;
 
   const ScreenTopBar({
     super.key,
     this.showBack,
     this.actions = const [],
     this.onBack,
-    this.title,
-    this.titleOpacity,
   });
 
   @override
   Widget build(BuildContext context) {
     final back =
         showBack ?? ModalRoute.of(context)?.canPop ?? Navigator.canPop(context);
-    final compact = title;
-    final opacity = titleOpacity;
 
     return Container(
       color: AppColors.background,
@@ -41,53 +34,20 @@ class ScreenTopBar extends StatelessWidget {
         bottom: false,
         child: SizedBox(
           height: AppHeader.rowHeight,
-          child: Stack(
+          child: Row(
             children: [
-              if (compact != null && opacity != null)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: opacity,
-                      builder: (context, value, child) => value <= 0
-                          ? const SizedBox.shrink()
-                          : Opacity(opacity: value, child: child),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppHeader.compactTitleInset,
-                        ),
-                        child: Center(
-                          child: Text(
-                            compact,
-                            key: const ValueKey('compact-title'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: AppText.navTitle(context),
-                          ),
-                        ),
-                      ),
-                    ),
+              if (back) _BackButton(onTap: onBack),
+              const Spacer(),
+              IconButtonTheme(
+                data: IconButtonThemeData(
+                  style: IconButton.styleFrom(
+                    iconSize: AppHeader.iconSize,
+                    minimumSize: const Size(AppMetrics.minTap, AppMetrics.minTap),
                   ),
                 ),
-              Row(
-                children: [
-                  if (back) _BackButton(onTap: onBack),
-                  const Spacer(),
-                  IconButtonTheme(
-                    data: IconButtonThemeData(
-                      style: IconButton.styleFrom(
-                        iconSize: AppHeader.iconSize,
-                        minimumSize: const Size(
-                          AppMetrics.minTap,
-                          AppMetrics.minTap,
-                        ),
-                      ),
-                    ),
-                    child: Row(children: actions),
-                  ),
-                  const SizedBox(width: AppHeader.actionsEndPadding),
-                ],
+                child: Row(children: actions),
               ),
+              const SizedBox(width: AppHeader.actionsEndPadding),
             ],
           ),
         ),
@@ -128,7 +88,7 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-class ScreenScaffold extends StatefulWidget {
+class ScreenScaffold extends StatelessWidget {
   final String title;
   final List<Widget> actions;
   final bool? showBack;
@@ -167,86 +127,81 @@ class ScreenScaffold extends StatefulWidget {
        onBack = null;
 
   @override
-  State<ScreenScaffold> createState() => _ScreenScaffoldState();
-}
-
-double compactTitleOpacity(double offset, double titleExtent) {
-  if (titleExtent <= 0) return offset > 0 ? 1 : 0;
-  final start = titleExtent * 0.5;
-  return ((offset - start) / (titleExtent - start)).clamp(0.0, 1.0);
-}
-
-class _ScreenScaffoldState extends State<ScreenScaffold> {
-  final ScrollController _outer = ScrollController();
-  final ValueNotifier<double> _compact = ValueNotifier(0);
-  final GlobalKey _titleKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    _outer.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _outer.removeListener(_onScroll);
-    _outer.dispose();
-    _compact.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_outer.hasClients) return;
-    final extent =
-        _titleKey.currentContext?.size?.height ??
-        AppHeader.fallbackTitleExtent;
-    _compact.value = compactTitleOpacity(_outer.offset, extent);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final title = ScreenTitle(widget.title, key: _titleKey);
-    final slivers = widget.slivers;
     final scroll = slivers == null
         ? null
         : CustomScrollView(
-            controller: _outer,
-            slivers: [SliverToBoxAdapter(child: title), ...slivers],
+            slivers: [SliverToBoxAdapter(child: ScreenTitle(title)), ...slivers!],
           );
     final content = scroll != null
-        ? widget.syncRefresh
+        ? syncRefresh
               ? SyncRefresh(child: scroll)
               : scroll
         : NestedScrollView(
-            controller: _outer,
             headerSliverBuilder: (context, _) => [
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [title, ?widget.bottom],
+                  children: [ScreenTitle(title), ?bottom],
                 ),
               ),
             ],
-            body: widget.body!,
+            body: body!,
           );
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      floatingActionButton: widget.floatingActionButton,
+      floatingActionButton: floatingActionButton,
       body: Column(
         children: [
-          ScreenTopBar(
-            showBack: widget.showBack,
-            actions: widget.actions,
-            onBack: widget.onBack,
-            title: widget.title,
-            titleOpacity: _compact,
-          ),
+          ScreenTopBar(showBack: showBack, actions: actions, onBack: onBack),
           Expanded(child: content),
-          if (widget.bottomBar != null &&
-              MediaQuery.viewInsetsOf(context).bottom == 0)
-            SheetActionBar(child: widget.bottomBar!),
+          if (bottomBar != null && MediaQuery.viewInsetsOf(context).bottom == 0)
+            SheetActionBar(child: bottomBar!),
         ],
+      ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  final VoidCallback? onTap;
+
+  const _BackButton({this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap ?? () => Navigator.maybePop(context),
+      child: SizedBox(
+        height: AppHeader.rowHeight,
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: AppHeader.backStartPadding,
+            right: AppSpacing.s8,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.chevron_left_rounded,
+                size: AppHeader.backIconSize,
+                color: AppColors.cyanDark,
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppHeader.backLabelMaxWidth,
+                ),
+                child: Text(
+                  'Atrás',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.link(context),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -317,49 +272,6 @@ class _AppListBodyState extends State<AppListBody> {
             child: widget.refresh ? SyncRefresh(child: list) : list,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _BackButton extends StatelessWidget {
-  final VoidCallback? onTap;
-
-  const _BackButton({this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap ?? () => Navigator.maybePop(context),
-      child: SizedBox(
-        height: AppHeader.rowHeight,
-        child: Padding(
-          padding: const EdgeInsets.only(
-            left: AppHeader.backStartPadding,
-            right: AppSpacing.s8,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.chevron_left_rounded,
-                size: AppHeader.backIconSize,
-                color: AppColors.cyanDark,
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppHeader.backLabelMaxWidth,
-                ),
-                child: Text(
-                  'Atrás',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.link(context),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

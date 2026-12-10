@@ -18,7 +18,6 @@ import '../widgets/app_group.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/app_style.dart';
 import '../widgets/flat_controls.dart';
-import '../widgets/screen_header.dart';
 import '../widgets/flat_list.dart';
 import '../widgets/record_detail.dart';
 import '../widgets/record_list.dart';
@@ -52,18 +51,21 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     );
     final priceDisplay = filter.priceDisplay;
 
-    return AppListBody(
+    return Scaffold(
+      backgroundColor: AppColors.background,
       floatingActionButton: access.canCreate(AppModule.inventario)
           ? FlatFab(
               heroTag: 'products_page_fab',
               onPressed: () => _showForm(context, null),
             )
           : null,
-      filter: FilterArea(
-            extra: ViewModeButton(
-              isGrid: _isGrid,
-              onChanged: (value) => setState(() => _isGrid = value),
-            ),
+      body: Column(
+        children: [
+          ViewModeSwitcher(
+            isGrid: _isGrid,
+            onChanged: (value) => setState(() => _isGrid = value),
+          ),
+          FilterArea(
             search: AppSearchBar(
               initialText: filter.query,
               hintText: 'Buscar producto',
@@ -108,7 +110,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
               ),
             ],
           ),
-      child: state.isLoading
+          Expanded(
+            child: SyncRefresh(
+              child: state.isLoading
                   ? const RefreshFill(child: CircularProgressIndicator())
                   : state.products.isEmpty
                   ? RefreshFill(
@@ -131,6 +135,10 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                   : _isGrid
                   ? _GridView(products: visible, priceDisplay: priceDisplay)
                   : _ListViewWidget(products: visible, priceDisplay: priceDisplay),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -151,7 +159,7 @@ void _showDetail(
       product: product,
       categoryName: categoryName,
       priceDisplay: priceDisplay,
-      onEdit: readAccess(context).canUpdate(AppModule.inventario)
+      onEdit: readAccess(context).canEditOrDeactivate(AppModule.inventario)
           ? () => _showForm(context, product)
           : null,
     ),
@@ -175,6 +183,7 @@ class _ListViewWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(categoryProvider).categories;
     return AppGroupListView(
+      dividerIndent: AppMetrics.dividerIndentWithThumb,
       itemCount: products.length,
       itemBuilder: (context, index) {
         final p = products[index];
@@ -265,26 +274,27 @@ class _ProductRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = product;
-    final price = switch (priceDisplay) {
-      PriceDisplay.a || PriceDisplay.both => p.priceA,
-      PriceDisplay.b => p.priceB,
-      PriceDisplay.none => null,
-    };
+    final prices = [
+      if (priceDisplay == PriceDisplay.a || priceDisplay == PriceDisplay.both)
+        'A: Bs. ${fixed2(p.priceA)}',
+      if (priceDisplay == PriceDisplay.b || priceDisplay == PriceDisplay.both)
+        'B: Bs. ${fixed2(p.priceB)}',
+    ];
+
     return RecordRow(
       onTap: onTap,
-      leading: RecordLeading(name: p.name, imagePath: p.image),
+      thumb: RecordThumb(imagePath: p.image, icon: Icons.inventory_2_rounded),
       title: p.name,
-      subtitle: categoryName,
-      value: price == null ? null : 'Bs. ${fixed2(price)}',
-      badge: productStockBadge(p),
+      details: [RecordLine(categoryName), RecordLine('Stock: ${p.stock}')],
+      pill: StatusBadge.forState(isActive: p.isActive),
+      below: prices.isEmpty
+          ? null
+          : Wrap(
+              spacing: AppSpacing.s16,
+              children: [for (final price in prices) RecordPrice(price)],
+            ),
     );
   }
-}
-
-StatusBadge productStockBadge(ProductModel p) {
-  if (!p.isActive) return StatusBadge.forState(isActive: false);
-  if (p.stock <= 0) return const StatusBadge.warning('Sin stock');
-  return StatusBadge.neutral('Stock ${p.stock}');
 }
 
 class _ProductDetailSheet extends ConsumerStatefulWidget {
@@ -340,20 +350,6 @@ class _ProductDetailSheetState extends ConsumerState<_ProductDetailSheet> {
       title: 'Producto',
       subtitle: widget.categoryName,
       onEdit: widget.onEdit,
-      actions: [
-        if (ref.read(accessControlProvider).canDeactivate(AppModule.inventario))
-          activeToggleAction(
-            isActive: p.isActive,
-            noun: 'producto',
-            article: 'el',
-            activateMessage:
-                'El producto volverá a estar disponible para nuevas ventas.',
-            deactivateMessage:
-                'El producto no estará disponible para nuevas ventas.',
-            setActive: (value) =>
-                ref.read(productProvider.notifier).setActive(p.id, value),
-          ),
-      ],
       children: [
         RecordHeadline(
           title: p.name,

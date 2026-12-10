@@ -22,6 +22,7 @@ import '../../models/purchase_model.dart';
 import '../../models/report_filters.dart';
 import '../../models/sale_model.dart';
 import '../../theme/app_theme.dart';
+import '../navigation/inventario_tab_page.dart';
 import '../widgets/profile_button.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/bi_charts.dart';
@@ -30,9 +31,9 @@ import '../widgets/bi_insight_widgets.dart' show BiGroupedBars;
 import '../widgets/home_widgets.dart';
 import '../widgets/app_style.dart';
 import '../widgets/kpi_grid.dart';
+import 'business_intelligence_page.dart';
+import 'reports_page.dart';
 import 'sales_page.dart';
-import 'purchases_page.dart' show showPurchaseForm;
-import '../../models/access_control.dart';
 import '../widgets/empty_state.dart';
 
 const String homeNothingToShowMessage =
@@ -41,6 +42,8 @@ const String homeNothingToShowMessage =
 const String homeNoModulesMessage =
     'Todavía no hay módulos habilitados para esta cuenta. '
     'Los permisos los asigna el administrador.';
+
+const String homeShortcutsTitle = 'Acceso rápido';
 
 List<AppKpi> homeOverviewKpis(HomeOverview overview) => [
   if (overview.activeProducts != null)
@@ -58,7 +61,7 @@ List<AppKpi> homeOverviewKpis(HomeOverview overview) => [
       value: '${overview.lowStockProducts}',
       icon: Icons.warning_amber_rounded,
       color: AppColors.error,
-      background: AppColors.errorSoft,
+      background: AppColors.isDark ? null : AppColors.errorSoft,
     ),
   if (overview.activeMaterials != null)
     AppKpi(
@@ -201,31 +204,37 @@ class HomePage extends ConsumerWidget {
       );
     }
 
-    final permissions = ref.watch(accessControlProvider);
-    final actions = <HomeActionItem>[
-      if (access.sales && permissions.canCreate(AppModule.ventas))
-        HomeActionItem(
-          label: 'Nueva venta',
-          icon: Icons.point_of_sale_rounded,
-          primary: true,
-          onTap: () => showSaleForm(context),
-        ),
-      if (access.purchases && permissions.canCreate(AppModule.compras))
-        HomeActionItem(
-          label: 'Nueva compra',
-          icon: Icons.shopping_bag_rounded,
-          onTap: () => showPurchaseForm(context),
+    final shortcutItems = [
+      for (final shortcut in access.shortcuts)
+        HomeShortcutItem(
+          shortcut: shortcut,
+          icon: _iconFor(shortcut),
+          onTap: () => _open(context, shortcut),
         ),
     ];
-    if (actions.isNotEmpty) {
+    if (shortcutItems.isNotEmpty) {
       sections.add(
-        (_) => padded(HomeEntrance(child: HomeActionRow(items: actions))),
+        (_) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+          child: HomeEntrance(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.s8),
+                  child: const AppSectionTitle(homeShortcutsTitle),
+                ),
+                HomeShortcutRow(items: shortcutItems),
+              ],
+            ),
+          ),
+        ),
       );
     }
 
     if (report != null) {
       final kpis = <AppKpi>[
-        if (access.salesFigures && !access.profit)
+        if (access.salesFigures)
           AppKpi(
             key: 'ventas',
             label: 'Ventas ${period.ofLabel}',
@@ -233,13 +242,14 @@ class HomePage extends ConsumerWidget {
             icon: Icons.trending_up_rounded,
             color: AppColors.cyanDark,
           ),
-        if (access.purchaseFigures && !access.profit)
+        if (access.purchaseFigures)
           AppKpi(
             key: 'gastos',
             label: 'Gastos ${period.ofLabel}',
             value: formatMoney(report.summary.gastos),
             icon: Icons.trending_down_rounded,
-            color: AppColors.chartColor2,
+            color: AppColors.error,
+            background: AppColors.isDark ? null : AppColors.errorSoft,
           ),
         if (access.salesFigures)
           AppKpi(
@@ -266,8 +276,8 @@ class HomePage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.s6),
-                    child: AppSectionHeader('Resumen'),
+                    padding: EdgeInsets.only(bottom: AppSpacing.s8),
+                    child: AppSectionTitle('Resumen'),
                   ),
                   AppKpiGrid(items: kpis),
                 ],
@@ -294,8 +304,8 @@ class HomePage extends ConsumerWidget {
       if (access.profit || access.salesBreakdown) {
         sections.add(
           (_) => padded(
-            const AppSectionHeader('Análisis'),
-            bottom: AppSpacing.s6,
+            const AppSectionTitle('Análisis'),
+            bottom: AppSpacing.s8,
           ),
         );
       }
@@ -411,8 +421,8 @@ class HomePage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.s6),
-                  child: AppSectionHeader('Resumen'),
+                  padding: EdgeInsets.only(bottom: AppSpacing.s8),
+                  child: AppSectionTitle('Resumen'),
                 ),
                 AppKpiGrid(items: homeOverviewKpis(overview)),
               ],
@@ -445,8 +455,8 @@ class HomePage extends ConsumerWidget {
       if (!loading && !failed) {
         sections.add(
           (_) => padded(
-            const AppSectionHeader('Actividad reciente'),
-            bottom: AppSpacing.s6,
+            const AppSectionTitle('Actividad reciente'),
+            bottom: AppSpacing.s8,
           ),
         );
         sections.add(
@@ -478,10 +488,7 @@ class HomePage extends ConsumerWidget {
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppSpacing.s16),
                 ),
-                if (!(access.needsReport ||
-                        access.recentActivity ||
-                        access.overview) &&
-                    actions.isEmpty)
+                if (!access.showsAnything)
                   SliverToBoxAdapter(
                     child: padded(
                       AppEmptyState.hint(
@@ -511,5 +518,22 @@ class HomePage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  IconData _iconFor(HomeShortcut shortcut) => switch (shortcut) {
+    HomeShortcut.products => Icons.inventory_2_rounded,
+    HomeShortcut.sales => Icons.point_of_sale_rounded,
+    HomeShortcut.reports => Icons.bar_chart_rounded,
+    HomeShortcut.businessIntelligence => Icons.insights_rounded,
+  };
+
+  void _open(BuildContext context, HomeShortcut shortcut) {
+    final Widget page = switch (shortcut) {
+      HomeShortcut.products => const ProductsScreen(),
+      HomeShortcut.sales => const SalesPage(),
+      HomeShortcut.reports => const ReportsPage(),
+      HomeShortcut.businessIntelligence => const BusinessIntelligencePage(),
+    };
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 }

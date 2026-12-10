@@ -9,6 +9,7 @@ import '../../config/quantity_format.dart';
 import '../../models/bi_config.dart';
 import '../../models/bi_models.dart';
 import '../../theme/app_theme.dart';
+import 'app_buttons.dart';
 import 'app_sheet.dart';
 import 'app_style.dart';
 import 'bi_charts.dart';
@@ -78,6 +79,12 @@ class _DrillSheet extends ConsumerWidget {
       title: entry.label,
       titleKey: const ValueKey('bi-drill-title'),
       expand: false,
+      actions: AppActionButton(
+        key: const ValueKey('bi-drill-close'),
+        label: 'Cerrar',
+        kind: AppButtonKind.neutral,
+        onPressed: () => Navigator.pop(context),
+      ),
       child: ListView(
         key: const ValueKey('bi-drill-list'),
         shrinkWrap: true,
@@ -238,7 +245,7 @@ class _DrillSheet extends ConsumerWidget {
                       widthFactor: maxAmount > 0
                           ? (d.products[i].amount / maxAmount).clamp(0.02, 1.0)
                           : 0,
-                      child: Container(color: AppColors.chartColor1),
+                      child: Container(color: chartColorAt(i)),
                     ),
                   ),
                 ),
@@ -325,7 +332,7 @@ class _DrillSheet extends ConsumerWidget {
                   ? 'Gastos (1 compra)'
                   : 'Gastos (${d.expenses.length} compras)',
               value: formatMoney(d.totalExpenses),
-              color: AppColors.chartColor2,
+              color: AppColors.error,
             ),
           ),
           Expanded(
@@ -627,34 +634,39 @@ class _OverTimeState extends State<_OverTime> {
                   : Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
+                  flex: 2,
                   child: Text(
-                    bucketRowLabel(active[i].start, widget.granularity),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.rowSubtitle(
-                      context,
+                    bucketDetailLabel(active[i].start, widget.granularity),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: AppColors.textPrimary,
-                    ).copyWith(fontWeight: FontWeight.w600),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.s12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatMoney(active[i].amount),
-                      style: AppText.rowSubtitle(
-                        context,
-                        color: AppColors.textPrimary,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      widget.detailText(active[i]),
-                      style: small?.copyWith(color: AppColors.textSecondary),
-                    ),
-                  ],
+                const SizedBox(width: AppSpacing.s8),
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        formatMoney(active[i].amount),
+                        textAlign: TextAlign.right,
+                        style: AppText.rowSubtitle(
+                          context,
+                          color: AppColors.textPrimary,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        widget.detailText(active[i]),
+                        textAlign: TextAlign.right,
+                        style: small?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

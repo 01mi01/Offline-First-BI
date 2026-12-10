@@ -9,6 +9,8 @@ import '../../data/services/image_storage.dart';
 import '../../application/category_provider.dart';
 import '../../models/category_model.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/app_buttons.dart';
+import '../widgets/confirm_cancel_dialog.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/live_validation.dart';
 import '../widgets/single_flight.dart';
@@ -174,6 +176,30 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog>
     Navigator.pop(context);
   }
 
+  Future<void> _onToggleActive(bool value) async {
+    if (!value) {
+      final blocked = await ref
+          .read(categoryProvider.notifier)
+          .deactivateBlockedReason(widget.category!.id);
+      if (!mounted) return;
+      if (blocked != null) {
+        setState(() => _saveError = blocked);
+        return;
+      }
+    }
+    final confirm = await confirmCancellation(
+      context,
+      title: value ? '¿Activar la categoría?' : '¿Desactivar la categoría?',
+      message: value
+          ? 'La categoría volverá a estar disponible para nuevos productos.'
+          : 'La categoría no estará disponible para nuevos productos.',
+      confirmLabel: value ? 'Activar' : 'Desactivar',
+      confirmKind: value ? AppButtonKind.primary : AppButtonKind.destructive,
+    );
+    if (!confirm) return;
+    setState(() => _isActive = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return DiscardChangesGuard(
@@ -233,6 +259,17 @@ class _CategoryDialogState extends ConsumerState<CategoryDialog>
           ),
         ),
 
+        if (isEditing && access.canDeactivate(AppModule.inventario)) ...[
+          const SizedBox(height: AppSpacing.s16),
+          AppToggleRow(
+            title: 'Categoría activa',
+            subtitle: _isActive
+                ? 'Disponible en el sistema'
+                : 'No disponible en el sistema',
+            value: _isActive,
+            onChanged: _onToggleActive,
+          ),
+        ],
         if (_saveError != null) FormErrorText(_saveError!),
       ],
     );

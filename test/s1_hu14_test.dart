@@ -602,18 +602,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    ElevatedButton button(WidgetTester tester, Key key) =>
-        tester.widget<ElevatedButton>(
-          find.descendant(
-            of: find.byKey(key),
-            matching: find.byType(ElevatedButton),
-          ),
-        );
-
-    testWidgets('both buttons are disabled without results', (tester) async {
+    testWidgets('the Exportar menu saves no file without results', (
+      tester,
+    ) async {
       await openReport(tester, rows: const [], filters: const ReportFilters());
-      expect(button(tester, exportPdfKey).onPressed, isNull);
-      expect(button(tester, exportExcelKey).onPressed, isNull);
+      for (final format in [exportPdfLabel, exportExcelLabel]) {
+        await tester.tap(find.text('Elegir formato'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(format).last);
+        await tester.pumpAndSettle();
+        expect(find.text('Archivo guardado'), findsNothing);
+      }
     });
 
     testWidgets(

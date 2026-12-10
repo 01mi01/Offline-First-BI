@@ -7,6 +7,7 @@ import 'form_sheet_route.dart';
 import 'form_style.dart';
 import 'form_widgets.dart';
 import 'focus_utils.dart';
+import 'status_badge.dart';
 
 WidgetBuilder _sheetBuilder(
   MediaQueryData media,
@@ -115,7 +116,14 @@ class AppSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = expand ? Expanded(child: child) : Flexible(child: child);
+    final footer = actions;
+    final inline = footer is FormActions;
+    final content = inline
+        ? InlineFormFooter(footer: footer, fill: expand, child: child)
+        : child;
+    final body = expand
+        ? Expanded(child: LargeBadges(child: content))
+        : Flexible(child: LargeBadges(child: content));
     final lead = leading;
     return Column(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -177,10 +185,29 @@ class AppSheetScaffold extends StatelessWidget {
           ),
         ),
         body,
-        if (actions != null) SheetActionBar(child: actions!),
+        if (footer != null && !inline) SheetActionBar(child: footer),
       ],
     );
   }
+}
+
+class InlineFormFooter extends InheritedWidget {
+  final Widget footer;
+  final bool fill;
+
+  const InlineFormFooter({
+    super.key,
+    required this.footer,
+    required this.fill,
+    required super.child,
+  });
+
+  static InlineFormFooter? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<InlineFormFooter>();
+
+  @override
+  bool updateShouldNotify(InlineFormFooter oldWidget) =>
+      footer != oldWidget.footer || fill != oldWidget.fill;
 }
 
 class SheetCloseButton extends StatelessWidget {
@@ -331,16 +358,58 @@ class FormScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.s16,
-        AppSpacing.s8,
-        AppSpacing.s16,
-        AppSpacing.s32 + MediaQuery.paddingOf(context).bottom,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
+    final scope = InlineFormFooter.of(context);
+    final footer = scope?.footer;
+    final padding = EdgeInsets.fromLTRB(
+      AppSpacing.s16,
+      AppSpacing.s8,
+      AppSpacing.s16,
+      (footer == null ? AppSpacing.s32 : AppSpacing.s16) +
+          MediaQuery.paddingOf(context).bottom,
+    );
+    if (footer == null || scope?.fill != true) {
+      return SingleChildScrollView(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...children,
+            if (footer != null) ...[
+              const SizedBox(height: AppSpacing.s24),
+              KeyedSubtree(key: const ValueKey('form-footer'), child: footer),
+            ],
+          ],
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(0, constraints.maxHeight - padding.vertical),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.s24),
+                  KeyedSubtree(
+                    key: const ValueKey('form-footer'),
+                    child: footer,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

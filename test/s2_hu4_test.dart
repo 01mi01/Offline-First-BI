@@ -128,12 +128,12 @@ void main() {
     );
 
     test(
-      'logout returns to the phone theme and the next login restores the choice',
+      'logout keeps the last theme in use and the next login restores the choice',
       () async {
         await signInContainer(container, adminName, adminPassword);
         await setDark(true);
         await container.read(authProvider.notifier).logout();
-        expect(mode(), ThemeMode.system);
+        expect(mode(), ThemeMode.dark);
         await signInContainer(container, adminName, adminPassword);
         expect(mode(), ThemeMode.dark);
       },

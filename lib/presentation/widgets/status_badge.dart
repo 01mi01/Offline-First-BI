@@ -46,14 +46,20 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final large = LargeBadges.of(context);
+    final style = large
+        ? Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: AppMetrics.formLabelSize,
+          )
+        : Theme.of(context).textTheme.labelSmall;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s10,
-        vertical: AppSpacing.s4,
+      padding: EdgeInsets.symmetric(
+        horizontal: large ? AppSpacing.s14 : AppSpacing.s10,
+        vertical: large ? AppSpacing.s6 : AppSpacing.s4,
       ),
       decoration: BoxDecoration(
         color: _quiet
-            ? AppColors.track
+            ? softFillOf(AppColors.cyanDark)
             : _neutral
             ? AppColors.blueSoft
             : backgroundColor(positive),
@@ -61,10 +67,10 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        style: style?.copyWith(
           fontWeight: FontWeight.w600,
           color: _quiet
-              ? AppColors.textSecondary
+              ? onSoftFillOf(AppColors.cyanDark)
               : _neutral
               ? AppColors.onBlueSoft
               : textColor(positive),
@@ -72,4 +78,14 @@ class StatusBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+class LargeBadges extends InheritedWidget {
+  const LargeBadges({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LargeBadges>() != null;
+
+  @override
+  bool updateShouldNotify(LargeBadges oldWidget) => false;
 }

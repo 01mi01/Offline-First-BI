@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/app_style.dart';
@@ -28,7 +29,9 @@ class PreparingDataPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     applyActivePalette(context, dark: dark);
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: activeSystemOverlayStyle,
+      child: Scaffold(
       backgroundColor: AppColors.splashBackground,
       body: Center(
         child: Column(
@@ -36,6 +39,7 @@ class PreparingDataPage extends StatelessWidget {
           children: [
             SvgPicture.asset(
               splashAsset,
+              colorFilter: logoTint,
               width: AppSplash.imageWidth,
               fit: BoxFit.contain,
             ),
@@ -55,10 +59,14 @@ class PreparingDataPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             Text(
               preparingDataMessage,
-              style: AppText.rowSubtitle(context),
+              style: AppText.rowSubtitle(
+                context,
+                color: AppColors.isDark ? AppColors.textPrimary : null,
+              ),
             ),
           ],
         ),
+      ),
       ),
     );
   }
