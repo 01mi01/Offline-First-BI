@@ -282,6 +282,47 @@ class PurchaseRepository {
     return (stocks: stocks, blocked: blocked);
   }
 
+  Future<Map<int, double>> _pricesAfterCancel(Purchase purchase) async {
+    if (!purchase.isMaterial) return const {};
+    final items = await (database.select(database.purchaseItems)
+          ..where((pi) => pi.purchaseId.equals(purchase.id))
+          ..orderBy([(pi) => OrderingTerm.asc(pi.id)]))
+        .get();
+    final setPrices = <int, double>{
+      for (final item in items) item.materialId: item.unitPrice,
+    };
+    final prices = <int, double>{};
+    for (final entry in setPrices.entries) {
+      final material = await (database.select(
+        database.materials,
+      )..where((m) => m.id.equals(entry.key))).getSingleOrNull();
+      if (material == null || material.pricePerUnit != entry.value) continue;
+      final query = database.select(database.purchaseItems).join([
+        innerJoin(
+          database.purchases,
+          database.purchases.id.equalsExp(database.purchaseItems.purchaseId),
+        ),
+      ])
+        ..where(
+          database.purchaseItems.materialId.equals(entry.key) &
+              database.purchaseItems.purchaseId.equals(purchase.id).not() &
+              database.purchases.isMaterial.equals(true) &
+              database.purchases.isCanceled.equals(false),
+        )
+        ..orderBy([
+          OrderingTerm.desc(database.purchases.date),
+          OrderingTerm.desc(database.purchases.createdAt),
+          OrderingTerm.desc(database.purchaseItems.id),
+        ])
+        ..limit(1);
+      final latest = await query.getSingleOrNull();
+      if (latest == null) continue;
+      final price = latest.readTable(database.purchaseItems).unitPrice;
+      if (price != material.pricePerUnit) prices[entry.key] = price;
+    }
+    return prices;
+  }
+
   Future<String?> cancelBlockedReason(int purchaseId) async {
     final purchase = await (database.select(
       database.purchases,
@@ -303,15 +344,19 @@ class PurchaseRepository {
       final check = await _stocksAfterCancel(purchase);
       if (check.blocked.isNotEmpty) return cancelBlockedMessage(check.blocked);
       final stocks = check.stocks;
+      final prices = await _pricesAfterCancel(purchase);
 
       final now = appNow();
-      for (final entry in stocks.entries) {
-        await database.auditedStockUpdate('materials', entry.key, () async {
+      for (final materialId in {...stocks.keys, ...prices.keys}) {
+        final stock = stocks[materialId];
+        final price = prices[materialId];
+        await database.auditedStockUpdate('materials', materialId, () async {
           await (database.update(
             database.materials,
-          )..where((m) => m.id.equals(entry.key))).write(
+          )..where((m) => m.id.equals(materialId))).write(
             MaterialsCompanion(
-              stock: Value(entry.value),
+              stock: stock != null ? Value(stock) : const Value.absent(),
+              pricePerUnit: price != null ? Value(price) : const Value.absent(),
               updatedAt: Value(now),
             ),
           );

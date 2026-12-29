@@ -98,6 +98,14 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
         );
   }
 
+  String? _validateCity(String? value) {
+    final error = validateName(value);
+    if (error != null) return error;
+    return _isDuplicate()
+        ? 'Ya existe una ubicación con esa ciudad, país y descripción'
+        : null;
+  }
+
   Future<void> _save() async {
     if (widget.location != null &&
         !ref.read(accessControlProvider).canUpdate(AppModule.ubicaciones)) {
@@ -113,13 +121,6 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
       return;
     }
     if (!validateForm()) return;
-    if (_isDuplicate()) {
-      setState(
-        () => _saveError =
-            'Ya existe una ubicación con esa ciudad, país y descripción',
-      );
-      return;
-    }
     setState(() => _saveError = null);
 
     final int savedId;
@@ -194,7 +195,7 @@ class _LocationDialogState extends ConsumerState<LocationDialog>
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: _cityController,
             decoration: const InputDecoration(hintText: 'Nombre de la ciudad'),
-            validator: validateName,
+            validator: _validateCity,
           ),
         ),
         const SizedBox(height: AppSpacing.s16),

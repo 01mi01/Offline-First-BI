@@ -55,6 +55,7 @@ class MyApp extends ConsumerWidget {
       title: 'Empiric',
       debugShowCheckedModeBanner: false,
       navigatorKey: appNavigatorKey,
+      navigatorObservers: [connectionPillObserver],
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,

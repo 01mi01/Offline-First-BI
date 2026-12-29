@@ -350,7 +350,9 @@ class _SaleDialogState extends ConsumerState<SaleDialog>
     final confirmed = await confirmCancellation(
       context,
       title: '¿Cancelar la venta?',
-      message: 'Se cancelará la venta pero se mantendrá el registro.',
+      message:
+          'Se cancelará la venta pero se mantendrá el registro. '
+          'Se devolverán los productos vendidos al stock.',
       confirmLabel: 'Cancelar venta',
     );
     if (!confirmed || !mounted) return;

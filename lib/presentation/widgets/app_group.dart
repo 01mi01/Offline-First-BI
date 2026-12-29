@@ -201,7 +201,9 @@ class AppValueRow extends StatelessWidget {
           AppSpacing.s12 - 1,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: valueWidget != null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             Text(
               label,

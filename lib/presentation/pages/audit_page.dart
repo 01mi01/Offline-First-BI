@@ -204,6 +204,9 @@ String _two(int n) => n.toString().padLeft(2, '0');
 String auditRowModuleLabel(AuditEntry entry) =>
     entry.module == AuditModule.inventario
     ? (entry.entity == 'categories' ? 'Categorías' : 'Productos')
+    : entry.entity == 'module_permissions' &&
+          !auditActionLabel(entry.action).toLowerCase().contains('permisos')
+    ? auditEntityLabel(entry.entity)
     : auditModuleLabel(entry.module);
 
 String auditRowDetail(AuditEntry entry) =>

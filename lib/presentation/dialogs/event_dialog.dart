@@ -228,7 +228,7 @@ class _EventDialogState extends ConsumerState<EventDialog>
       ),
       children: [
         LabeledField(
-          label: 'Nombre del evento',
+          label: 'Nombre',
           builder: (_) => TextFormField(
             autovalidateMode: AutovalidateMode.onUserInteraction,
             controller: _nameController,

@@ -87,22 +87,62 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     return '';
   }
 
+  String _fitted(String label) {
+    final render = _focus.context
+        ?.findAncestorStateOfType<EditableTextState>()
+        ?.renderEditable;
+    if (label.isEmpty || render == null || !render.hasSize) return label;
+    final width = render.size.width - render.cursorWidth;
+    final style = render.text?.style;
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: render.textDirection,
+        textScaler: render.textScaler,
+        maxLines: 1,
+      )..layout();
+      final result = painter.width;
+      painter.dispose();
+      return result;
+    }
+
+    if (measure(label) <= width) return label;
+    var low = 0;
+    var high = label.length;
+    while (low < high) {
+      final mid = (low + high + 1) ~/ 2;
+      if (measure('${label.substring(0, mid).trimRight()}…') <= width) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return '${label.substring(0, low).trimRight()}…';
+  }
+
+  void _syncDisplay() {
+    if (!mounted || _focus.hasFocus) return;
+    final text = _fitted(_selectedLabel);
+    if (_controller.text != text) _controller.text = text;
+  }
+
+  void _syncDisplayAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncDisplay());
+  }
+
   @override
   void initState() {
     super.initState();
     _controller.text = _selectedLabel;
     _focus.addListener(_onFocusChange);
     WidgetsBinding.instance.addObserver(this);
+    _syncDisplayAfterLayout();
   }
 
   @override
   void didUpdateWidget(SearchablePickerField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _focus.hasFocus) return;
-      final label = _selectedLabel;
-      if (_controller.text != label) _controller.text = label;
-    });
+    _syncDisplayAfterLayout();
   }
 
   @override
@@ -126,6 +166,7 @@ class _SearchablePickerFieldState<T> extends State<SearchablePickerField<T>>
     } else {
       _controller.text = _selectedLabel;
       setState(() {});
+      _syncDisplayAfterLayout();
     }
   }
 

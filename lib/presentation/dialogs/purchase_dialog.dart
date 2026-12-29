@@ -308,7 +308,10 @@ class _PurchaseDialogState extends ConsumerState<PurchaseDialog>
     final confirmed = await confirmCancellation(
       context,
       title: '¿Cancelar la compra?',
-      message: 'Se cancelará la compra pero se mantendrá el registro.',
+      message: widget.purchase!.isMaterial
+          ? 'Se cancelará la compra pero se mantendrá el registro. '
+                'Se descontarán los materiales comprados del stock.'
+          : 'Se cancelará la compra pero se mantendrá el registro.',
       confirmLabel: 'Cancelar compra',
     );
     if (!confirmed || !mounted) return;

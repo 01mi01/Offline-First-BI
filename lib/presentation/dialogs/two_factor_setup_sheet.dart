@@ -8,9 +8,9 @@ import '../widgets/app_style.dart';
 
 const String twoFactorSetupTitle = 'Clave de configuración';
 const String twoFactorSetupSteps =
-    'En Google Authenticator: tocar «+», elegir «Ingresar una clave de '
-    'configuración», escribir el nombre de la cuenta y esta clave, y dejar '
-    'el tipo «Basada en el tiempo».';
+    'En Google Authenticator: tocar "+", elegir "Ingresar una clave de '
+    'configuración", escribir el nombre de la cuenta y esta clave, y dejar '
+    'el tipo "Basada en el tiempo".';
 const String twoFactorSetupNote =
     'La clave no vuelve a mostrarse. Para cambiarla, desactivar y volver a '
     'activar la verificación en dos pasos.';
